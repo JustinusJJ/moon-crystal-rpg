@@ -37,9 +37,9 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 
 `js/data/quests.js` lists every quest and its steps, and `game.state.quests` stores the current step of each. Use `questAt`, `questReached` and `setQuest` from `js/quests.js`; they throw an error on a misspelled step.
 
-The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`) and the defeated golem (`boss`).
+The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and Chapter 1 is over; players can keep exploring until Chapter 2 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`) and the defeated golem (`boss`).
 
-Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> ending.
+Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> end of Chapter 1.
 
 ## Adding content
 
@@ -64,7 +64,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Quest:** add it to `js/data/quests.js` with a text for each step, which the player sees on the Quests page. Start it with `setQuest(id, firstStep)` and finish it with `setQuest(id, 'done')`. Do not rename released steps, because saves store the names.
 
-**Main story or route:** update `goal()` and `CHESTS` in `tests/bot.js`, or the bot will get stuck. New `choose` menus need a `tag` and a case in the bot's `useMenu()`; it cancels menus it does not know.
+**Main story or route:** update `GOALS` and `CHESTS` in `tests/bot.js`, or the bot will get stuck. Give each chapter its own entry in `GOALS`, named after its main quest, and test it from a save at its start. New `choose` menus need a `tag` and a case in the bot's `useMenu()`; it cancels menus it does not know.
 
 ## Current limits
 

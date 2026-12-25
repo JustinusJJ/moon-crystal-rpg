@@ -56,4 +56,4 @@ With Node.js 18 or newer:
 node tests/run.js
 ```
 
-The bot follows the story from start to finish. If you change the main quest, update `goal()` in `tests/bot.js` to match.
+The bot follows the story chapter by chapter. If you change the main quest, update `GOALS` in `tests/bot.js` to match.

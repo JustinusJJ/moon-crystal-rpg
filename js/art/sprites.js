@@ -30,6 +30,7 @@ export const SPR = {
   merchant:person({ hair:'#3c2a20', shirt:'#3f8f5a', trim:'#f0e0b0', pants:'#5a4030', beard:'#3c2a20' }),
   girl:person({ hair:'#f0c24a', shirt:'#e87a5a', trim:'#fff', pants:'#e87a5a', long:true, robe:true }),
   man:person({ hair:'#2f3a4a', shirt:'#b8864a', trim:'#5a4030', pants:'#3f5a7a' }),
+  messenger:person({ hair:'#b5622e', shirt:'#2f7f86', trim:'#e8dcc0', pants:'#4a4a5a' }),
   woman:person({ hair:'#6a3a2a', shirt:'#4aa0a0', trim:'#f0e0b0', pants:'#2f6a6a', long:true, robe:true }),
   sign:makeCanvas(16, 20, (R, g) => { R(7, 12, 2, 7, '#7a5230'); R(2, 4, 12, 9, '#b98a50'); R(4, 6, 8, 1, '#5a3a20'); R(4, 9, 6, 1, '#5a3a20'); outline(g, 16, 20); }),
   chest:makeCanvas(16, 20, (R, g) => { R(2, 7, 12, 11, '#a5662c'); R(2, 11, 12, 1, '#5a3417'); R(2, 7, 1, 11, '#e0b64a'); R(13, 7, 1, 11, '#e0b64a'); R(7, 10, 2, 4, '#ffe07a'); outline(g, 16, 20); }),

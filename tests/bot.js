@@ -1,10 +1,10 @@
 // A bot that plays the whole game by pressing keys, like a player would.
-// When the story or the way to the boss changes, update goal() below.
+// Each chapter of the story has its own entry in GOALS, below, which must follow any change to the route.
 const MAX_FRAMES = 400000;
 const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
 
-export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Quests', 'Save'] }) {
+export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, onFrame, tour = ['Quests', 'Save'], goal, until }) {
   const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage, questAt, title } = api;
   const press = key => pressed.add(key);
   const health = h => h.hp / stat(h, 'hp');
@@ -45,8 +45,8 @@ export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Que
     return null;
   }
 
-  // Where to go next: [map, x, y]
-  function goal() {
+  // Where to go next in each chapter: [map, x, y]. A chapter is named after its main quest.
+  const GOALS = { crystal() {
     const { party, bag, gold, flags, map } = game.state;
     if (!questAt('crystal', 'find')) return ['elder', 4, 2];
     const weak = party.some(h => health(h) < .5) || party[1].mp < 15;
@@ -58,7 +58,8 @@ export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Que
     if (chest) return chest.slice(1);
     if (flags.boss) return ['cave', 11, 2];
     return party.some(h => health(h) < .95 || h.mp < stat(h, 'mp') * .8) ? ['cave', 12, 13] : ['cave', 11, 5];
-  }
+  } };
+  const nextGoal = goal || GOALS[chapter], finished = until || (() => questAt(chapter, 'done'));
 
   function planTurn() {
     const { party, bag } = game.state, { active:hero, foes } = game.battle, mira = hero.id === 'mira';
@@ -104,7 +105,7 @@ export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Que
     const { state } = game;
     if (questAt('crystal', 'find') && state.party.some(h => health(h) < .6) && state.party[1].mp >= 8) return press('cancel');
     held.add('dash');
-    const [map, x, y] = goal();
+    const [map, x, y] = nextGoal(result);
     if (map !== state.map) {
       const next = nextMap(state.map, map), exit = MAPS[state.map].exits.find(e => e[2] === next), step = firstStep(exit[0], exit[1], false);
       if (step) held.add(step.dir);
@@ -117,10 +118,11 @@ export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Que
 
   const settle = async () => { for (let i = 0; i < 8; i++) await 0; };
   storage.removeItem('moon-crystal-save');
-  // Continue from an existing save instead of starting a new game
-  if (startFrom) { storage.setItem('moon-crystal-save', JSON.stringify(startFrom)); title(); }
+  if (startFrom) storage.setItem('moon-crystal-save', JSON.stringify(startFrom));   // continue instead of starting a new game
+  title();
   let lastScene = '';
-  while (game.scene !== 'end') {
+  // The run ends once the player can walk around again after the last goal
+  while (!(game.state && game.scene === 'map' && !game.busy && !ui.length && finished(result))) {
     if (++result.frames > MAX_FRAMES) throw new Error(`Stuck: ${JSON.stringify({ scene:game.scene, busy:game.busy, window:ui[ui.length - 1], state:game.state })}`);
     held.clear();
     const top = ui[ui.length - 1];
@@ -138,7 +140,6 @@ export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Que
       lastScene = scene;
     }
   }
-  // Leave the ending and return to the title screen, ready for the next game
-  for (let i = 0; i < 400 && ui[ui.length - 1]?.tag !== 'title'; i++) { press('ok'); tick(); await settle(); }
+  held.clear(); pressed.clear();
   return result;
 }

@@ -19,7 +19,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] Generate the five trial images in `docs/ART_GUIDE.md`
 - [x] Load images from `assets/`, falling back to the code-drawn art when one is missing
 - [x] Show portraits in message windows; characters without one keep today's window
-- [ ] Compare with the current art and agree on the style before making more
+- [x] Compare with the current art and agree on the style before making more
 
 ## Phase 1: Foundations
 
@@ -28,8 +28,8 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Party:** fit three heroes in the menu and battle screens, and add a Quests page to the menu
 - [x] **Battles:** support up to four enemies, status effects and elemental weaknesses
 - [x] **Areas:** let each map choose its battle background and music, removing the special cases for `cave`
-- [ ] **Chapters:** continue the story after Chapter 1 instead of returning to the title
-- [ ] **Tests:** teach the bot to follow quests, and test each chapter separately so runs stay short
+- [x] **Chapters:** continue the story after Chapter 1 instead of returning to the title
+- [x] **Tests:** teach the bot to follow quests, and test each chapter separately so runs stay short
 
 ## Phase 2: Art upgrade
 
@@ -43,7 +43,7 @@ The game must stay playable from start to finish after every step, and `node tes
 
 Each chapter needs its maps, enemies, boss, equipment, one or two side quests, music and a full test playthrough.
 
-- [ ] Chapter 1 changes (see below)
+- [x] Chapter 1 changes (see below)
 - [ ] Chapter 2: The Broken Tide
 - [ ] Chapter 3: The Silent Mountain
 - [ ] Chapter 4: The Moon Temple
@@ -88,6 +88,7 @@ The current game, with these changes:
 - After the crystal is returned, it flickers and dims. The Elder is frightened but avoids Mira's questions.
 - "The End" becomes "End of Chapter 1". The closing text must no longer say that the monsters are gone for good.
 - A messenger arrives from the harbor: the sea has stopped moving.
+- Monsters return to the forest and cave, and players can keep exploring until Chapter 2 is ready.
 
 ## Chapter 2: The Broken Tide
 

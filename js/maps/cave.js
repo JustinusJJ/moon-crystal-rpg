@@ -1,12 +1,12 @@
 import { game } from '../state.js';
-import { questAt, questReached, setQuest } from '../quests.js';
+import { questAt, setQuest } from '../quests.js';
 import { healAll } from '../party.js';
 import { sfx } from '../audio.js';
 import { chest } from './chest.js';
 import { msg } from '../ui/windows.js';
 import { battle } from '../scenes/battle.js';
 
-export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', look:{ x:'.' }, dark:true, safe:() => questReached('crystal', 'return'), tiles:[
+export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', look:{ x:'.' }, dark:true, safe:() => questAt('crystal', 'return'), tiles:[
   '^^^^^^^^^^^^^^^^^^^^^^',
   '^^^^^^^^^_____^^^^^^^^',
   '^^^^^^^^_______^^^^^^^',

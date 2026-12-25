@@ -6,4 +6,7 @@ export const QUESTS = {
     find:'A Shadow Golem has taken the Moon Crystal. Find it in the Moonless Cave, beyond Whisper Forest to the northeast.',
     return:'You have the Moon Crystal. Bring it back to the Elder in Hearthwick.',
   } },
+  tide: { name:'The Broken Tide', main:true, steps:{
+    start:'The sea has stopped moving at Tidefall harbor. Rest and prepare for the journey. (Continues in Chapter 2.)',
+  } },
 };

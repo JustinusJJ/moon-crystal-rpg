@@ -1,4 +1,5 @@
-// Checks the maps, data, music, old saves and battle rules, then plays the game to the end several times. Usage: node tests/run.js [games]
+// Checks the maps, data, music, old saves and battle rules, then plays Chapter 1 several times. Usage: node tests/run.js [games]
+import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
@@ -69,14 +70,19 @@ checkSaves({ game, save, loadSave, storage:localStorage });
 console.log('Saves OK');
 
 await checkBattles({ game, ui, pressed, held, tick, draw, run, battle, ENEMIES, SKILLS, HEROES, MON, party:oldSaves.find.party, map:oldSaves.find });
-run(title);
 console.log('Battle rules OK');
 
 const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };
 for (const [step, startFrom] of Object.entries(oldSaves)) {
   await playGame(api, { startFrom });
-  console.log(`Old save at "${step}" played to the end`);
+  console.log(`Old save at "${step}" played to the end of Chapter 1`);
 }
+// After Chapter 1 the game goes on: the save loads, and monsters are back in the forest
+const afterChapter1 = JSON.parse(localStorage.getItem('moon-crystal-save'));
+assert.deepEqual(afterChapter1.quests, { crystal:'done', tide:'start' });
+const roaming = await playGame(api, { startFrom:afterChapter1, goal:() => ['cave', 12, 13], until:r => r.fights > 0 });
+assert.ok(roaming.fights > 0 && game.state.quests.tide === 'start');
+console.log('Free play after Chapter 1 OK');
 // A copy of Mira stands in as a third hero, to test the screens with a full party
 const mira = oldSaves.find.party[1];
 await playGame(api, { startFrom:{ ...oldSaves.find, party:[...oldSaves.find.party, { ...mira }] } });

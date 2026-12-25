@@ -17,7 +17,7 @@ export function draw() {
   if (game.scene === 'map' && game.state) drawMap();
   else if (game.scene === 'battle' && game.battle) drawBattle();
   else if (game.scene === 'over') drawCard([['Game Over', 290, 60, '#ff8f80'], ['Press Z or Enter. You can continue from your last save.', 350, 20]]);
-  else if (game.scene === 'end') drawCard([['The End', 270, 60, '#ffd86b'], ['Moonlight returned to Hearthwick, and the monsters faded with the dawn.', 330, 20], ['Thank you for playing!', 370, 22], ['Press Z or Enter', 560, 18]]);
+  else if (game.scene === 'end') drawCard([['End of Chapter 1', 230, 54, '#ffd86b'], ['The Stolen Light', 280, 28], ['The Moon Crystal is home, but its light is fading.', 340, 20], ['Next: Chapter 2, The Broken Tide', 374, 20], ['Your progress is saved. Press Z or Enter to keep exploring.', 560, 18]]);
   else drawCard([['The Moon Crystal', 250, 68, '#ffe9a8'], ['A short role-playing adventure', 296, 22]]);
   ui.slice().forEach(w => w.draw());
   if (game.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${game.fade})`; ctx.fillRect(0, 0, W, H); }
