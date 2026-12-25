@@ -25,6 +25,7 @@ export function drawMap() {
     else if (SPR[a.id].width === PERSON.w * 3) ctx.drawImage(SPR[a.id], a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] * PERSON.w : 0, Object.keys(DIRS).indexOf(a.dir) * PERSON.h, PERSON.w, PERSON.h, x - 8, y - 26, PERSON.w * 2, PERSON.h * 2);
     else ctx.drawImage(SPR[a.id], x, y - 14 + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), 48, 60);
   });
+  if (m.leaves) drawLeaves(cx, cy);
   if (m.dark && !m.safe?.()) {
     const px = player.rx * T - cx + 24, py = player.ry * T - cy + 24, g = ctx.createRadialGradient(px, py, 90, px, py, 400);
     g.addColorStop(0, 'rgba(5,3,20,0)'); g.addColorStop(1, 'rgba(5,3,20,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -37,4 +38,13 @@ function drawScenery({ kind, x, y }, cx, cy) {
   if (left > W || left + w * 2 < 0 || top > H || top + h * 2 < 0) return;
   if (tiles === 1) { ctx.fillStyle = 'rgba(20,50,30,.28)'; ctx.beginPath(); ctx.ellipse(left + w, top + h * 2 - 4, w * .8, 7, 0, 0, 7); ctx.fill(); }
   ctx.drawImage(sceneryImage(kind), left, top, w * 2, h * 2);
+}
+
+// Leaves drifting down. They move with the map, and wrap around at the edges of the screen.
+function drawLeaves(cx, cy) {
+  const wrap = (n, size) => ((n % size) + size) % size - 20;
+  for (let i = 0; i < 14; i++) {
+    const t = game.ticks * (.5 + i % 4 * .12), x = wrap(i * 173 - t * .6 + Math.sin(t / 34 + i) * 26 - cx, W + 40), y = wrap(i * 97 + t - cy, H + 40), flat = Math.sin(t / 17 + i) > 0;
+    ctx.fillStyle = ['#d9b04a', '#c98a3a', '#86cb62'][i % 3]; ctx.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, flat ? 8 : 4, flat ? 4 : 6);
+  }
 }

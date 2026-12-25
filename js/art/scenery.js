@@ -1,6 +1,6 @@
 // Things that stand on the map: houses, trees and props, drawn at 24 pixels per tile.
 // An image assets/scenery/<kind>.png of the same size replaces the code-drawn one.
-import { makeCanvas, outline, disc, hash } from './pixels.js';
+import { makeCanvas, outline, disc, hash, smooth } from './pixels.js';
 import { getImage } from './images.js';
 
 const INK = '#1c1628';
@@ -65,10 +65,48 @@ function house(front, { roof, emblem, awning }) {
   };
 }
 
+// Rock faces: a grid of uneven stones, each lit from the upper left
+const ROCK = ['#2c2838', '#474159', '#5f5875', '#7b7492', '#9d96b2'];
+function rockColor(x, y, size, seed) {
+  let near = [99, 0, 0], second = 99; const gx = Math.floor(x / size), gy = Math.floor(y / size);
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const cx = (gx + i + .2 + hash(gx + i, gy + j, seed) * .6) * size, cy = (gy + j + .2 + hash(gx + i, gy + j, seed + 1) * .6) * size, d = Math.hypot(x - cx, y - cy);
+    if (d < near[0]) { second = near[0]; near = [d, x - cx, y - cy]; } else if (d < second) second = d;
+  }
+  // Smaller cracks and chips keep the stones from looking like bricks
+  const light = (-near[1] * .9 - near[2] * .5) / size + (smooth(x / 4, y / 6, seed + 2) - .5) * .8;
+  if (second - near[0] < 1.1) return ROCK[light > .1 ? 1 : 0];
+  return ROCK[light > .5 ? 4 : light > .16 ? 3 : light > -.2 ? 2 : light > -.5 ? 1 : 0];
+}
+
+// A cliff with a cave mouth in the middle, and grass on top
+const caveCliff = (R, g) => {
+  const W = 216, H = 66, middle = W / 2;
+  for (let x = 1; x < W - 1; x++) {
+    const near = Math.max(0, 1 - Math.abs(x - middle) / 46), top = Math.round(20 - near * 14 + smooth(x / 11, 1, 30) * 8 + Math.max(0, 8 - Math.min(x, W - x)) * 1.6);
+    for (let y = top; y < H; y++) R(x, y, 1, 1, y > H - 5 && hash(x >> 1, y, 34) > .5 ? ROCK[0] : rockColor(x + smooth(y / 7, 0, 35) * 8, y * .5, 17, 31));   // tall, uneven slabs
+    const moss = 3 + Math.floor(hash(x >> 1, 2, 32) * 4); R(x, top, 1, moss, '#4c9443'); R(x, top, 1, 1, '#86cb62'); R(x, top + moss, 1, 1, '#2c5a34');
+    if (hash(x >> 2, 3, 33) > .8) R(x, top + moss, 1, 5, '#3a8a45');   // hanging grass
+  }
+  for (let y = 26; y < H; y++) { const half = (y < 38 ? Math.round(13 * Math.sqrt(1 - ((38 - y) / 12.5) ** 2)) : 13) + Math.floor(hash(y >> 2, 0, 36) * 3); R(middle - half - 2, y, half * 2 + 4, 1, INK); R(middle - half, y, half * 2, 1, y > 58 ? '#221c34' : '#0d0a14'); if (y > 34) R(middle - half, y, 2, 1, '#2c2838'); }
+  for (const [x, h, w] of [[middle - 27, 13, 5], [middle - 22, 8, 4], [middle + 20, 9, 4], [middle + 25, 15, 5]]) for (let i = 0; i < h; i++) { const half = Math.min(i + 1, w) / 2; R(Math.round(x - half) - 1, H - 2 - h + i, Math.round(half * 2) + 2, 1, INK); R(Math.round(x - half), H - 2 - h + i, Math.round(half * 2), 1, '#6fb8f0'); R(Math.round(x - half), H - 2 - h + i, 1, 1, '#ffffff'); R(Math.round(x), H - 2 - h + i, 1, 1, '#bff0ff'); }
+  outline(g, W, H);
+};
+const NEEDLES = ['#143f38', '#1d5744', '#2a7350', '#459058', '#7cbb5c'];
+const pine = R => {
+  R(21, 44, 6, 10, '#6b4526'); R(21, 44, 2, 10, '#94602f');
+  for (const [top, height, half] of [[25, 22, 17], [13, 20, 14], [2, 18, 10]]) for (let y = 0; y < height; y++) { const w = Math.round(half * (y + 1) / height) + (y % 4 === 3 ? 1 : 0); for (let x = -w; x <= w; x++) { if (y > height - 3 && hash(x >> 1, top, 40) > .55) continue; const light = -x / half * .7 + (hash((x + 40) >> 1, (top + y) >> 1, 41) - .5) * .8 - (y < 4 ? .5 : 0); R(24 + x, top + y, 1, 1, NEEDLES[light > .7 ? 4 : light > .3 ? 3 : light > -.15 ? 2 : light > -.6 ? 1 : 0]); } }
+};
+
 const small = (w, h, draw) => ({ w, h, draw:(R, g) => { draw(R, g); outline(g, w, h); } });
 // Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles.
 export const SCENERY = {
-  'tree-1':small(48, 56, tree(1)), 'tree-2':small(48, 56, tree(2)), 'tree-3':small(48, 56, tree(3)), bush:small(32, 28, bush),
+  'tree-1':small(48, 56, tree(1)), 'tree-2':small(48, 56, tree(2)), 'tree-3':small(48, 56, tree(3)), bush:small(32, 28, bush), pine:small(48, 56, pine),
+  'cave-cliff':{ w:216, h:66, tiles:9, draw:caveCliff },
+  rock:small(30, 26, R => { for (let y = 3; y < 25; y++) for (let x = 1; x < 29; x++) if (((x - 14.5) / 13.5) ** 2 + ((y - 15) / (y < 15 ? 12 : 10)) ** 2 < 1) R(x, y, 1, 1, y < 6 + hash(x >> 1, 0, 51) * 3 ? (x < 16 ? '#6dbb5a' : '#3a8a45') : ROCK[Math.max(0, Math.min(4, Math.round(2.4 - (x - 14) / 9 - (y - 13) / 9 + (smooth(x / 4, y / 3, 50) - .5) * 2)))]); }),
+  stump:small(28, 24, R => { R(7, 8, 14, 13, '#7a4a2a'); R(7, 8, 3, 13, '#a8683a'); R(17, 8, 4, 13, '#54301f'); R(4, 18, 5, 4, '#7a4a2a'); R(19, 18, 5, 4, '#54301f'); R(12, 12, 1, 7, '#54301f'); disc(R, 14, 8, 7, 3, '#d9a86e'); disc(R, 14, 8, 4, 2, '#b98652'); disc(R, 14, 8, 1, 0, '#7a4a2a'); R(5, 14, 4, 2, '#c8443c'); R(6, 16, 2, 2, '#f0dcb8'); }),
+  log:small(34, 22, R => { R(6, 6, 24, 12, '#7a4a2a'); R(6, 6, 24, 3, '#a8683a'); R(6, 15, 24, 3, '#54301f'); for (const [x, y, w] of [[12, 10, 6], [20, 13, 7], [22, 9, 4]]) R(x, y, w, 1, '#54301f'); disc(R, 6, 12, 4, 6, '#d9a86e'); disc(R, 6, 12, 2, 3, '#a8683a'); R(14, 4, 11, 3, '#4c9443'); R(15, 4, 5, 1, '#86cb62'); R(17, 7, 3, 2, '#4c9443'); }),
+  toadstools:small(28, 26, R => { for (const [x, y, s] of [[17, 8, 6], [7, 13, 5], [21, 17, 3]]) { R(x - 1, y, 4, 6 + s, '#f0dcb8'); R(x + 2, y, 1, 6 + s, '#cbb48c'); disc(R, x, y, s, s - 2, '#c8443c'); R(x - s, y + 1, s * 2 + 1, 2, '#8f2e2c'); R(x - 2, y - s + 3, 3, 1, '#e8736a'); R(x - s + 2, y - 1, 2, 2, '#ffffff'); if (s > 4) R(x + 2, y - 2, 2, 2, '#ffffff'); } }),
   'house-elder':{ w:112, h:100, tiles:4, draw:house('wodw', { roof:['#4a3270', '#6d4a9c', '#8a63bb', '#ad8bd8'], emblem:true }) },
   'house-arin':{ w:112, h:100, tiles:4, draw:house('wodw', { roof:['#7f2f2c', '#b0463c', '#c95f4c', '#e58a68'] }) },
   shop:{ w:136, h:100, tiles:5, draw:house('wodow', { roof:['#1f5560', '#2f7f86', '#46a09f', '#7accc0'], awning:true }) },
@@ -91,8 +129,9 @@ export const sceneryImage = kind => getImage('scenery/' + kind) || (drawn[kind] 
 // Everything standing on a map: its own list, plus a tree on every # tile. Bushes stand where a tree would hide someone, or be cut off by the top of the map.
 const placed = {};
 export function sceneryOf(id, map) {
+  const trees = map.trees || ['tree-1', 'tree-2', 'tree-3'];
   return placed[id] ||= [
     ...map.scenery.map(([kind, x, y]) => ({ kind, x, y })),
-    ...map.tiles.flatMap((row, y) => [...row].flatMap((c, x) => c !== '#' ? [] : [{ x, y, kind:map.tiles[y - 1]?.[x] !== '#' ? 'bush' : 'tree-' + (1 + Math.floor(hash(x, y) * 3)) }])),
+    ...map.tiles.flatMap((row, y) => [...row].flatMap((c, x) => c !== '#' ? [] : [{ x, y, kind:map.tiles[y - 1]?.[x] !== '#' ? 'bush' : trees[Math.floor(hash(x, y) * trees.length)] }])),
   ];
 }
