@@ -6,9 +6,9 @@ How to make images for The Moon Crystal, for people and for AI agents that can g
 
 | Generated images | Drawn in code (`js/art/`) |
 | --- | --- |
-| Portraits, monsters, hero battle sheets, battle backgrounds, title screen, buildings, trees | Ground, walking characters, small props, effects, windows |
+| Portraits, monsters, hero battle sheets, battle backgrounds, title screen, buildings, trees, walking characters | Ground, small props, effects, windows |
 
-Tiles must join seamlessly and walking characters must match in every frame, which image generators do poorly.
+Tiles must join seamlessly, which image generators do poorly. Code-drawn versions of the generated images stay in the game as a fallback.
 
 ## Style
 
@@ -37,6 +37,7 @@ Tiles must join seamlessly and walking characters must match in every frame, whi
 | House | 112x100 | 224x200 | `assets/scenery/` | Transparent |
 | Shop | 136x100 | 272x200 | `assets/scenery/` | Transparent |
 | Tree | 48x56 | 96x112 | `assets/scenery/` | Transparent |
+| Walking sheet | 96x144 (3x4 frames of 32x36) | 64x72 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
@@ -105,6 +106,46 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 > Sprite sheet of one young adult mage for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0), simple wooden staff with a violet orb. Top row: relaxed with the staff low; staff drawn back, ready to strike; stepping forward and swinging the staff. Middle row: casting a spell with the staff raised and eyes closed; guarding with the staff upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the staff; lying unconscious on the ground with the head to the left; victorious with the staff held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
 
+## Walking characters
+
+Each character has one image for the maps, with twelve frames of 32x36 pixels. `assets/raw/walk-layout.png` shows today's code-drawn Arin in exactly this layout, enlarged 4 times. Follow its layout and proportions, not its level of detail. (The file is local only; `js/art/sprites.js` draws the same sheet.)
+
+| Row | Standing | Step 1 | Step 2 |
+| --- | --- | --- | --- |
+| 1: facing the viewer | Feet together | One foot forward | The other foot forward |
+| 2: facing left | same | same | same |
+| 3: facing right | same | same | same |
+| 4: facing away | same | same | same |
+
+- Small, rounded proportions, about two heads tall, so the face and hair can be recognized at this size. Seen from the front and slightly above.
+- Every character is about 33 pixels tall, and Lily about 28. The feet leave exactly 1 empty row at the bottom of the frame. The body is centered, and stays in the same place in all three frames of a row.
+- In the steps, the arms swing against the legs, and the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
+- Keep the same hairstyle, outfit, colors and size across all twelve frames. Keep asymmetric details on the same side of the character's body as they turn.
+- Hands are empty and weapons are not shown. Nothing crosses into another frame.
+- Details smaller than 2 pixels disappear at this size. Use few, clear shapes, a dark outline, and at most 24 colors.
+
+How to make one:
+
+1. Generate one large image with only the front, left and back views, three frames each, using the prompt below.
+2. Mirror the left-facing row as a starting point for the right-facing poses. Match the stride, foot placement and timing. Redraw side-specific details in all three frames using the portrait, battle sheet and front and back views where available. Check the hair part, cape folds and clasps. A pouch on the near hip may be hidden when the character turns. Keep the light coming from the upper left.
+3. Cut out the frames, shrink them with nearest-neighbor scaling, and line them up by their feet.
+4. Clean up the small version by hand, pixel by pixel: eyes, outline and stray pixels.
+5. Look at the four walking animations before finishing. Redo the sheet if the character jumps, changes size or looks like a different person.
+
+> Sprite sheet of one character for the map of a top-down role-playing game, nine frames in an even grid of 3 columns and 3 rows. Small rounded proportions, about two heads tall, large head with clear simple eyes, full body visible, seen from the front and slightly above. Top row: facing the viewer. Middle row: facing left. Bottom row: facing away. In each row: standing still, stepping with one foot forward, stepping with the other foot forward, arms swinging gently. Same character, size and clothing in every frame, empty hands, generous empty space between frames, no grid lines, no ground, no shadow. Flat solid #ff00ff background. The character: [description]
+
+| File | Description |
+| --- | --- |
+| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair (#8a4b23), royal blue tunic (#2f62b8) with gold trim (#e0b64a), blue cape, brown boots. References: portrait and battle sheet |
+| `mira.png` | Young adult mage. Long wavy rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0). References: portrait and battle sheet |
+| `elder.png` | Elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Reference: portrait |
+| `guard.png` | Village guard. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
+| `merchant.png` | Stout, friendly shopkeeper. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
+| `girl.png` | Lily, a lively child, shorter than the others. Long golden hair (#f0c24a), coral dress (#e87a5a) with white trim |
+| `man.png` | Fisherman. Wide straw hat (#dcbc6a), dark hair, tan shirt (#b8864a), blue trousers (#3f5a7a) |
+| `woman.png` | Rosa, a kind adult villager. Long dark brown hair (#6a3a2a), teal dress (#4aa0a0), cream apron |
+| `messenger.png` | Tired traveler from a harbor town. Tousled copper hair (#b5622e), teal coat (#2f7f86) with cream trim, grey trousers |
+
 ## Buildings and trees
 
 The map is seen from the front and slightly above. The code-drawn versions in `js/art/scenery.js` show the size and layout. The bottom edge of the image is the ground line, and there is no shadow, because the game draws it.
@@ -135,7 +176,8 @@ Players walk into the doors, so the door must be in the right place:
 
 ## Review checklist
 
-- [ ] The character is recognizable next to their map sprite: same hair and clothing colors
+- [ ] On walking sheets, both profiles preserve asymmetric details and match in scale, foot baseline and rhythm.
+- [ ] The character has the same hair and clothing colors in the portrait, in battle and on the map
 - [ ] All images look as if one artist made them
 - [ ] Pixels are square and even, with no blurry or half-transparent edges
 - [ ] The image is clear at its size in the game, not just when enlarged
@@ -144,8 +186,9 @@ Players walk into the doors, so the door must be in the right place:
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
+- **Planned next:** buildings and trees.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

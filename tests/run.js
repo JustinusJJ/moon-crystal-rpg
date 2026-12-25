@@ -67,7 +67,7 @@ for (const path of IMAGES) {
   const file = new URL(`../assets/${path}.png`, import.meta.url), [folder, id] = path.split('/');
   if (!existsSync(file)) { problems.push(`assets/${path}.png is missing`); continue; }
   const png = readFileSync(file), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
-  const wanted = { portraits:'96x96', backgrounds:'408x312', heroes:'288x288', scenery:`${SCENERY[id]?.w}x${SCENERY[id]?.h}`, monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
+  const wanted = { portraits:'96x96', backgrounds:'408x312', heroes:'288x288', characters:'96x144', scenery:`${SCENERY[id]?.w}x${SCENERY[id]?.h}`, monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
   if (size !== wanted) problems.push(`assets/${path}.png is ${size}, but should be ${wanted}`);
 }
 for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);

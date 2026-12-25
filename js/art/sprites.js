@@ -1,4 +1,5 @@
 import { makeCanvas, disc, outline } from './pixels.js';
+import { getImage } from './images.js';
 
 // Character sheets: 3 walking frames across (standing, one foot forward, the other); rows are down, left, right, up
 export const PERSON = { w:32, h:36 };
@@ -62,6 +63,10 @@ const PEOPLE = {
   messenger:{ hair:['#84431e', '#b5622e', '#d98a4c'], shirt:['#1f5a60', '#2f7f86', '#50a3a8'], trim:'#e8dcc0', pants:'#4a4a5a', spiky:true },
   woman:{ hair:['#47261c', '#6a3a2a', '#8c5440'], shirt:['#317676', '#4aa0a0', '#74c2c0'], trim:'#f0e0b0', pants:'#2f6a6a', long:true, robe:true, apron:'#f5ecd8' },
 };
+
+// The walking sheet of a person: the image if there is one, or the code-drawn sheet
+export const isPerson = id => id in PEOPLE;
+export const personSheet = id => getImage('characters/' + id) || SPR[id];
 
 export const SPR = {
   ...Object.fromEntries(Object.entries(PEOPLE).map(([id, look]) => [id, person(look)])),

@@ -42,7 +42,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Cave and house interiors (code-drawn):** the same upgrade, with rock walls, glowing crystals, furniture and candlelight
 - [x] **Homes for everyone:** bedrooms and bathrooms in every house, plus Rosa's house and the guard post
 - [ ] **Buildings and trees (generated):** replace the code-drawn ones
-- [x] **Characters (code-drawn):** more detailed walking sprites
+- [x] **Walking characters (generated):** all nine Chapter 1 characters
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
