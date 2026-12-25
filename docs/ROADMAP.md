@@ -35,8 +35,9 @@ The game must stay playable from start to finish after every step, and `node tes
 
 - [ ] **Maps (code-drawn):** smooth edges for paths and water, more tree and house variety, props such as fences and lamps
 - [ ] **Characters (code-drawn):** more detailed sprites and smoother walking
-- [ ] **Monsters (generated):** all six Chapter 1 enemies
-- [ ] **Backgrounds (generated):** forest and cave battles, title screen
+- [x] **Monsters (generated):** all six Chapter 1 enemies
+- [x] **Battle backgrounds (generated):** forest and cave
+- [ ] **Title screen (generated)**
 - [ ] **Effects (code-drawn):** slashes, fire, ice, healing, falling leaves, cave mist
 
 ## Phase 3: New chapters

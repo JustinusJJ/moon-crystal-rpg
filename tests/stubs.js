@@ -17,7 +17,7 @@ export function browserStubs() {
   const store = {}, canvas = () => ({ getContext:fakeContext });
   return {
     addEventListener() {}, requestAnimationFrame() {},
-    Image:class { set src(path) { this.path = path; queueMicrotask(() => this.onload()); } },
+    Image:class { width = 96; height = 96; set src(path) { this.path = path; queueMicrotask(() => this.onload()); } },
     document:{ getElementById:canvas, createElement:canvas },
     localStorage:{ getItem:key => store[key] ?? null, setItem:(key, value) => { store[key] = String(value); }, removeItem:key => { delete store[key]; } },
   };

@@ -5,7 +5,7 @@ import { STATUSES } from '../data/statuses.js';
 import { statusesOf } from '../statuses.js';
 import { ctx, write, panel, gauge } from '../ui/draw.js';
 import { MON } from '../art/monsters.js';
-import { getImage } from '../art/images.js';
+import { getImage, getTop } from '../art/images.js';
 import { SPR } from '../art/sprites.js';
 import { TILE } from '../art/tiles.js';
 
@@ -28,9 +28,9 @@ export function drawBattle() {
     ctx.globalAlpha = f.alpha; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(f.x, 388, s * .36, 14, 0, 0, 7); ctx.fill();
     if (f.flash % 4 > 1) ctx.globalAlpha = .3;
     ctx.drawImage(getImage('monsters/' + f.id) || MON[f.id], f.x - s / 2, y, s, s); ctx.globalAlpha = 1;
-    if (f.charge && game.ticks % 30 < 18) write('!', f.x, y + 4, { size:44, align:'center', color:'#ff8f80' });
+    if (f.charge && game.ticks % 30 < 18) write('!', f.x, y + s * getTop('monsters/' + f.id) + 4, { size:44, align:'center', color:'#ff8f80' });
     if (f.hp > 0) statusesOf(f).forEach((id, n, all) => write(STATUSES[id].label, f.x + (n - (all.length - 1) / 2) * 62, 408, { size:16, align:'center', color:STATUSES[id].color }));
-    if (game.battle.target === i) write('▼', f.x, y + 6 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' });
+    if (game.battle.target === i) write('▼', f.x, y + s * getTop('monsters/' + f.id) - 6 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' });
   });
   ctx.restore();
   panel(216, H - 176, W - 224, 168);

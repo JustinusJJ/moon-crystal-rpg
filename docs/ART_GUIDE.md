@@ -89,8 +89,8 @@ The game covers the top 10 percent and the bottom 34 percent of a background wit
 
 ## Later images
 
-- **Chapter 1 monsters:** slime, bat, mushroom, skeleton, ghost. Use their current art in `js/art/monsters.js` as the starting point.
-- **Backgrounds:** cave battle, title screen with the moon over mountains.
+- **Done:** all Chapter 1 monsters, and the forest and cave backgrounds. Use them as style references.
+- **Title screen:** the moon over mountains at night, with a calm area for the title and menu.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
