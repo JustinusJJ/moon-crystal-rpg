@@ -48,7 +48,7 @@ The game is plain JavaScript. Its music, sound effects and part of its art are m
 | `assets/` | Portraits, walking characters, buildings, trees, monsters, hero battle poses, battle backgrounds and the title screen |
 | `tests/` | Map, image, music, save and battle checks, and a bot that plays the prologue |
 
-To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md`, which contains story spoilers.
+To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md` and the heroes are described in `docs/CHARACTERS.md`; both contain story spoilers.
 
 It is not made with RPG Maker and does not open in its editor.
 

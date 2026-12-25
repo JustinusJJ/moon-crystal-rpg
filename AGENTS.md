@@ -5,6 +5,7 @@ A short RPG Maker-style browser game: top-down maps, villagers, message windows,
 See `README.md` for the controls and folder overview.
 
 - `docs/ROADMAP.md`: planned work and the full story. Read it before adding features, areas or dialogue, and tick off finished items.
+- `docs/CHARACTERS.md`: each hero's archetype, skills, personality and voice, both finished and planned. Read it before writing a hero's lines or changing skills, stats or equipment.
 - `docs/ART_GUIDE.md`: matching rules, style, image sizes and prompts. Read it before making or changing art, and update it before changing how large images are shown.
 
 ## Commands

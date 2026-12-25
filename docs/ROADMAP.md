@@ -63,6 +63,7 @@ The game must stay playable from start to finish after every step, and `node tes
 Each chapter needs its maps, enemies, boss, equipment, one or two side quests, music and a full test playthrough.
 
 - [x] Prologue changes (see below)
+- [ ] Give Arin and Mira their own battle mechanics, Cover and Heat (see `docs/CHARACTERS.md`), and rebalance the prologue
 - [ ] Chapter 1: The Broken Tide
 - [ ] Chapter title cards: "Chapter 1: The Broken Tide" appears when Arin first leaves for the coast, and later chapters open the same way
 - [ ] Chapter 2: The Silent Mountain
@@ -95,6 +96,8 @@ What this explains from the prologue:
 - **The golem's "LIGHT... IS... MINE...":** it was a temple guardian sent to bring the light home, and it had been corrupted.
 
 ## Characters
+
+The heroes' archetypes, skills, personalities and voices are in `docs/CHARACTERS.md`.
 
 | Character | Role |
 | --- | --- |
