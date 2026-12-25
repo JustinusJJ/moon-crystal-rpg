@@ -18,8 +18,8 @@ export function questAt(id, step) { stepIndex(id, step); return game.state.quest
 export function questReached(id, step) { return stepsOf(id).indexOf(game.state.quests[id]) >= stepIndex(id, step); }
 
 // Started quests for the quest log: the main story first, finished quests last
-export function questLog() {
-  return Object.entries(game.state.quests)
-    .map(([id, step]) => ({ ...QUESTS[id], done:step === 'done', text:QUESTS[id].steps[step] || 'Completed.' }))
+export function questLog(state = game.state) {
+  return Object.entries(state.quests)
+    .map(([id, step]) => ({ ...QUESTS[id], id, done:step === 'done', text:QUESTS[id].steps[step] || QUESTS[id].after }))
     .sort((a, b) => a.done - b.done || !!b.main - !!a.main);
 }

@@ -1,7 +1,7 @@
 import { game, gain } from '../state.js';
 import { questAt, questReached, setQuest } from '../quests.js';
 import { newHero, healAll } from '../party.js';
-import { save } from '../saves.js';
+import { autosave } from '../saves.js';
 import { sfx } from '../audio.js';
 import { fade, wait } from '../timing.js';
 import { bathroomScenery, bathroomEvents } from './bathroom.js';
@@ -78,7 +78,7 @@ async function endPrologue() {
   await msg('Messenger', 'The sea has stopped moving. There is no tide, our boats are stuck in the mud, and food is running out.');
   await msg('Mira', 'First the moon disappears, and now the tide. Arin, this cannot be chance.');
   await msg('Arin', 'Then we go to Tidefall. But first, we rest.');
-  healAll(); save();
+  healAll(); autosave();
   await fade(1, 50); game.scene = 'end'; await fade(0, 50);
   await untilOk(); await fade(1, 30); game.scene = 'map'; await fade(0, 30);
 }

@@ -64,6 +64,7 @@ Each chapter needs its maps, enemies, boss, equipment, one or two side quests, m
 
 - [x] Prologue changes (see below)
 - [x] Give Arin and Mira their own battle mechanics, Cover and Heat (see `docs/CHARACTERS.md`), and rebalance the prologue
+- [x] Journal with quests, people, places and monsters; three save slots; volume and autosave settings
 - [ ] Chapter 1: The Broken Tide
 - [ ] Chapter title cards: "Chapter 1: The Broken Tide" appears when Arin first leaves for the coast, and later chapters open the same way
 - [ ] Chapter 2: The Silent Mountain

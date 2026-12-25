@@ -27,10 +27,11 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 ## How the code works
 
 - **State:** `game` in `js/state.js` holds everything shared. Only `game.state` is saved, so keep it plain data.
-- **Saves:** `js/saves.js` stores JSON in `localStorage` with a version number. When the shape of `game.state` changes, raise `SAVE_VERSION` and add an entry to `UPGRADES`. `tests/old-saves.json` holds real saves from older releases: add to it, but never edit the existing ones.
+- **Saves:** `js/saves.js` stores JSON in `localStorage` with a version number. When the shape of `game.state` changes, raise `SAVE_VERSION` and add an entry to `UPGRADES`. Slot 0 is the autosave, and 1 to 3 belong to the player. Story code calls `autosave()`, which respects the player's setting, never `save()`. Volume and autosave are in `js/settings.js`, outside the saves. `tests/old-saves.json` holds real saves from older releases: add to it, but never edit the existing ones.
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
+- **Journal:** `js/data/journal.js` holds Arin's notes, `js/journal.js` records what the player has seen (`game.state.journal`), and `js/ui/book.js` draws the book. `msg` adds a person when they first speak, `enterMap` a place and battles a monster. A page is marked "new" whenever its text has changed.
 - **Staging:** `js/scenes/staging.js` moves people during a scene: `appear`, `leave`, `walkTo`, `faceArin` and `personOnMap`. `talk(name, lines)` in `js/maps/talk.js` gives a villager several lines that change with the story.
 - **Screen:** 816x624, on a canvas with two real pixels for each of those (`DENSITY` in `js/ui/draw.js`), so all code keeps using 816x624. Maps are laid out in tiles of 48, which the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges to 54. Map art has 36 pixels per tile, so each of its pixels covers exactly 3 real pixels; keep that a whole number when changing the zoom. Battle art is shown at twice its size. Sizes in `SCENERY` and the code-drawn scenery still use 24 pixels per tile; images may have that size or 1.5 times as much, which is the new standard.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
@@ -63,6 +64,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 - `backdrop`: the battle background, a key of `BACKDROPS` in `js/art/backdrops.js`.
 - `chest(id, x, y, item, count)`: use a new `id` for every chest, because it is the save flag.
 
+**Journal page:** every new person, map, enemy and quest needs one: `PEOPLE` (the key is the lower-case name used in `msg`), `PLACES` and `MONSTERS` in `js/data/journal.js`, and `after` in `js/data/quests.js`. Update older pages when the story changes what Arin knows. Arin writes them, so follow Arin's voice in `docs/CHARACTERS.md`, and leave clues instead of explanations.
+
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
 
 **Battle scene:** `js/scenes/battle.js` holds the rules, `battle-stage.js` the positions, poses and movement, `battle-effects.js` the slashes and magic, and `battle-view.js` draws it all. Enemies stand on the left, heroes on the right. A hero with a quarter of their HP or less kneels. Every hero in `HEROES` needs a look in `js/art/battlers.js`; an image listed as `heroes/<id>` replaces it.
@@ -73,7 +76,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`.
 
-**Quest:** add it to `js/data/quests.js` with a text for each step, which the player sees on the Quests page. Start it with `setQuest(id, firstStep)` and finish it with `setQuest(id, 'done')`. Do not rename released steps, because saves store the names.
+**Quest:** add it to `js/data/quests.js` with a text for each step, which the player sees in the Journal, and `after`, shown once it is completed. Start it with `setQuest(id, firstStep)` and finish it with `setQuest(id, 'done')`. Do not rename released steps, because saves store the names.
 
 **Main story or route:** update `GOALS` and `CHESTS` in `tests/bot.js`, or the bot will get stuck. Give each chapter its own entry in `GOALS`, named after its main quest, and test it from a save at its start. New `choose` menus need a `tag` and a case in the bot's `useMenu()`; it cancels menus it does not know.
 
@@ -82,4 +85,4 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 These are hardcoded and need changing before the game can grow past them:
 
 - The menu and battle screens fit up to three heroes. Battles fit up to four enemies.
-- There is one save slot, and no touch or gamepad controls.
+- There are no touch or gamepad controls.

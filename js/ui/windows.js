@@ -3,6 +3,7 @@ import { game } from '../state.js';
 import { pressed } from '../input.js';
 import { sfx } from '../audio.js';
 import { ctx, font, write, wrap, panel, caption, sideMenu } from './draw.js';
+import { meet } from '../journal.js';
 import { getImage } from '../art/images.js';
 
 export const ui = [];   // open windows; the last one receives input
@@ -10,6 +11,7 @@ export function untilOk() { return new Promise(done => { const w = { kind:'ok', 
 const close = w => ui.splice(ui.indexOf(w), 1);
 
 export function msg(name, text) {
+  if (name) meet(name);
   return new Promise(done => {
     const lines = wrap(text, 740); let shown = 0, page = 0;
     const w = { kind:'msg', text,
@@ -38,6 +40,8 @@ export function choose(items, o = {}) {
     const rows = Math.min(o.rows || 8, items.length), x = o.x ?? 200, y = o.y ?? 100, width = o.w ?? 300;
     const w = { kind:'choose', tag:o.tag, items, index:clamp(o.index || 0, 0, items.length - 1), top:0,
       update() {
+        const side = pressed.has('right') - pressed.has('left');
+        if (side && o.onSide) return o.onSide(w.index, side);
         const step = (pressed.has('down') || pressed.has('right')) - (pressed.has('up') || pressed.has('left'));
         if (step) { w.index = (w.index + step + items.length) % items.length; sfx('cursor'); }
         w.top = clamp(w.top, w.index - rows + 1, w.index); o.onMove?.(w.index);
@@ -52,6 +56,7 @@ export function choose(items, o = {}) {
           const color = it.off ? '#8a8ca5' : '#fff';
           write(it.label, x + 22, ry + 26, { color }); if (it.right != null) write(it.right, x + width - 22, ry + 26, { color, align:'right' });
         });
+        if (o.title) { panel(x, y - 50, width, 48); write(o.title, x + width / 2, y - 18, { size:19, align:'center' }); }
         if (w.top > 0) write('▲', x + width / 2, y + 10, { size:12, align:'center' });
         if (w.top + rows < items.length) write('▼', x + width / 2, y + rows * 36 + 22, { size:12, align:'center' });
         if (o.help && o.battle) caption(items[w.index].text || '');

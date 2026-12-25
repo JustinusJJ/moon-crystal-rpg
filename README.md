@@ -28,7 +28,7 @@ The game is played with the keyboard.
 | Shift | Dash |
 | M | Mute |
 
-The menu also has a Quests page that tells you what to do next. Save from the menu at any time. The game also autosaves when you move between maps. Saves are stored in your browser.
+The menu holds Arin's Journal: quests (active and completed), and notes on people, places and monsters that change with the story. Save and load there too, in three slots. The game also autosaves when you move between maps. Settings has the music and sound volume, and can turn the autosave off. Saves and settings are stored in your browser.
 
 ## Project structure
 
@@ -43,7 +43,7 @@ The game is plain JavaScript. Its music, sound effects and part of its art are m
 | `js/audio.js`, `js/music.js` | Sound effects; background music |
 | `js/data/` | Items, heroes, skills, enemies, statuses, quests and songs |
 | `js/maps/` | One file per area: tiles, exits, characters and story events |
-| `js/scenes/` | Title, map, battle, menu and shop |
+| `js/scenes/` | Title, map, battle, menu, Journal, settings and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters, monsters, backgrounds and image loading |
 | `assets/` | Portraits, walking characters, buildings, trees, monsters, hero battle poses, battle backgrounds and the title screen |
 | `tests/` | Map, image, music, save and battle checks, and a bot that plays the prologue |

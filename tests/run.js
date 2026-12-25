@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
 import { checkSaves, oldSaves } from './saves.js';
+import { checkJournal } from './journal.js';
 import { checkBattles } from './battles.js';
 import { FakeAudio, checkMusic } from './music.js';
 
@@ -15,15 +16,18 @@ process.on('unhandledRejection', error => { console.error('FAILED:', error); pro
 const { game } = await import('../js/state.js');
 const { tick, draw } = await import('../js/main.js');
 const { ui } = await import('../js/ui/windows.js');
-const { player, canWalk, run } = await import('../js/scenes/map.js');
+const { player, canWalk, run, enterMap } = await import('../js/scenes/map.js');
 const { held, pressed } = await import('../js/input.js');
 const { MAPS, WALKABLE, SOLID } = await import('../js/maps/index.js');
 const { DIRS } = await import('../js/utils.js');
 const { ITEMS } = await import('../js/data/items.js');
 const { stat } = await import('../js/party.js');
 const { questAt } = await import('../js/quests.js');
-const { save, loadSave } = await import('../js/saves.js');
+const { save, loadSave, latestSlot } = await import('../js/saves.js');
 const { title } = await import('../js/scenes/title.js');
+const { openMenu } = await import('../js/scenes/menu.js');
+const { settings, changeSetting } = await import('../js/settings.js');
+const { SECTIONS, hasNews } = await import('../js/journal.js');
 const { TROOPS, ENEMIES } = await import('../js/data/enemies.js');
 const { SKILLS } = await import('../js/data/skills.js');
 const { HEROES } = await import('../js/data/heroes.js');
@@ -82,11 +86,14 @@ console.log(`Maps and data OK (${Object.keys(MAPS).length})`);
 
 checkMusic({ game, SONGS, updateMusic, parseNotes, noteFrequency, startAudio, toggleMute });
 console.log('Music OK');
-checkSaves({ game, save, loadSave, storage:localStorage });
+checkSaves({ game, save, loadSave, latestSlot, storage:localStorage });
 console.log('Saves OK');
 
 await checkBattles({ game, ui, pressed, held, tick, draw, run, battle, ENEMIES, SKILLS, HEROES, MON, party:oldSaves.find.party, map:oldSaves.find });
 console.log('Battle rules OK');
+
+await checkJournal({ game, ui, pressed, tick, draw, run, title, openMenu, enterMap, settings, changeSetting, loadSave, latestSlot, SECTIONS, hasNews, storage:localStorage, old:oldSaves.find, MAPS });
+console.log('Journal, save slots and settings OK');
 
 const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };
 for (const [step, startFrom] of Object.entries(oldSaves)) {

@@ -1,14 +1,16 @@
 import { W, H } from '../utils.js';
 import { game } from '../state.js';
-import { questLog } from '../quests.js';
-import { save } from '../saves.js';
+import { hasNews } from '../journal.js';
 import { stat, heroName, skillsOf, expNeed, healHero, healPower, canUse, useItem, equip } from '../party.js';
 import { sfx } from '../audio.js';
 import { ITEMS } from '../data/items.js';
 import { HEROES } from '../data/heroes.js';
 import { SKILLS } from '../data/skills.js';
+import { openJournal } from './journal.js';
+import { openSettings } from './settings.js';
+import { resume } from './slots.js';
 import { msg, choose, withPanel } from '../ui/windows.js';
-import { ctx, write, wrap, panel, gauge } from '../ui/draw.js';
+import { ctx, write, panel, gauge } from '../ui/draw.js';
 import { personSheet } from '../art/sprites.js';
 
 function drawParty() {
@@ -32,18 +34,19 @@ export const pickHero = (o = {}, heroes = game.state.party) => choose(heroes.map
 
 export async function openMenu() {
   sfx('ok');
-  await withPanel(drawParty, async () => {
+  const loaded = await withPanel(drawParty, async () => {
     let index = 0;
     while (true) {
-      index = await choose(['Items', 'Skills', 'Equip', 'Quests', 'Save', 'Close'].map(label => ({ label })), { x:8, y:72, w:232, tag:'menu', index });
+      index = await choose(['Items', 'Skills', 'Equip', 'Journal', 'Settings', 'Close'].map(label => ({ label, right:label === 'Journal' && hasNews() ? 'new' : null })), { x:8, y:72, w:232, tag:'menu', index });
       if (index === 0) await menuItems();
       else if (index === 1) await menuSkills();
       else if (index === 2) await menuEquip();
-      else if (index === 3) await menuQuests();
-      else if (index === 4) { const ok = save(); sfx(ok ? 'item' : 'buzz'); await msg('', ok ? 'Game saved.' : 'This browser blocked saving.'); }
-      else return;
+      else if (index === 3) { const state = await openJournal(); if (state) return state; }
+      else if (index === 4) await openSettings();
+      else return null;
     }
   });
+  if (loaded) await resume(loaded);
 }
 
 async function menuItems() {
@@ -89,20 +92,4 @@ async function menuEquip() {
 export async function offerEquip(id) {
   const h = game.state.party.find(p => p.id === ITEMS[id].who); if (!h) return;
   if (await choose([{ label:`Equip on ${heroName(h)}` }, { label:'Keep in bag' }], { x:270, y:250, w:280, tag:'equipnow' }) === 0) equip(h, id);
-}
-
-async function menuQuests() {
-  const quests = questLog(); let index = 0;
-  const drawDetails = () => {
-    const quest = quests[index];
-    ctx.fillStyle = '#0b0d2b'; ctx.fillRect(252, 76, W - 264, H - 88);   // hides the party behind this page
-    panel(248, 72, W - 256, H - 80);
-    write(quest.name, 272, 366, { size:26, color:'#ffd86b' });
-    write(quest.done ? 'Completed' : quest.main ? 'Main story' : 'Side quest', 784, 366, { size:18, align:'right', color:'#a9c8ff' });
-    if (!quest.done) wrap(quest.text, 512).forEach((line, i) => write(line, 272, 408 + i * 34));
-  };
-  await withPanel(drawDetails, async () => {
-    const items = quests.map(q => ({ label:q.name, right:q.done ? 'Done' : '' }));
-    while (await choose(items, { x:248, y:72, w:W - 256, rows:6, tag:'quests', index, onMove:i => { index = i; } }) >= 0);
-  });
 }

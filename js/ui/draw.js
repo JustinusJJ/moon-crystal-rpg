@@ -12,8 +12,8 @@ export function write(text, x, y, { color = '#fff', size = 22, align = 'left' } 
   ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.textAlign = 'left';
 }
 
-export function wrap(text, width) {
-  ctx.font = font(22); const lines = ['']; 
+export function wrap(text, width, style = font(22)) {
+  ctx.font = style; const lines = ['']; 
   for (const word of text.split(' ')) { const next = lines.at(-1) ? lines.at(-1) + ' ' + word : word; if (ctx.measureText(next).width > width) lines.push(word); else lines[lines.length - 1] = next; }
   return lines;
 }

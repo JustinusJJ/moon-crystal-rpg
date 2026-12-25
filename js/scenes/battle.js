@@ -15,6 +15,7 @@ import { EFFECT_FRAMES } from './battle-effects.js';
 import { STATUSES } from '../data/statuses.js';
 import { BACKDROPS } from '../art/backdrops.js';
 import { MAPS } from '../maps/index.js';
+import { sawMonster, beatMonster, triedElement } from '../journal.js';
 import { heatPower, heatUp, coolDown, skillText } from '../heat.js';
 import { hasStatus, tryInflict, countDown } from '../statuses.js';
 
@@ -38,7 +39,7 @@ export async function battle(ids) {
   await fade(1, 14);
   game.battle = { log:'', pops:[], guard:new Set(), covers:new Map(), heat:new Map(), active:null, target:-1, ally:-1, shake:0, actors:new Map(), effects:[], statuses:new Map(), foes:lineUp(ids),
     backdrop:BACKDROPS[MAPS[game.state.map].backdrop || 'forest'], song:ids.some(id => ENEMIES[id].boss) ? 'boss' : 'battle' };
-  game.scene = 'battle';
+  game.scene = 'battle'; ids.forEach(sawMonster);
   const arriving = game.state.party.map((h, i) => { actorOf(h).dx = 300; return moveBy(h, 0, 0, 26 + i * 6, 8); });
   await Promise.all([fade(0, 16), ...arriving]);
   await note(`${listNames(game.battle.foes.map(f => f.name))} appeared!`);
@@ -140,7 +141,7 @@ function elementEffect(skill, f) {
   if (f.resist?.includes(skill.element)) return { mult:.5, text:`${f.name} resists ${skill.element}.` };
   return { mult:1 };
 }
-async function defeat(f) { tween(20, k => { f.alpha = 1 - k; }); await note(`${f.name} was defeated!`, 32); }
+async function defeat(f) { beatMonster(f.id); tween(20, k => { f.alpha = 1 - k; }); await note(`${f.name} was defeated!`, 32); }
 
 // Poison hurts at the end of each round. It can defeat enemies, but leaves heroes with 1 HP.
 async function endRound() {
@@ -181,7 +182,7 @@ async function heroAct(a) {
   if (!magic) actorOf(h).pose = 'attack';
   let elementHit = false;
   for (const f of targets) {
-    const element = elementEffect(skill, f);
+    const element = elementEffect(skill, f); triedElement(f.id, skill.element);
     const crit = !skill.magic && Math.random() < .08;
     const base = skill.magic ? stat(h, 'mat') * 2.4 - f.def / 2 : stat(h, 'atk') * 2 - f.def;
     const dmg = vary(Math.max(1, base) * skill.mult * (skill.magic ? heatPower(h) : 1) * element.mult * (crit ? 2 : 1));

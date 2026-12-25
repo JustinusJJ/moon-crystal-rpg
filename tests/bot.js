@@ -5,13 +5,14 @@ const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
 
 // A careless player never guards, and heals late.
-export async function playGame(api, { chapter = 'crystal', buysGear, careless, startFrom, onFrame, tour = ['Quests', 'Save'], goal, until }) {
+export async function playGame(api, { chapter = 'crystal', buysGear, careless, startFrom, onFrame, tour = ['Journal', 'Settings'], goal, until }) {
   const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage, questAt, title } = api;
   const press = key => pressed.add(key);
   const health = h => h.hp / stat(h, 'hp');
   const owns = id => game.state.party.some(h => h.weapon === id || h.armor === id);
   const result = { fights:0, gameOvers:0, bossLevel:0, bossHealth:0, knockouts:0, frames:0 };
   const unseen = [...tour];   // menu pages to open once
+  const chapters = tour.includes('Journal') ? ['Quests', 'People', 'Places', 'Monsters', 'Save'] : [];   // and parts of the Journal
   let plan = {}, pickedCaster = false, noItemFor = null;   // noItemFor: the other hero already took the last one
 
   // Move the cursor to the first matching entry and confirm it, or back out
@@ -99,6 +100,9 @@ export async function playGame(api, { chapter = 'crystal', buysGear, careless, s
           return select(menu, it => it.label === page);
         }
         return canHeal() ? select(menu, it => it.label === 'Skills') : press('cancel');
+      case 'journal': if (chapters.length) { const next = chapters[0]; if (menu.items[menu.index].label === next) chapters.shift(); return select(menu, it => it.label === next); } return press('cancel');
+      case 'slots': return menu.items[0].state ? press('cancel') : press('ok');   // saves once
+      case 'confirm': return press('ok');
       case 'skills': return canHeal() ? select(menu, it => it.label === 'Heal') : press('cancel');
       case 'ally': {
         if (!game.battle && !pickedCaster) { if (menu.index === 1) { pickedCaster = true; press('ok'); } else press('down'); return; }
@@ -126,7 +130,7 @@ export async function playGame(api, { chapter = 'crystal', buysGear, careless, s
   }
 
   const settle = async () => { for (let i = 0; i < 8; i++) await 0; };
-  storage.removeItem('moon-crystal-save');
+  for (const slot of ['', '-1', '-2', '-3']) storage.removeItem('moon-crystal-save' + slot);
   if (startFrom) storage.setItem('moon-crystal-save', JSON.stringify(startFrom));   // continue instead of starting a new game
   title();
   let lastScene = '', down = 0;

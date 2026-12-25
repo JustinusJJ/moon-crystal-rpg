@@ -29,6 +29,8 @@ Everything marked **planned** is a design and is not in the game yet. Numbers in
 
 **Who:** a swordsman of Hearthwick, taught by a mother who was the village guard. Lives alone in a house with two cups.
 
+**Keeps a Journal:** the gate log of the village guard. The first forty pages are his mother's, and the rest are his notes on whoever and whatever he stands in front of. Mira scribbles in the margins.
+
 **Personality:** calm, dry and dependable. Says yes before hearing the whole question.
 
 **Flaw:** never asks for help, and treats every problem as something to stand in front of.

@@ -1,5 +1,5 @@
 import { game } from './state.js';
-import { audio, output } from './audio.js';
+import { audio, musicOutput } from './audio.js';
 import { SONGS } from './data/songs.js';
 import { MAPS } from './maps/index.js';
 
@@ -30,7 +30,7 @@ function startSong(id) {
   if (volume) { volume.gain.setValueAtTime(1, now); volume.gain.linearRampToValueAtTime(0, now + .3); }   // fade out the old song
   current = id; parts = []; volume = null;
   if (!id) return;
-  volume = audio.createGain(); volume.connect(output);
+  volume = audio.createGain(); volume.connect(musicOutput);
   parts = SONGS[id].parts.map(p => ({ ...p, notes:parseNotes(p.notes), index:0, time:now + .1, step:30 / SONGS[id].bpm }));
 }
 

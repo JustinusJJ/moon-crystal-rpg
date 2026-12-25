@@ -1,6 +1,7 @@
 import { DIRS, rnd, clamp } from '../utils.js';
 import { game } from '../state.js';
-import { save } from '../saves.js';
+import { visit } from '../journal.js';
+import { autosave } from '../saves.js';
 import { held, pressed } from '../input.js';
 import { sfx } from '../audio.js';
 import { fade } from '../timing.js';
@@ -21,6 +22,7 @@ export const canWalk = (x, y) => WALKABLE.includes(tileAt(x, y)) && !actorAt(x, 
 
 export function enterMap(id, x, y, dir) {
   Object.assign(game.state, { map:id, x, y, dir }); player.rx = x; player.ry = y; player.moving = false; entered = game.ticks;
+  visit(id);
   actors = MAPS[id].events.map(ev => ({ ev, x:ev.x, y:ev.y, rx:ev.x, ry:ev.y, dir:ev.dir || 'down', t:60 + rnd(120) }));
 }
 
@@ -57,8 +59,8 @@ export function updateMap() {
 function arrive() {
   const exit = MAPS[game.state.map].exits.find(e => e[0] === game.state.x && e[1] === game.state.y);
   if (exit) {
-    run(async () => { sfx('door'); await fade(1, 14); enterMap(...exit.slice(2)); save(); await fade(0, 14);
-      const scene = MAPS[game.state.map].onArrive; if (scene) { await scene(); save(); } });
+    run(async () => { sfx('door'); await fade(1, 14); enterMap(...exit.slice(2)); autosave(); await fade(0, 14);
+      const scene = MAPS[game.state.map].onArrive; if (scene) { await scene(); autosave(); } });
     return true;
   }
   const map = MAPS[game.state.map], troops = TROOPS[map.troop];
