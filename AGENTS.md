@@ -54,6 +54,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
 
+**Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 2.
+
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`.
 
 **Quest:** add it to `js/data/quests.js` with a text for each step, which the player sees on the Quests page. Start it with `setQuest(id, firstStep)` and finish it with `setQuest(id, 'done')`. Do not rename released steps, because saves store the names.
@@ -64,7 +66,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 These are hardcoded and need changing before the game can grow past them:
 
-- The menu and battle screens fit up to three heroes. Battles are designed for one or two enemies.
+- The menu and battle screens fit up to three heroes. Battles fit up to four enemies.
 - The cave's battle background and exit tile are tied to the map id `cave` (`js/scenes/battle.js`, `js/art/tiles.js`).
 - There is one save slot, no background music, and no touch or gamepad controls.
 - Balance is on the easy side: the test bot rarely loses.

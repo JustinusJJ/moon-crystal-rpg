@@ -1,7 +1,8 @@
-// Checks the maps and old saves, then plays the game to the end several times. Usage: node tests/run.js [games]
+// Checks the maps, data, old saves and battle rules, then plays the game to the end several times. Usage: node tests/run.js [games]
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
 import { checkSaves, oldSaves } from './saves.js';
+import { checkBattles } from './battles.js';
 
 const games = Number(process.argv[2]) || 10;
 Object.assign(globalThis, browserStubs());
@@ -21,7 +22,12 @@ const { questAt } = await import('../js/quests.js');
 const { save, loadSave } = await import('../js/saves.js');
 const { title } = await import('../js/scenes/title.js');
 const { TILE } = await import('../js/art/tiles.js');
-const { TROOPS } = await import('../js/data/enemies.js');
+const { TROOPS, ENEMIES } = await import('../js/data/enemies.js');
+const { SKILLS } = await import('../js/data/skills.js');
+const { HEROES } = await import('../js/data/heroes.js');
+const { STATUSES } = await import('../js/data/statuses.js');
+const { MON } = await import('../js/art/monsters.js');
+const { battle } = await import('../js/scenes/battle.js');
 
 const problems = [];
 for (const [id, map] of Object.entries(MAPS)) {
@@ -34,11 +40,19 @@ for (const [id, map] of Object.entries(MAPS)) {
     else if (!WALKABLE.includes(MAPS[to].tiles[ty]?.[tx] || '?')) problems.push(`${id}: exit to ${to} lands on a blocked tile`);
   }
 }
-if (problems.length) { console.error('FAILED: map problems\n  ' + problems.join('\n  ')); process.exit(1); }
-console.log(`Maps OK (${Object.keys(MAPS).length})`);
+for (const [id, it] of [...Object.entries(ENEMIES), ...Object.entries(SKILLS)]) if (it.status && !STATUSES[it.status.id]) problems.push(`${id}: unknown status "${it.status.id}"`);
+for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);
+for (const [area, troops] of Object.entries(TROOPS)) for (const troop of troops)
+  if (troop.length > 4 || troop.some(id => !ENEMIES[id])) problems.push(`${area}: bad troop [${troop}]`);
+if (problems.length) { console.error('FAILED: bad maps or data\n  ' + problems.join('\n  ')); process.exit(1); }
+console.log(`Maps and data OK (${Object.keys(MAPS).length})`);
 
 checkSaves({ game, save, loadSave, storage:localStorage });
 console.log('Saves OK');
+
+await checkBattles({ game, ui, pressed, held, tick, draw, run, battle, ENEMIES, SKILLS, HEROES, MON, party:oldSaves.find.party, map:oldSaves.find });
+run(title);
+console.log('Battle rules OK');
 
 const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };
 for (const [step, startFrom] of Object.entries(oldSaves)) {
