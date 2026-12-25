@@ -283,6 +283,8 @@ Generate related items together on one image so they match, then cut them out, s
 | `log.png` | 51x33 | Fallen mossy log, cut end to the left |
 | `toadstools.png` | 42x39 | Three red toadstools with white dots |
 | `cave-cliff.png` | 324x99 | Rocky purple-grey cliff with grass on top and a dark cave mouth. The mouth is exactly in the middle, about 40 wide, and reaches the bottom edge. Small ice-blue crystals on both sides of it |
+| `gate-post.png` | 27x77 | Thick wooden post of the open east gate, with a flat cap, an iron band and a stone foot |
+| `gate-door.png` | 41x53 | One door of that gate, swung open and seen from the front: tall planks, two rails, a diagonal brace and iron hinges on the right, next to the post |
 
 **Group 2: cave and treasure**
 
