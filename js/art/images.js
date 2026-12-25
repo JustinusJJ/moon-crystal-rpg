@@ -2,7 +2,7 @@
 export const IMAGES = [
   'portraits/arin', 'portraits/mira', 'portraits/elder',
   'monsters/slime', 'monsters/bat', 'monsters/mushroom', 'monsters/skeleton', 'monsters/ghost', 'monsters/golem',
-  'backgrounds/forest', 'backgrounds/cave',
+  'backgrounds/forest', 'backgrounds/cave', 'backgrounds/title',
 ];
 
 const loaded = {}, tops = {};

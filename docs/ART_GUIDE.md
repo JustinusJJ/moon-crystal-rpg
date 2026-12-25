@@ -89,8 +89,7 @@ The game covers the top 10 percent and the bottom 34 percent of a background wit
 
 ## Later images
 
-- **Done:** all Chapter 1 monsters, and the forest and cave backgrounds. Use them as style references.
-- **Title screen:** the moon over mountains at night, with a calm area for the title and menu.
+- **Done:** all Chapter 1 monsters, the forest and cave backgrounds, and the title screen. Use them as style references.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

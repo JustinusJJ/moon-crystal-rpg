@@ -41,7 +41,7 @@ The game is plain JavaScript. Its music, sound effects and most of its art are m
 | `js/maps/` | One file per area: tiles, exits, characters and story events |
 | `js/scenes/` | Title, map, battle, menu and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters and monsters |
-| `assets/` | Portraits, monsters and battle backgrounds |
+| `assets/` | Portraits, monsters, battle backgrounds and the title screen |
 | `tests/` | Map, music, save and battle checks, and a bot that plays the game to the end |
 
 To add an area, create a file in `js/maps/`, list it in `js/maps/index.js`, and add an exit to it from an existing map.
