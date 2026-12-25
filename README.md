@@ -6,7 +6,13 @@ A short RPG Maker-style adventure that runs in your browser. Explore the village
 
 ## Play
 
-Download or clone this repository, then open `index.html` in a modern browser. There is nothing to install or build.
+There is nothing to install or build, but the game has to be served by a local web server, because browsers block JavaScript modules in files opened directly.
+
+1. In the project folder, run:
+   ```bash
+   python3 -m http.server
+   ```
+2. Open <http://localhost:8000> in a modern browser.
 
 ## Controls
 
@@ -22,8 +28,30 @@ The game is played with the keyboard.
 
 Save from the menu at any time. The game also autosaves when you move between maps. Saves are stored in your browser.
 
-## Customize
+## Project structure
 
-The game is one file of plain JavaScript, with all of its art and sound effects made in code. Items, heroes, skills, enemies, maps and dialogue are near the top of the script in `index.html`.
+The game is plain JavaScript, with all of its art and sound effects made in code.
+
+| Path | Contents |
+| --- | --- |
+| `js/main.js` | Startup and game loop |
+| `js/state.js`, `js/party.js` | Saved progress; hero stats, healing and equipment |
+| `js/data/` | Items, heroes, skills and enemies |
+| `js/maps/` | One file per area: tiles, exits, characters and story events |
+| `js/scenes/` | Title, map, battle, menu and shop |
+| `js/ui/`, `js/art/` | Windows and text; tiles, characters and monsters |
+| `tests/` | Map checks and a bot that plays the game to the end |
+
+To add an area, create a file in `js/maps/`, list it in `js/maps/index.js`, and add an exit to it from an existing map.
 
 It is not made with RPG Maker and does not open in its editor.
+
+## Test
+
+With Node.js 18 or newer:
+
+```bash
+node tests/run.js
+```
+
+The bot follows the story from start to finish. If you change the main quest, update `goal()` in `tests/bot.js` to match.

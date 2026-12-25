@@ -1,0 +1,45 @@
+import { W, H } from './utils.js';
+import { game } from './state.js';
+import { pressed } from './input.js';
+import { runTasks } from './timing.js';
+import { ui } from './ui/windows.js';
+import { ctx } from './ui/draw.js';
+import { title } from './scenes/title.js';
+import { drawCard } from './scenes/cards.js';
+import { updateBattle } from './scenes/battle.js';
+import { drawBattle } from './scenes/battle-view.js';
+import { run, updateMap } from './scenes/map.js';
+import { drawMap } from './scenes/map-view.js';
+
+export function draw() {
+  ctx.imageSmoothingEnabled = false;
+  if (game.scene === 'map' && game.state) drawMap();
+  else if (game.scene === 'battle' && game.battle) drawBattle();
+  else if (game.scene === 'over') drawCard([['Game Over', 290, 60, '#ff8f80'], ['Press Z or Enter. You can continue from your last save.', 350, 20]]);
+  else if (game.scene === 'end') drawCard([['The End', 270, 60, '#ffd86b'], ['Moonlight returned to Hearthwick, and the monsters faded with the dawn.', 330, 20], ['Thank you for playing!', 370, 22], ['Press Z or Enter', 560, 18]]);
+  else drawCard([['The Moon Crystal', 250, 68, '#ffe9a8'], ['A short role-playing adventure', 296, 22]]);
+  ui.slice().forEach(w => w.draw());
+  if (game.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${game.fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// One 1/60 second step
+export function tick() {
+  game.ticks++;
+  runTasks();
+  if (game.battle) updateBattle();
+  const top = ui.at(-1);
+  if (top?.update) top.update(); else if (game.scene === 'map' && game.state) updateMap();
+  pressed.clear();
+}
+
+let last = 0, lag = 0;
+
+function frame(now) {
+  lag = Math.min(100, lag + now - last); last = now;
+  // One update per turn of the event loop keeps story scripts and input in step
+  if (lag >= 1000 / 60 - 1) { lag = Math.max(0, lag - 1000 / 60); tick(); if (lag >= 1000 / 60) { lag -= 1000 / 60; Promise.resolve().then(tick); } }
+  draw(); requestAnimationFrame(frame);
+}
+
+function boot() { requestAnimationFrame(t => { last = t; frame(t); }); run(title); }
+boot();

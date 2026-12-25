@@ -1,0 +1,34 @@
+import { W, H } from '../utils.js';
+import { game } from '../state.js';
+import { stat, heroName } from '../party.js';
+import { ctx, write, panel, gauge } from '../ui/draw.js';
+import { MON } from '../art/monsters.js';
+import { SPR } from '../art/sprites.js';
+import { TILE } from '../art/tiles.js';
+
+export function drawBattle() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); (game.battle.cave ? ['#14101f', '#3a3450', '#5a5468'] : ['#8fd0f0', '#cfeedd', '#5ba84c']).forEach((c, i) => g.addColorStop(i * .45, c));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[game.battle.cave ? '^' : '#'][0], i * 96 - 24, 176, 96, 96); }
+  ctx.fillStyle = game.battle.cave ? '#5a5468' : '#5ba84c'; ctx.fillRect(0, 262, W, H);
+  ctx.save(); if (game.battle.shake > 0) ctx.translate(Math.sin(game.battle.shake * 2) * 6, 0);
+  game.battle.foes.forEach((f, i) => {
+    if (f.alpha <= 0) return; const s = f.boss ? 330 : 192, y = 396 - s + (f.id === 'bat' || f.id === 'ghost' ? Math.sin(game.ticks / 18) * 8 - 20 : 0);
+    ctx.globalAlpha = f.alpha; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(f.x, 388, s * .36, 14, 0, 0, 7); ctx.fill();
+    if (f.flash % 4 > 1) ctx.globalAlpha = .3;
+    ctx.drawImage(MON[f.id], f.x - s / 2, y, s, s); ctx.globalAlpha = 1;
+    if (f.charge && game.ticks % 30 < 18) write('!', f.x, y + 4, { size:44, align:'center', color:'#ff8f80' });
+    if (game.battle.target === i) write('▼', f.x, y + 6 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' });
+  });
+  ctx.restore();
+  panel(216, H - 176, W - 224, 168);
+  game.state.party.forEach((h, i) => {
+    const y = H - 158 + i * 70;
+    if (game.battle.active === h) { ctx.fillStyle = 'rgba(150,190,255,.25)'; ctx.fillRect(228, y - 4, W - 248, 68); }
+    ctx.globalAlpha = h.hp > 0 ? 1 : .4; ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 238, y, 48, 60); ctx.globalAlpha = 1;
+    write(heroName(h), 300, y + 26); write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : `Lv ${h.lv}`, 300, y + 50, { size:16, color:'#a9c8ff' });
+    gauge('HP', h.hp, stat(h, 'hp'), 430, y + 34, 200, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 650, y + 34, 134, ['#3f7fe0', '#62d0f5']);
+  });
+  if (game.battle.log) { panel(8, 8, W - 16, 56); write(game.battle.log, 32, 44); }
+  game.battle.pops.forEach(p => write(p.text, p.x, p.y - Math.min(p.t, 20) * 1.5, { size:36, color:p.color, align:'center' }));
+}
