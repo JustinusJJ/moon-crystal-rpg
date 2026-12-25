@@ -1,6 +1,7 @@
-// Detailed ground for maps with a "scenery" list: 24 pixels per tile, shown at twice that size, with rounded edges.
+// The ground of every map: 24 pixels per tile, shown at twice that size. Outside and in the cave, edges are rounded.
 import { MAPS } from '../maps/index.js';
 import { makeCanvas, hash, smooth } from './pixels.js';
+import { ROCK, rockColor } from './rock.js';
 
 export const CELL = 24, FRAMES = 3;
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -74,6 +75,81 @@ function litter(R, x, y, seed, onPath) {
   else if (kind > .84) { R(px - 2, py, 5, 3, '#8a8794'); R(px - 1, py - 1, 3, 1, '#aeabb8'); R(px - 2, py + 3, 5, 1, '#37753a'); }
 }
 
+const CAVE = palette({ base:'#75668a', light:'#82729a', dark:'#695b7d', crack:'#51466a', shadow:'#463c5c', top:'#1d182b', grain:'#272038', lip:'#8d84a8', side:'#4f4766', day:'#b8b0a0', sun:'#dcd6b4' });
+const POOL = palette({ bank:'#463c5c', rim:'#1f4a78', foam:'#8fe0f0', shallow:'#3f9cc8', base:'#2d7cb0', deep:'#27699c' });
+const FACE = 19;   // height of the rock walls that face the player
+
+function paintCave({ tiles }, w, h) {
+  return makeCanvas(w, h, (R, g) => {
+    const image = g.getImageData(0, 0, w, h), wobble = (x, y) => (smooth(x / 6, y / 6, 3) - .5) * .28, solid = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) solid[y * w + x] = depth(tiles, '^', x, y) + wobble(x, y) >= .5 ? 1 : 0;
+    const isRock = (x, y) => x < 0 || y < 0 || x >= w || y >= h || solid[y * w + x] === 1;
+    for (let x = 0; x < w; x++) {
+      let above = FACE + 9;   // rock between this point and the floor below it
+      for (let y = h - 1; y >= 0; y--) {
+        let color; const water = depth(tiles, '~', x, y) + wobble(x, y);
+        if (isRock(x, y)) {
+          above++;
+          if (above <= FACE) color = above < 3 ? rgb(ROCK[0]) : rgb(rockColor(x + smooth(y / 7, 0, 35) * 6, y * .55, 14, 71));
+          else if (above <= FACE + 2) color = CAVE.lip;
+          else if (!isRock(x - 2, y) || !isRock(x + 2, y) || !isRock(x, y - 2)) color = CAVE.side;
+          else color = hash(x >> 1, y >> 1, 72) > .9 ? CAVE.grain : CAVE.top;
+        } else {
+          above = 0;
+          const day = depth(tiles, 'x', x, y), patch = smooth(x / 26, y / 18, 73), noise = hash(x >> 1, y >> 1, 74);
+          if (water >= .5) color = water < .53 ? POOL.bank : water < .58 ? POOL.rim : water < .62 ? POOL.foam : water < .8 ? POOL.shallow : smooth(x / 12, y / 7, 8) > .55 ? POOL.deep : POOL.base;
+          else if (isRock(x, y - 4)) color = CAVE.shadow;
+          else if (day > .1 && day + noise * .3 > .35) color = day + noise * .3 > .8 ? CAVE.sun : CAVE.day;
+          else if (Math.abs(smooth(x / 15, y / 11, 75) - .5) < .014 && patch > .4) color = CAVE.crack;
+          else color = noise < .03 ? CAVE.dark : patch > .64 ? CAVE.light : patch < .34 ? CAVE.dark : CAVE.base;
+        }
+        image.data.set([...color, 255], (y * w + x) * 4);
+      }
+    }
+    g.putImageData(image, 0, 0);
+    tiles.forEach((row, ty) => [...row].forEach((c, tx) => {   // pebbles and glowing mushrooms
+      const kind = hash(tx, ty, 76), x = tx * CELL + 5 + Math.floor(hash(tx, ty, 77) * 12), y = ty * CELL + 8 + Math.floor(hash(tx, ty, 78) * 10);
+      if (c !== '_' || kind < .72) return;
+      if (kind > .92) { R(x, y + 2, 1, 3, '#cfe8f0'); R(x - 1, y, 3, 2, '#6fe3ff'); R(x + 4, y + 3, 1, 2, '#cfe8f0'); R(x + 3, y + 2, 3, 1, '#6fe3ff'); }
+      else { R(x - 2, y, 5, 3, ROCK[2]); R(x - 1, y - 1, 3, 1, ROCK[4]); R(x - 2, y + 3, 5, 1, '#51466a'); }
+    }));
+  });
+}
+
+const RUGS = { red:['#8f2e2c', '#b0463c', '#e0b64a'], violet:['#573675', '#7a4fa0', '#e0b64a'], green:['#2a6b42', '#3f8f5a', '#f0e0b0'] };
+
+// A room seen from above, with the back wall facing the player
+function paintRoom({ tiles, rug }, w, h) {
+  return makeCanvas(w, h, R => {
+    for (let y = 0; y < h; y += 8) for (let i = -1; i < w / 48 + 1; i++) {   // floor boards
+      const row = y / 8, x = i * 48 + row * 19 % 48; R(x, y, 48, 8, ['#b98652', '#b27f4c', '#c08d59'][Math.floor(hash(i, row, 81) * 3)]);
+      R(x, y, 48, 1, '#c99a66'); R(x, y + 7, 48, 1, '#8f6238'); R(x + 47, y, 1, 8, '#8f6238'); R(x + 8 + Math.floor(hash(i, row, 82) * 20), y + 4, 9, 1, '#a57443');
+    }
+    if (rug) {
+      const [color, tx, ty, tw, th] = rug, [dark, base, trim] = RUGS[color], x = tx * CELL + 3, y = ty * CELL + 4, rw = tw * CELL - 6, rh = th * CELL - 6;
+      R(x - 1, y, rw + 2, rh + 1, '#8f6238'); R(x, y, rw, rh, dark); R(x + 2, y + 2, rw - 4, rh - 4, trim); R(x + 3, y + 3, rw - 6, rh - 6, base);
+      for (let i = 9; i < rw - 8; i += 8) for (let j = 8; j < rh - 6; j += 8) { R(x + i, y + j - 1, 1, 3, trim); R(x + i - 1, y + j, 3, 1, trim); }
+      for (let j = 0; j < rh; j += 3) { R(x - 2, y + j, 2, 1, trim); R(x + rw, y + j, 2, 1, trim); }
+    }
+    const wall = (x, y) => (tiles[y]?.[x] ?? 'W') === 'W';
+    tiles.forEach((row, ty) => [...row].forEach((c, tx) => {
+      const x = tx * CELL, y = ty * CELL;
+      if (c === 'x') { R(x + 2, y, 20, 18, '#8f2e2c'); R(x + 4, y + 2, 16, 14, '#c8574f'); R(x + 4, y + 4, 16, 1, '#e0b64a'); R(x + 4, y + 13, 16, 1, '#e0b64a'); R(x, y + 18, 24, 6, '#e8dcb4'); }
+      if (c !== 'W') return;
+      R(x, y, 24, 24, '#000000');
+      if (!wall(tx, ty + 1) || (ty === 0 && tx > 0 && tx < row.length - 1)) {
+        R(x, y, 24, 24, '#ead9b5'); R(x, y, 24, 5, '#7a5230'); R(x, y, 24, 1, '#a8683a'); R(x, y + 5, 24, 2, '#c4ad82'); R(x, y + 20, 24, 4, '#7a5230'); R(x, y + 20, 24, 1, '#a8683a');
+        if (tx % 3 === 0) { R(x + 10, y + 5, 4, 15, '#7a5230'); R(x + 10, y + 5, 1, 15, '#a8683a'); } R(x, y + 24, 24, 3, 'rgba(50,25,15,.35)');
+        return;
+      }
+      const post = ty === tiles.length - 1 && (tx === 0 || tx === row.length - 1) ? 6 : 24;   // the corners end with the front wall
+      if (!wall(tx + 1, ty) || tx === 0) { R(x + 18, y, 6, post, '#7a5230'); R(x + 23, y, 1, post, '#a8683a'); }
+      if (!wall(tx - 1, ty) || tx === row.length - 1) { R(x, y, 6, post, '#7a5230'); R(x, y, 1, post, '#a8683a'); }
+      if (ty === tiles.length - 1 && tx > 0 && tx < row.length - 1) { R(x, y, 24, 6, '#7a5230'); R(x, y, 24, 1, '#a8683a'); }
+    }));
+  });
+}
+
 function ripples(R, tiles, frame) {
   tiles.forEach((row, ty) => [...row].forEach((c, tx) => {
     if (c !== '~') return;
@@ -88,6 +164,6 @@ function ripples(R, tiles, frame) {
 const grounds = {};
 export function ground(id) {
   if (grounds[id]) return grounds[id];
-  const { tiles } = MAPS[id], w = tiles[0].length * CELL, h = tiles.length * CELL, base = paintGround(MAPS[id], w, h);
+  const { tiles } = MAPS[id], w = tiles[0].length * CELL, h = tiles.length * CELL, paint = { cave:paintCave, room:paintRoom }[MAPS[id].floor] || paintGround, base = paint(MAPS[id], w, h);
   return grounds[id] = Array.from({ length:FRAMES }, (_, frame) => makeCanvas(w, h, (R, g) => { g.drawImage(base, 0, 0); ripples(R, tiles, frame); }));
 }

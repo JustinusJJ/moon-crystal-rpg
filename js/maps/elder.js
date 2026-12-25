@@ -6,7 +6,8 @@ import { sfx } from '../audio.js';
 import { fade, wait } from '../timing.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 
-export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles:['WWWWWWWWW','WKKiiiKKW','WiiiiiiiW','WitiiiiiW','WiiiiiiiW','WWWWxWWWW'],
+export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles:['WWWWWWWWW','WKKiiiKKW','WiiiiiiiW','WitiiiiiW','WpiiiiipW','WWWWxWWWW'],
+  floor:'room', rug:['violet', 3, 2, 3, 2], scenery:[['window', 3, 0], ['banner', 4, 0], ['window', 5, 0], ['candle', 2, 3], ['plant', 1, 4], ['plant', 7, 4]],
   exits:[ [4,5,'village',5,5,'down'] ],
   events:[ { x:4, y:2, sprite:'elder', dir:'down', act:talkElder },
            { x:6, y:2, sprite:'mira', dir:'down', when:() => questAt('crystal', 'start'), act:() => msg('Mira', 'The Elder has been worried sick. Please, hear what he has to say.') },

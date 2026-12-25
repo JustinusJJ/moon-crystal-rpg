@@ -7,7 +7,7 @@ import { caveMap } from './cave.js';
 
 // . , grass  = path  # tree  ~ water  r roof  w wall  o window  d door  ^ rock  _ cave floor
 // C cave mouth  x exit  W inner wall  i floor  B bed  K bookshelf  t table  c counter  p prop (see the map's scenery list)
-export const WALKABLE = '.,=dxCi_';
+export const WALKABLE = '.,=dxCi_', SOLID = '#~rwo^WBKtcp ';
 
 // To add an area: create its file in this folder, then list it here.
 export const MAPS = {

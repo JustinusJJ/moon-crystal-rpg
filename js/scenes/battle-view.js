@@ -19,7 +19,7 @@ function drawBackdrop({ backdrop }) {
   if (scenery) return ctx.drawImage(scenery, 0, 0, W, H);
   const g = ctx.createLinearGradient(0, 0, 0, H); backdrop.sky.forEach((c, i) => g.addColorStop(i * .45, c));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[backdrop.horizon][0], i * 96 - 24, 176, 96, 96); }
+  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[backdrop.horizon], i * 96 - 24, 176, 96, 96); }
   ctx.fillStyle = backdrop.ground; ctx.fillRect(0, 262, W, H);
 }
 

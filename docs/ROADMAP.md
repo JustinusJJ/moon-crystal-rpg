@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phase 1 and all generated art for Chapter 1 are finished. Next is the code-drawn half of Phase 2: maps, characters and effects.
+Phase 1 is finished, and so is the code-drawn half of Phase 2: battles, maps, characters and effects. What remains of Phase 2 is optional: generated buildings and trees. Chapter 2 is next.
 
 ## Order of work
 
@@ -39,17 +39,17 @@ The game must stay playable from start to finish after every step, and `node tes
 
 - [x] **Village (code-drawn):** smooth edges for paths and water, a different house for each owner, larger trees, props such as fences and lamps
 - [x] **Forest (code-drawn):** the same upgrade, with pines, rocks, a cliff around the cave mouth and drifting leaves
-- [ ] **Cave and house interiors (code-drawn):** the same upgrade
+- [x] **Cave and house interiors (code-drawn):** the same upgrade, with rock walls, glowing crystals, furniture and candlelight
 - [ ] **Buildings and trees (generated):** replace the code-drawn ones
 - [x] **Characters (code-drawn):** more detailed walking sprites
-- [ ] **Map golem:** match the battle image
+- [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
 - [x] **Title screen (generated)**
 - [x] **Battle scene (code-drawn):** side view with animated heroes, a low-health pose, portraits next to HP and MP, menus in the corner
 - [x] **Hero battle sheets (generated):** Arin and Mira
 - [x] **Battle effects (code-drawn):** slashes, fire, ice, healing
-- [ ] **Map effects (code-drawn):** cave mist
+- [x] **Map effects (code-drawn):** drifting leaves, cave mist, light from crystals, candles and the fireplace
 
 ## Phase 3: New chapters
 

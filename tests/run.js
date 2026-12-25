@@ -17,14 +17,13 @@ const { tick, draw } = await import('../js/main.js');
 const { ui } = await import('../js/ui/windows.js');
 const { player, canWalk, run } = await import('../js/scenes/map.js');
 const { held, pressed } = await import('../js/input.js');
-const { MAPS, WALKABLE } = await import('../js/maps/index.js');
+const { MAPS, WALKABLE, SOLID } = await import('../js/maps/index.js');
 const { DIRS } = await import('../js/utils.js');
 const { ITEMS } = await import('../js/data/items.js');
 const { stat } = await import('../js/party.js');
 const { questAt } = await import('../js/quests.js');
 const { save, loadSave } = await import('../js/saves.js');
 const { title } = await import('../js/scenes/title.js');
-const { TILE } = await import('../js/art/tiles.js');
 const { TROOPS, ENEMIES } = await import('../js/data/enemies.js');
 const { SKILLS } = await import('../js/data/skills.js');
 const { HEROES } = await import('../js/data/heroes.js');
@@ -42,12 +41,13 @@ const { startAudio, toggleMute } = await import('../js/audio.js');
 const problems = [];
 for (const [id, map] of Object.entries(MAPS)) {
   if (new Set(map.tiles.map(row => row.length)).size > 1) problems.push(`${id}: rows have different lengths`);
-  for (const tile of new Set(map.tiles.join('') + map.out)) if (!TILE[tile]) problems.push(`${id}: unknown tile "${tile}"`);
+  for (const tile of new Set(map.tiles.join('') + map.out)) if (!(WALKABLE + SOLID).includes(tile)) problems.push(`${id}: unknown tile "${tile}"`);
   if (map.troop && !TROOPS[map.troop]) problems.push(`${id}: unknown troop "${map.troop}"`);
   if (!SONGS[map.music]) problems.push(`${id}: unknown song "${map.music}"`);
   if (map.troop && !BACKDROPS[map.backdrop]) problems.push(`${id}: unknown backdrop "${map.backdrop}"`);
   // Every prop needs a solid tile under it, and every p tile needs something to show
-  if (map.scenery) {
+  if (!map.scenery) problems.push(`${id}: no scenery list`);
+  else {
     for (const [kind, x, y] of map.scenery) if (!SCENERY[kind] || WALKABLE.includes(map.tiles[y]?.[x] || '.')) problems.push(`${id}: bad scenery "${kind}" at ${x},${y}`);
     map.tiles.forEach((row, y) => [...row].forEach((tile, x) => { if (tile === 'p' && !map.scenery.some(s => s[1] === x && s[2] === y)) problems.push(`${id}: nothing shown at ${x},${y}`); }));
   }

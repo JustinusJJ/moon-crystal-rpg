@@ -1,5 +1,4 @@
 import { makeCanvas, disc, outline } from './pixels.js';
-import { MON } from './monsters.js';
 
 // Character sheets: 3 walking frames across (standing, one foot forward, the other); rows are down, left, right, up
 export const PERSON = { w:32, h:36 };
@@ -69,8 +68,6 @@ export const SPR = {
   sign:makeCanvas(24, 30, (R, g) => { R(10, 18, 4, 11, '#7a5230'); R(13, 18, 1, 11, '#5a3a20'); R(2, 4, 20, 15, '#b98652'); R(2, 4, 20, 1, '#d9a86e'); R(2, 18, 20, 1, '#7a5230'); R(5, 8, 13, 1, '#5a3a20'); R(5, 11, 10, 1, '#5a3a20'); R(5, 14, 12, 1, '#5a3a20'); outline(g, 24, 30); }),
   chest:makeCanvas(24, 30, (R, g) => { R(2, 8, 20, 9, '#a5662c'); R(3, 7, 18, 2, '#c98a4a'); R(2, 14, 20, 2, '#7a4a20'); R(2, 17, 20, 11, '#94582a'); R(2, 17, 20, 1, '#c98a4a'); R(2, 22, 20, 1, '#6b4020'); R(2, 27, 20, 1, '#6b4020'); for (const x of [2, 19]) { R(x, 7, 3, 21, '#e0b64a'); R(x + 2, 7, 1, 21, '#a87f2a'); } R(10, 14, 5, 6, '#ffe07a'); R(12, 16, 1, 2, '#5a3417'); outline(g, 24, 30); }),
   chestOpen:makeCanvas(24, 30, (R, g) => { R(2, 4, 20, 9, '#6b4526'); R(3, 5, 18, 6, '#3a2413'); R(2, 4, 20, 2, '#a5662c'); R(2, 13, 20, 5, '#1c1628'); R(4, 14, 16, 2, '#2e2038'); R(2, 17, 20, 11, '#94582a'); R(2, 17, 20, 1, '#c98a4a'); R(2, 22, 20, 1, '#6b4020'); R(2, 27, 20, 1, '#6b4020'); for (const x of [2, 19]) { R(x, 4, 3, 24, '#e0b64a'); R(x + 2, 4, 1, 24, '#a87f2a'); } outline(g, 24, 30); }),
-  spring:makeCanvas(16, 20, (R, g) => { disc(R, 8, 13, 6, 4, '#8a8fa5'); disc(R, 8, 13, 4, 2, '#6fe3ff'); R(6, 12, 2, 1, '#fff'); outline(g, 16, 20); }),
-  crystal:makeCanvas(16, 20, (R, g) => { for (let i = 0; i < 7; i++) { R(8 - i, 3 + i, i * 2, 1, '#bff0ff'); R(8 - i, 16 - i, i * 2, 1, '#6fb8f0'); } R(6, 6, 2, 6, '#fff'); outline(g, 16, 20); }),
+  spring:makeCanvas(24, 30, (R, g) => { disc(R, 12, 21, 10, 6, '#7b7492'); disc(R, 12, 20, 10, 6, '#9d96b2'); disc(R, 12, 20, 7, 4, '#2d7cb0'); disc(R, 12, 20, 5, 2, '#6fe3ff'); R(8, 19, 4, 1, '#ffffff'); R(14, 21, 3, 1, '#ffffff'); for (const [x, y] of [[3, 17], [20, 18], [6, 25], [17, 25]]) R(x, y, 2, 1, '#cfc9de'); outline(g, 24, 30); }),
+  crystal:makeCanvas(24, 30, (R, g) => { for (let y = 0; y < 24; y++) { const half = y < 9 ? y + 1 : y < 13 ? 9 : 22 - y; if (half < 1) continue; R(12 - half, 3 + y, half * 2, 1, '#6fb8f0'); R(12 - half, 3 + y, half, 1, '#bff0ff'); R(12 - (half >> 1), 3 + y, half, 1, y < 11 ? '#fdf3cf' : '#8fd8ff'); R(12 + half - 1, 3 + y, 1, 1, '#4a86d0'); } R(9, 7, 2, 7, '#ffffff'); outline(g, 24, 30); }),
 };
-
-SPR.golem = MON.golem;

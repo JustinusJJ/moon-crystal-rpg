@@ -30,7 +30,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
-- **Screen:** 816x624, with 48px tiles. The village, the forest and all characters are drawn at 24 pixels per tile and doubled, like the generated images. The other maps still use 16px tiles scaled up 3 times.
+- **Screen:** 816x624, with 48px tiles. Maps and characters are drawn at 24 pixels per tile and doubled, like the generated images.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
 
 ## Story state
@@ -45,14 +45,15 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Area:** create `js/maps/<name>.js`, list it in `js/maps/index.js`, and add exits in both directions.
 
-- `tiles`: strings of equal length. The legend and the walkable tiles are in `js/maps/index.js`; the tile art is in `js/art/tiles.js`.
+- `tiles`: strings of equal length. The legend and the walkable tiles are in `js/maps/index.js`; the art is in `js/art/ground.js` and `js/art/scenery.js`.
 - `out`: the tile assumed beyond the map's edges.
 - `exits`: `[x, y, targetMap, targetX, targetY, direction]`. Do not land the player on another exit.
 - `events`: `{ x, y, sprite, dir, wander, when, act }`. All but `x`, `y` and `act` are optional. An event blocks its tile while `when()` is true or missing. `sprite` is a key of `SPR` in `js/art/sprites.js`, or a function returning one.
 - `troop`: optional key of `TROOPS`, which turns on random encounters. `dark: true` limits the player's view. `safe`: optional function; while it returns true, there are no encounters and no darkness.
-- `scenery`: optional list of `[kind, x, y]`, where `x, y` is the lower left tile and `kind` a key of `SCENERY` in `js/art/scenery.js`. It also switches the map to the detailed ground in `js/art/ground.js`, and to large trees. The village and the forest have it so far. Scenery is only what the player sees: `tiles` decide where they can walk, so put the solid tile `p` under props, and `r`, `w`, `o` and `d` under houses. With it, a map can also set `floor: 'forest'` (shade and fallen leaves on the ground), `trees` (the kinds used for `#` tiles) and `leaves: true` (drifting leaves).
+- `scenery`: list (it can be empty) of `[kind, x, y]`, where `x, y` is the lower left tile and `kind` a key of `SCENERY` in `js/art/scenery.js`. Trees (`#`), bookcases, beds, tables and counters are placed by their tiles, so the list is for everything else. Scenery is only what the player sees: `tiles` decide where they can walk, so put the solid tile `p` under props, and `r`, `w`, `o` and `d` under houses. A kind with a `glow` lights up its surroundings.
+- Look, all optional: `floor` chooses how `js/art/ground.js` paints the ground: `forest`, `cave`, `room`, or a meadow by default. `trees` lists the kinds used for `#` tiles, `furniture: { K: 'ware-shelf' }` replaces the piece for a tile, `rug: [color, x, y, width, height]` lies on a room's floor, and `leaves` and `mist` turn on those effects.
 - `music`: a key of `SONGS` in `js/data/songs.js`, where the note format is explained. Battles choose `battle` or `boss` themselves.
-- `backdrop`: the battle background, a key of `BACKDROPS` in `js/art/backdrops.js`. `look: { x: '.' }` draws one tile as another without changing how it behaves.
+- `backdrop`: the battle background, a key of `BACKDROPS` in `js/art/backdrops.js`.
 - `chest(id, x, y, item, count)`: use a new `id` for every chest, because it is the save flag.
 
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.

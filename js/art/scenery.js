@@ -1,7 +1,8 @@
-// Things that stand on the map: houses, trees and props, drawn at 24 pixels per tile.
+// Things that stand on the map: houses, trees, furniture and props, drawn at 24 pixels per tile.
 // An image assets/scenery/<kind>.png of the same size replaces the code-drawn one.
 import { makeCanvas, outline, disc, hash, smooth } from './pixels.js';
 import { getImage } from './images.js';
+import { ROCK, rockColor } from './rock.js';
 
 const INK = '#1c1628';
 const line = (R, x0, y0, x1, y1, w, color) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) R(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, 1, color); };
@@ -65,20 +66,6 @@ function house(front, { roof, emblem, awning }) {
   };
 }
 
-// Rock faces: a grid of uneven stones, each lit from the upper left
-const ROCK = ['#2c2838', '#474159', '#5f5875', '#7b7492', '#9d96b2'];
-function rockColor(x, y, size, seed) {
-  let near = [99, 0, 0], second = 99; const gx = Math.floor(x / size), gy = Math.floor(y / size);
-  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-    const cx = (gx + i + .2 + hash(gx + i, gy + j, seed) * .6) * size, cy = (gy + j + .2 + hash(gx + i, gy + j, seed + 1) * .6) * size, d = Math.hypot(x - cx, y - cy);
-    if (d < near[0]) { second = near[0]; near = [d, x - cx, y - cy]; } else if (d < second) second = d;
-  }
-  // Smaller cracks and chips keep the stones from looking like bricks
-  const light = (-near[1] * .9 - near[2] * .5) / size + (smooth(x / 4, y / 6, seed + 2) - .5) * .8;
-  if (second - near[0] < 1.1) return ROCK[light > .1 ? 1 : 0];
-  return ROCK[light > .5 ? 4 : light > .16 ? 3 : light > -.2 ? 2 : light > -.5 ? 1 : 0];
-}
-
 // A cliff with a cave mouth in the middle, and grass on top
 const caveCliff = (R, g) => {
   const W = 216, H = 66, middle = W / 2;
@@ -98,8 +85,14 @@ const pine = R => {
   for (const [top, height, half] of [[25, 22, 17], [13, 20, 14], [2, 18, 10]]) for (let y = 0; y < height; y++) { const w = Math.round(half * (y + 1) / height) + (y % 4 === 3 ? 1 : 0); for (let x = -w; x <= w; x++) { if (y > height - 3 && hash(x >> 1, top, 40) > .55) continue; const light = -x / half * .7 + (hash((x + 40) >> 1, (top + y) >> 1, 41) - .5) * .8 - (y < 4 ? .5 : 0); R(24 + x, top + y, 1, 1, NEEDLES[light > .7 ? 4 : light > .3 ? 3 : light > -.15 ? 2 : light > -.6 ? 1 : 0]); } }
 };
 
+// Shelves with a back; each item draws itself on a shelf and returns its width
+function cabinet(R, item) {
+  R(1, 1, 22, 40, '#7a4a2a'); R(1, 1, 22, 2, '#a8683a'); R(20, 3, 3, 38, '#54301f'); R(3, 4, 17, 34, '#2e1c14');
+  for (const y of [14, 25, 36]) { for (let x = 4, i = 0; x < 17; i++) x += item(x, y, i); R(3, y, 17, 2, '#94602f'); }
+}
+
 const small = (w, h, draw) => ({ w, h, draw:(R, g) => { draw(R, g); outline(g, w, h); } });
-// Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles.
+// Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles. Flat things have no shadow, and a glow is a light.
 export const SCENERY = {
   'tree-1':small(48, 56, tree(1)), 'tree-2':small(48, 56, tree(2)), 'tree-3':small(48, 56, tree(3)), bush:small(32, 28, bush), pine:small(48, 56, pine),
   'cave-cliff':{ w:216, h:66, tiles:9, draw:caveCliff },
@@ -123,15 +116,34 @@ export const SCENERY = {
   fence:small(24, 22, R => { R(0, 8, 24, 3, '#b98652'); R(0, 10, 24, 1, '#7a5230'); R(0, 14, 24, 3, '#b98652'); R(0, 16, 24, 1, '#7a5230'); for (const x of [3, 15]) { R(x, 4, 5, 17, '#c89a60'); R(x + 4, 4, 1, 17, '#7a5230'); R(x + 1, 3, 3, 1, '#d9a86e'); } }),
 };
 
+Object.assign(SCENERY, {
+  // Cave
+  crystals:{ ...small(30, 34, R => { for (const [x, h, w] of [[8, 18, 6], [15, 29, 9], [23, 15, 6]]) for (let i = 0; i < h; i++) { const width = Math.min(i + 1, w, (h - i) + w / 2) | 0, left = x - (width >> 1), y = 32 - h + i; R(left, y, width, 1, '#5aa0e8'); R(left, y, Math.ceil(width / 3), 1, '#bff0ff'); R(left + width - 2, y, width > 3 ? 2 : 0, 1, '#3a68b8'); if (i > 3 && i < h * .6) R(left + 1, y, 1, 1, '#ffffff'); } }), glow:'#5ab4ff' },
+  stalagmites:small(30, 34, R => { for (const [x, h, w] of [[7, 17, 9], [17, 30, 12], [25, 13, 7]]) for (let i = 0; i < h; i++) { const width = Math.max(1, Math.round(w * (i + 1) / h)), left = x - (width >> 1), y = 32 - h + i; for (let k = 0; k < width; k++) R(left + k, y, 1, 1, ROCK[Math.max(0, Math.min(4, Math.round(3.4 - k / width * 3 + (hash(i >> 1, k >> 1, x) - .5) * 1.6)))]); } }),
+  // Furniture. Bookcases, beds, tables and counters are placed by their tiles.
+  bookcase:{ ...small(24, 42, R => cabinet(R, (x, y, i) => { const h = 6 + Math.floor(hash(i, y, 61) * 3), c = ['#b0463c', '#3f6fb8', '#3f8f5a', '#c99a3a', '#7a4fa0'][Math.floor(hash(i, y, 62) * 5)]; R(x, y - h, 2, h, c); R(x, y - h + 1, 2, 1, '#f0e0b0'); return 2; })), flat:true },
+  'ware-shelf':{ ...small(24, 42, R => cabinet(R, (x, y, i) => { const c = ['#c94f7c', '#3f8fd0', '#3f8f5a', '#e0b64a'][Math.floor(hash(i, y, 63) * 4)]; R(x, y - 5, 4, 5, c); R(x, y - 5, 1, 3, '#ffffff'); R(x + 1, y - 7, 2, 2, '#d9c39a'); return 5; })), flat:true },
+  bed:{ ...small(24, 40, R => { R(1, 2, 22, 8, '#7a4a2a'); R(1, 2, 22, 2, '#a8683a'); R(1, 10, 22, 28, '#54301f'); R(3, 8, 18, 9, '#f5f0fa'); R(3, 15, 18, 2, '#cfc6dc'); R(2, 17, 20, 18, '#3f6fb8'); R(2, 17, 20, 4, '#6f9be0'); R(2, 21, 20, 1, '#2a4f8c'); for (let i = 0; i < 5; i++) R(5 + i * 3, 25 + (i % 2) * 5, 2, 2, '#e0b64a'); R(1, 35, 22, 3, '#7a4a2a'); }), flat:true },
+  table:{ ...small(26, 26, R => { R(3, 14, 4, 11, '#6b4526'); R(19, 14, 4, 11, '#54301f'); R(1, 5, 24, 9, '#a8683a'); R(1, 5, 24, 1, '#d9a86e'); R(1, 13, 24, 3, '#7a4a2a'); R(4, 8, 9, 1, '#94582a'); R(13, 11, 8, 1, '#94582a'); }) },
+  counter:{ w:24, h:30, flat:true, draw:R => { R(0, 5, 24, 25, INK); R(0, 6, 24, 8, '#b98652'); R(0, 6, 24, 1, '#e0b484'); R(0, 13, 24, 2, '#7a5230'); R(0, 15, 24, 14, '#94602f'); for (const x of [0, 12]) { R(x, 15, 1, 14, '#6b4526'); R(x + 3, 18, 6, 8, '#a8683a'); R(x + 3, 18, 6, 1, '#6b4526'); } } },
+  candle:{ ...small(12, 36, R => { R(3, 15, 6, 2, '#a87f2a'); R(4, 8, 4, 7, '#f5ecd8'); R(5, 4, 2, 4, '#ffd86b'); R(5, 5, 1, 2, '#ffffff'); }), flat:true, glow:'#ffb84a' },
+  potions:{ ...small(22, 34, R => { for (const [x, c] of [[2, '#c94f7c'], [9, '#3f8fd0'], [16, '#3f8f5a']]) { R(x, 9, 5, 5, c); R(x, 9, 1, 3, '#ffffff'); R(x + 1, 6, 3, 3, '#d9c39a'); } }), flat:true },
+  window:{ ...small(22, 22, R => { R(1, 3, 20, 15, '#7a5230'); R(3, 5, 16, 11, '#6fb0dc'); R(3, 5, 16, 5, '#bfe6f5'); R(10, 5, 2, 11, '#7a5230'); R(3, 10, 16, 1, '#7a5230'); R(1, 3, 3, 15, '#b0463c'); R(18, 3, 3, 15, '#b0463c'); }), flat:true },
+  banner:{ ...small(18, 23, R => { R(1, 2, 16, 2, '#e0b64a'); for (let y = 4; y < 22; y++) { const cut = Math.max(0, y - 17); R(2, y, 14, 1, '#6d4a9c'); R(2, y, 2, 1, '#8a63bb'); if (cut) R(9 - cut, y, cut * 2, 1, '#ead9b5'); } disc(R, 9, 10, 4, 4, '#ffd86b'); disc(R, 11, 9, 3, 3, '#6d4a9c'); }), flat:true },
+  fireplace:{ ...small(38, 40, R => { for (let y = 2; y < 39; y++) for (let x = 2; x < 36; x++) { const row = Math.floor(y / 5), k = (x + row % 2 * 5) % 10; R(x, y, 1, 1, y % 5 === 4 || k === 9 ? '#5f5c6c' : y % 5 === 0 ? '#aeabb8' : '#8a8794'); } R(0, 13, 38, 4, '#7a4a2a'); R(0, 13, 38, 1, '#a8683a'); R(8, 19, 22, 20, INK); for (let i = 0; i < 9; i++) { const h = 6 + Math.floor(hash(i, 1, 64) * 9); R(10 + i * 2, 36 - h, 2, h, '#f0702f'); R(10 + i * 2, 36 - Math.floor(h * .6), 2, Math.floor(h * .6), '#ffc04a'); } R(15, 31, 8, 5, '#fff2a8'); R(10, 35, 18, 3, '#54301f'); }), flat:true, glow:'#ff9a3a' },
+  plant:small(22, 36, R => { R(6, 24, 11, 10, '#b0613c'); R(6, 24, 11, 2, '#d98a5c'); R(14, 26, 3, 8, '#84431e'); for (const [x, y, r] of [[6, 16, 5], [16, 15, 5], [11, 9, 7], [11, 19, 5]]) leaves(R, x, y, r, x + 70); }),
+});
+
 const drawn = {};
 export const sceneryImage = kind => getImage('scenery/' + kind) || (drawn[kind] ||= makeCanvas(SCENERY[kind].w, SCENERY[kind].h, SCENERY[kind].draw));
 
-// Everything standing on a map: its own list, plus a tree on every # tile. Bushes stand where a tree would hide someone, or be cut off by the top of the map.
+const FURNITURE = { K:'bookcase', B:'bed', t:'table', c:'counter' };
+// Everything standing on a map: furniture and trees from the tiles, then its own list, which can put things on tables. Bushes stand where a tree would hide someone, or be cut off by the top of the map.
 const placed = {};
 export function sceneryOf(id, map) {
   const trees = map.trees || ['tree-1', 'tree-2', 'tree-3'];
   return placed[id] ||= [
+    ...map.tiles.flatMap((row, y) => [...row].flatMap((c, x) => FURNITURE[c] ? [{ x, y, kind:map.furniture?.[c] || FURNITURE[c] }] : c !== '#' ? [] : [{ x, y, kind:map.tiles[y - 1]?.[x] !== '#' ? 'bush' : trees[Math.floor(hash(x, y) * trees.length)] }])),
     ...map.scenery.map(([kind, x, y]) => ({ kind, x, y })),
-    ...map.tiles.flatMap((row, y) => [...row].flatMap((c, x) => c !== '#' ? [] : [{ x, y, kind:map.tiles[y - 1]?.[x] !== '#' ? 'bush' : trees[Math.floor(hash(x, y) * trees.length)] }])),
   ];
 }

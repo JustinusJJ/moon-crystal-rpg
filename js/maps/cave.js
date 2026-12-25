@@ -6,7 +6,7 @@ import { chest } from './chest.js';
 import { msg } from '../ui/windows.js';
 import { battle } from '../scenes/battle.js';
 
-export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', look:{ x:'.' }, dark:true, safe:() => questAt('crystal', 'return'), tiles:[
+export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', floor:'cave', mist:true, dark:true, safe:() => questAt('crystal', 'return'), tiles:[
   '^^^^^^^^^^^^^^^^^^^^^^',
   '^^^^^^^^^_____^^^^^^^^',
   '^^^^^^^^_______^^^^^^^',
@@ -24,6 +24,11 @@ export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cav
   '^^^^^^^^^____^^^^^^^^^',
   '^^^^^^^^^^_^^^^^^^^^^^',
   '^^^^^^^^^^x^^^^^^^^^^^'],
+  scenery:[
+    ['crystals', 9, 0], ['crystals', 13, 0], ['crystals', 3, 4], ['stalagmites', 5, 4], ['crystals', 19, 4],
+    ['stalagmites', 14, 1], ['stalagmites', 8, 1], ['crystals', 9, 6], ['stalagmites', 14, 6], ['crystals', 10, 11],
+    ['crystals', 12, 12],
+  ],
   exits:[ [10,16,'forest',19,2,'down'] ],
   events:[
     chest('c1', 3, 5, 'sword3'), chest('c2', 19, 5, 'potion', 3),
