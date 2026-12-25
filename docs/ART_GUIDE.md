@@ -6,7 +6,7 @@ How to make images for The Moon Crystal, for people and for AI agents that can g
 
 | Generated images | Drawn in code (`js/art/`) |
 | --- | --- |
-| Portraits, monsters, battle backgrounds, title screen | Map tiles, walking characters, props, effects, windows |
+| Portraits, monsters, hero battle sheets, battle backgrounds, title screen | Map tiles, walking characters, props, effects, windows |
 
 Tiles must join seamlessly and walking characters must match in every frame, which image generators do poorly.
 
@@ -34,6 +34,7 @@ Tiles must join seamlessly and walking characters must match in every frame, whi
 | Portrait | 96x96 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
+| Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 
@@ -76,7 +77,30 @@ The prompts below made the first five images, which set the approved style. They
 
 > Wide 17:13 battle background of a forest clearing, seen from eye level. Pale blue sky at the top, a row of round deep-green trees across the middle, and an open, plain grassy clearing (#5ba84c) filling the lower 58 percent. Low detail in the center, where monsters will stand. No characters or animals.
 
-The game covers the top 10 percent and the bottom 34 percent of a background with windows, and monsters stand with their feet about 62 percent of the way down. Keep important details out of the covered parts.
+In battle, enemies stand on the left and heroes on the right, with their feet between 56 and 76 percent of the way down, so that area must be open ground. Windows cover the two upper corners and the bottom 8 percent. Keep important details out of the covered parts.
+
+## Hero battle sheets
+
+Each hero has one image with nine poses. The code-drawn sheets in `js/art/battlers.js` show the expected layout.
+
+| | Left | Middle | Right |
+| --- | --- | --- | --- |
+| Top | Idle: relaxed, weapon low | Ready: weapon drawn back | Attack: lunging, weapon forward |
+| Middle | Cast: weapon raised, eyes closed | Guard: weapon held in front | Hurt: knocked backward |
+| Bottom | Weak: on one knee, exhausted | Knocked out: lying down, head to the left | Victory: weapon held high |
+
+- The hero faces **left** in every pose, seen from the side and slightly from the front.
+- Standing heroes are about 60 pixels tall in their 96x96 cell. The feet touch the bottom of the cell, 5 pixels above its edge, and are centered. Nothing crosses into another cell.
+- Size, hair, clothing and weapon are identical in all nine poses.
+- Generate all nine poses in one image, so the hero stays the same. Then cut them out and place each one in its cell by its feet. Redo the whole sheet if one pose looks like a different person.
+
+**Arin:** `assets/heroes/arin.png`, with `assets/portraits/arin.png` as the reference
+
+> Sprite sheet of one young adult swordsman for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Tousled chestnut-brown hair (#8a4b23), royal blue tunic (#2f62b8) with gold trim (#e0b64a), blue cape, brown boots, steel sword with a gold guard. Top row: relaxed with the sword low; sword drawn back, ready to strike; lunging forward with the sword extended. Middle row: sword raised and eyes closed; guarding with the sword upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the sword; lying unconscious on the ground with the head to the left; victorious with the sword held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
+
+**Mira:** `assets/heroes/mira.png`, with `assets/portraits/mira.png` and the finished Arin sheet as references
+
+> Sprite sheet of one young adult mage for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0), simple wooden staff with a violet orb. Top row: relaxed with the staff low; staff drawn back, ready to strike; stepping forward and swinging the staff. Middle row: casting a spell with the staff raised and eyes closed; guarding with the staff upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the staff; lying unconscious on the ground with the head to the left; victorious with the staff held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
 
 ## Review checklist
 

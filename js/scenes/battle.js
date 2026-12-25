@@ -1,4 +1,4 @@
-import { W, H, rnd } from '../utils.js';
+import { rnd } from '../utils.js';
 import { game, gain } from '../state.js';
 import { stat, heroName, skillsOf, expNeed, healHero, healPower, canUse, useItem } from '../party.js';
 import { sfx } from '../audio.js';
@@ -10,21 +10,23 @@ import { ENEMIES } from '../data/enemies.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 import { title } from './title.js';
 import { bagList, pickHero } from './menu.js';
-import { heroRowY } from './battle-view.js';
+import { foeSpots, actorOf, moveBy, approach, goHome, jolt, effect, pop } from './battle-stage.js';
+import { EFFECT_FRAMES } from './battle-effects.js';
 import { STATUSES } from '../data/statuses.js';
 import { BACKDROPS } from '../art/backdrops.js';
 import { MAPS } from '../maps/index.js';
 import { hasStatus, tryInflict, countDown } from '../statuses.js';
 
-// Places up to four enemies side by side, shrinking them if they would not fit
+// Menus open in the upper left corner, and explain the chosen line at the bottom
+const MENU = { x:0, y:8, battle:true, help:true };
+
+// Places up to four enemies on the left side
 function lineUp(ids) {
-  const sizes = ids.map(id => ENEMIES[id].boss ? 320 : 192), gap = 38;
-  const total = sizes.reduce((a, b) => a + b) + gap * (ids.length - 1), scale = Math.min(1, (W - 40) / total);
-  let left = (W - total * scale) / 2;
+  const spots = foeSpots(ids.length, ENEMIES[ids[0]].boss);
   return ids.map((id, i) => {
-    const size = sizes[i] * scale, x = left + size / 2; left += size + gap * scale;
+    const size = ENEMIES[id].boss ? 320 : 192, [x, y] = spots[i];
     const same = ids.filter(other => other === id).length > 1, letter = 'ABCD'[ids.slice(0, i).filter(other => other === id).length];
-    return { ...ENEMIES[id], id, name:ENEMIES[id].name + (same ? ' ' + letter : ''), max:ENEMIES[id].hp, x, size, flash:0, alpha:1, charge:false };
+    return { ...ENEMIES[id], id, name:ENEMIES[id].name + (same ? ' ' + letter : ''), max:ENEMIES[id].hp, x, y, size, flash:0, alpha:1, charge:false };
   });
 }
 const listNames = names => names.length < 2 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
@@ -33,9 +35,11 @@ export async function battle(ids) {
   sfx('encounter');
   for (let i = 0; i < 2; i++) { await fade(.8, 7); await fade(0, 7); }
   await fade(1, 14);
-  game.battle = { log:'', pops:[], guard:new Set(), active:null, target:-1, shake:0, statuses:new Map(), foes:lineUp(ids),
+  game.battle = { log:'', pops:[], guard:new Set(), active:null, target:-1, ally:-1, shake:0, actors:new Map(), effects:[], statuses:new Map(), foes:lineUp(ids),
     backdrop:BACKDROPS[MAPS[game.state.map].backdrop || 'forest'], song:ids.some(id => ENEMIES[id].boss) ? 'boss' : 'battle' };
-  game.scene = 'battle'; await fade(0, 16);
+  game.scene = 'battle';
+  const arriving = game.state.party.map((h, i) => { actorOf(h).dx = 300; return moveBy(h, 0, 0, 26 + i * 6, 8); });
+  await Promise.all([fade(0, 16), ...arriving]);
   await note(`${listNames(game.battle.foes.map(f => f.name))} appeared!`);
   let result = null;
   const outcome = () => game.battle.foes.every(f => f.hp <= 0) ? 'win' : game.state.party.every(h => h.hp <= 0) ? 'lose' : null;
@@ -43,7 +47,7 @@ export async function battle(ids) {
     game.battle.guard.clear(); game.battle.log = '';
     let acts = await inputCommands();
     if (acts === 'escape') {
-      if (Math.random() < .7) { await note('The party got away safely!'); result = 'escape'; break; }
+      if (Math.random() < .7) { await Promise.all([note('The party got away safely!'), ...game.state.party.filter(h => h.hp > 0).map(h => { actorOf(h).flip = true; return moveBy(h, 330, 0, 40, 8); })]); result = 'escape'; break; }
       await note('Could not escape!'); acts = [];
     }
     acts.forEach(a => { if (a.type === 'guard') game.battle.guard.add(a.by); });
@@ -87,31 +91,40 @@ async function heroCommand(h, acts) {
   while (true) {
     const reserved = id => acts.filter(a => a.item === id).length;
     const items = bagList(it => it.type === 'use').filter(id => game.state.bag[id] > reserved(id));
-    index = await choose([{ label:'Attack' }, { label:'Skill' }, { label:'Guard' }, { label:'Item', off:!items.length }, { label:'Escape', off:boss }], { x:8, y:H - 212, w:200, tag:'cmd', index });
+    index = await choose([
+      { label:'Attack', text:`${heroName(h)} attacks one enemy with a weapon` }, { label:'Skill', text:'Use a skill or magic, which costs MP' }, { label:'Guard', text:'Take half the damage this round' },
+      { label:'Item', text:'Use an item from the bag', off:!items.length }, { label:'Escape', text:boss ? 'There is no escape from this battle' : 'Try to run away with the whole party', off:boss },
+    ], { ...MENU, w:210, tag:'cmd', index });
     if (index < 0) { if (acts.length) return 'back'; index = 0; continue; }
     if (index === 4) return 'escape';
     if (index === 2) return { by:h, type:'guard' };
     if (index === 0) { const target = await pickFoe(); if (target) return { by:h, type:'attack', target }; continue; }
     if (index === 1) {
       const ids = skillsOf(h);
-      const i = await choose(ids.map(id => ({ label:SKILLS[id].name, right:SKILLS[id].mp + ' MP', text:SKILLS[id].text, off:h.mp < SKILLS[id].mp })), { x:216, y:H - 212, w:360, help:true, tag:'skill' });
+      const i = await choose(ids.map(id => ({ label:SKILLS[id].name, right:SKILLS[id].mp + ' MP', text:SKILLS[id].text, off:h.mp < SKILLS[id].mp })), { ...MENU, w:340, tag:'skill' });
       if (i < 0) continue;
       const skill = SKILLS[ids[i]];
       if (skill.all) return { by:h, type:'skill', skill };
-      const target = skill.heal ? game.state.party[await pickHero({ x:216, y:H - 212 })] : await pickFoe();
+      const target = skill.heal ? await pickAlly() : await pickFoe();
       if (target) return { by:h, type:'skill', skill, target }; continue;
     }
-    const i = await choose(items.map(id => ({ label:ITEMS[id].name, right:'x' + (game.state.bag[id] - reserved(id)), text:ITEMS[id].text })), { x:216, y:H - 212, w:360, help:true, tag:'item' });
+    const i = await choose(items.map(id => ({ label:ITEMS[id].name, right:'x' + (game.state.bag[id] - reserved(id)), text:ITEMS[id].text })), { ...MENU, w:340, rows:5, tag:'item' });
     if (i < 0) continue;
-    const target = game.state.party[await pickHero({ x:216, y:H - 212 })];
+    const target = await pickAlly();
     if (target) return { by:h, type:'item', item:items[i], target };
   }
 }
 
 async function pickFoe() {
   const foes = game.battle.foes.filter(f => f.hp > 0);
-  const i = await choose(foes.map(f => ({ label:f.name })), { x:216, y:H - 212, w:300, tag:'foe', onMove:n => { game.battle.target = game.battle.foes.indexOf(foes[n]); } });
+  const i = await choose(foes.map(f => ({ label:f.name, text:'Choose an enemy' })), { ...MENU, w:270, tag:'foe', onMove:n => { game.battle.target = game.battle.foes.indexOf(foes[n]); } });
   game.battle.target = -1; return foes[i];
+}
+
+async function pickAlly() {
+  game.battle.log = 'Choose an ally';
+  const i = await pickHero({ ...MENU, help:false, w:270, onMove:n => { game.battle.ally = n; } });
+  game.battle.ally = -1; game.battle.log = ''; return game.state.party[i];
 }
 
 const vary = n => Math.max(1, Math.round(n * (.88 + Math.random() * .24)));
@@ -133,7 +146,7 @@ async function endRound() {
       const isFoe = foes.includes(target), max = isFoe ? target.max : stat(target, 'hp');
       const dmg = Math.max(1, Math.round(max * (target.boss ? STATUSES.poison.bossDamage : STATUSES.poison.damage)));
       target.hp = Math.max(isFoe ? 0 : 1, target.hp - dmg);
-      pop(dmg, isFoe ? target.x : 660, isFoe ? 250 : heroRowY(party.indexOf(target)) + 18, STATUSES.poison.color); sfx('hurt');
+      pop(dmg, target, STATUSES.poison.color); sfx('hurt');
       await note(`${isFoe ? target.name : heroName(target)} is hurt by poison.`, 35);
       if (target.hp <= 0) await defeat(target);
     }
@@ -146,27 +159,31 @@ async function heroAct(a) {
   if (a.type === 'guard') return note(`${name} is guarding.`, 25);
   if (a.type === 'item') {
     if (!canUse(a.item, a.target)) return note(`${name} had no need for the ${ITEMS[a.item].name}.`);
-    sfx('heal'); return note(useItem(a.item, a.target));
+    actorOf(h).pose = 'cast'; sfx('heal'); effect('heal', a.target);
+    await note(useItem(a.item, a.target)); actorOf(h).pose = null; return;
   }
   const skill = a.skill || { mult:1 };
   if (a.skill) h.mp -= skill.mp;
-  await note(a.skill ? `${name} uses ${skill.name}!` : `${name} attacks!`, 25);
+  const alive = game.battle.foes.filter(f => f.hp > 0), targets = skill.heal ? [] : skill.all ? alive : [a.target.hp > 0 ? a.target : alive[0]];
+  // Weapons are used up close, magic from a step forward
+  const magic = skill.magic || skill.heal; actorOf(h).pose = magic ? 'cast' : 'ready'; if (magic) effect('cast', h);
+  await Promise.all([note(a.skill ? `${name} uses ${skill.name}!` : `${name} attacks!`, 25), magic ? moveBy(h, -36, 0, 12) : approach(h, targets[Math.floor(targets.length / 2)])]);
   if (skill.heal) {
-    if (a.target.hp <= 0) return note('But it had no effect.');
-    sfx('heal'); return note(`${heroName(a.target)} recovered ${healHero(a.target, healPower(h))} HP.`);
+    const works = a.target.hp > 0; if (works) { sfx('heal'); effect('heal', a.target); }
+    await Promise.all([note(works ? `${heroName(a.target)} recovered ${healHero(a.target, healPower(h))} HP.` : 'But it had no effect.'), goHome(h, 24)]); return;
   }
-  const alive = game.battle.foes.filter(f => f.hp > 0), targets = skill.all ? alive : [a.target.hp > 0 ? a.target : alive[0]];
+  if (!magic) actorOf(h).pose = 'attack';
   let elementHit = false;
   for (const f of targets) {
     const element = elementEffect(skill, f);
     const crit = !skill.magic && Math.random() < .08;
     const base = skill.magic ? stat(h, 'mat') * 2.4 - f.def / 2 : stat(h, 'atk') * 2 - f.def;
     const dmg = vary(Math.max(1, base) * skill.mult * element.mult * (crit ? 2 : 1));
-    f.hp = Math.max(0, f.hp - dmg); f.flash = 12; pop(dmg, f.x, 250, crit || element.mult > 1 ? '#ffd86b' : '#fff'); sfx(skill.magic ? 'magic' : 'hit');
+    f.hp = Math.max(0, f.hp - dmg); f.flash = 12; jolt(f, -14); effect({ fire:'fire', ice:'ice' }[skill.element] || 'slash', f); pop(dmg, f, crit || element.mult > 1 ? '#ffd86b' : '#fff'); sfx(skill.magic ? 'magic' : 'hit');
     if (crit) game.battle.log = 'Critical hit!';
     if (element.text) { game.battle.log = element.text; elementHit = true; }
   }
-  await wait(elementHit ? 50 : 32);
+  await Promise.all([wait(elementHit ? 50 : 32), goHome(h, 18)]);
   for (const f of targets) {
     if (f.hp <= 0) { await defeat(f); continue; }
     const status = tryInflict(skill, f); if (status) await note(`${f.name} ${status.text}`, 35);
@@ -175,26 +192,29 @@ async function heroAct(a) {
 
 async function foeAct(f) {
   const alive = game.state.party.filter(h => h.hp > 0); let mult = 1, normal = false, targets = [alive[rnd(alive.length)]];
-  if (f.charge) { f.charge = false; mult = 1.7; await note(`${f.name} unleashes a crushing blow!`, 30); }
-  else if (f.boss && Math.random() < .25) { f.charge = true; return note(`${f.name} is gathering its power... Guard!`, 60); }
-  else if (f.boss && Math.random() < .3) { mult = .75; targets = alive; await note(`${f.name} shakes the earth!`, 30); }
-  else { normal = true; await note(`${f.name} attacks!`, 25); }
+  if (f.charge) { f.charge = false; mult = 1.7; await Promise.all([note(`${f.name} unleashes a crushing blow!`, 30), approach(f, targets[0], 12)]); }
+  else if (f.boss && Math.random() < .25) { f.charge = true; effect('gather', f); return note(`${f.name} is gathering its power... Guard!`, 60); }
+  else if (f.boss && Math.random() < .3) { mult = .75; targets = alive; await Promise.all([note(`${f.name} shakes the earth!`, 30), moveBy(f, 0, -40, 20).then(() => moveBy(f, 0, 0, 8))]); game.battle.shake = 24; }
+  else { normal = true; await Promise.all([note(`${f.name} attacks!`, 25), approach(f, targets[0])]); }
   for (const h of targets) {
     const dmg = Math.ceil(vary(Math.max(4, f.atk * 2 - stat(h, 'def')) * mult) / (game.battle.guard.has(h) ? 2 : 1));
-    h.hp = Math.max(0, h.hp - dmg); game.battle.shake = 12; sfx('hurt');
-    pop(dmg, 660, heroRowY(game.state.party.indexOf(h)) + 18, '#ff8f80');
+    h.hp = Math.max(0, h.hp - dmg); if (f.boss) game.battle.shake = 12; sfx('hurt');
+    if (!game.battle.guard.has(h)) flinch(h);
+    jolt(h, game.battle.guard.has(h) ? 8 : 18); effect('smash', h); pop(dmg, h, '#ff8f80');
     await note(h.hp ? `${heroName(h)} took ${dmg} damage.` : `${heroName(h)} was knocked out!`, 35);
     if (h.hp <= 0) game.battle.statuses.delete(h);
     const status = normal && tryInflict(f, h); if (status) await note(`${heroName(h)} ${status.text}`, 35);
   }
+  await goHome(f);
 }
 
-function pop(text, x, y, color) { const p = { text, x, y, color, t:0 }; game.battle.pops.push(p); }
+async function flinch(h) { const a = actorOf(h); a.pose = 'hurt'; await wait(24); a.pose = null; }
 
 async function victory() {
   sfx('win');
   const exp = game.battle.foes.reduce((n, f) => n + f.exp, 0), gold = game.battle.foes.reduce((n, f) => n + f.gold, 0);
-  game.state.gold += gold; game.battle.log = '';
+  game.state.gold += gold; game.battle.log = ''; game.battle.guard.clear();
+  game.state.party.forEach(h => { actorOf(h).pose = 'win'; });
   await msg('', exp ? `Victory! Gained ${exp} EXP and ${gold} G.` : 'Victory! The Shadow Golem crumbles to dust.');
   if (exp && Math.random() < .2) { gain('potion'); await msg('', 'The enemy dropped a Potion!'); }
   for (const h of game.state.party) {
@@ -213,4 +233,5 @@ export function updateBattle() {
   if (game.battle.shake > 0) game.battle.shake--;
   game.battle.foes.forEach(f => { if (f.flash > 0) f.flash--; });
   game.battle.pops = game.battle.pops.filter(p => ++p.t < 50);
+  game.battle.effects = game.battle.effects.filter(e => ++e.t < EFFECT_FRAMES);
 }

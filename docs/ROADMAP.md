@@ -42,7 +42,10 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
 - [x] **Title screen (generated)**
-- [ ] **Effects (code-drawn):** slashes, fire, ice, healing, falling leaves, cave mist
+- [x] **Battle scene (code-drawn):** side view with animated heroes, a low-health pose, portraits next to HP and MP, menus in the corner
+- [ ] **Hero battle sheets (generated):** Arin and Mira, replacing the code-drawn ones
+- [x] **Battle effects (code-drawn):** slashes, fire, ice, healing
+- [ ] **Map effects (code-drawn):** falling leaves, cave mist
 
 ## Phase 3: New chapters
 

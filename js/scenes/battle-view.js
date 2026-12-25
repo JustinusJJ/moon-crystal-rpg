@@ -3,51 +3,83 @@ import { game } from '../state.js';
 import { stat, heroName } from '../party.js';
 import { STATUSES } from '../data/statuses.js';
 import { statusesOf } from '../statuses.js';
-import { ctx, write, panel, gauge } from '../ui/draw.js';
+import { ctx, write, panel, gauge, caption } from '../ui/draw.js';
 import { MON } from '../art/monsters.js';
-import { getImage, getTop } from '../art/images.js';
+import { BATTLERS, POSES, CELL } from '../art/battlers.js';
+import { getImage } from '../art/images.js';
 import { SPR } from '../art/sprites.js';
 import { TILE } from '../art/tiles.js';
+import { actorOf, spotOf, homeOf, heightOf, poseOf } from './battle-stage.js';
+import { drawEffect } from './battle-effects.js';
 
-// Top of a hero's row in the status window, which holds up to three heroes
-export const heroRowY = i => H - 158 + i * (game.state.party.length > 2 ? 51 : 70);
+const FLOATING = ['bat', 'ghost'];
+
+function drawBackdrop({ backdrop }) {
+  const scenery = backdrop.image && getImage(backdrop.image);
+  if (scenery) return ctx.drawImage(scenery, 0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, H); backdrop.sky.forEach((c, i) => g.addColorStop(i * .45, c));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[backdrop.horizon][0], i * 96 - 24, 176, 96, 96); }
+  ctx.fillStyle = backdrop.ground; ctx.fillRect(0, 262, W, H);
+}
+
+function shadow(x, y, width) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, width, width * .25, 0, 0, 7); ctx.fill(); }
+
+// Draws one picture of a sheet standing on x, y. When breathing out, the upper part sinks a little while the feet stay put.
+function drawStanding(image, sx, sy, cell, x, y, size, out) {
+  const waist = Math.round(cell * .72), k = size / cell, left = x - size / 2, top = y - size;
+  ctx.drawImage(image, sx, sy + waist, cell, cell - waist, left, top + waist * k, size, (cell - waist) * k);
+  ctx.drawImage(image, sx, sy, cell, waist, left, top + (out ? 2 : 0), size, waist * k);
+}
+
+function drawFoe(f, index) {
+  if (f.alpha <= 0) return;
+  const [x, ground] = spotOf(f), floating = FLOATING.includes(f.id), y = ground + (floating ? Math.sin(game.ticks / 18 + index) * 8 - 20 : 0);
+  const code = MON[f.id], image = getImage('monsters/' + f.id) || code;
+  ctx.globalAlpha = f.alpha; shadow(x, homeOf(f)[1] - 8 + Math.max(0, actorOf(f).dy), f.size * .34);
+  if (f.flash % 4 > 1) ctx.globalAlpha = .3;
+  drawStanding(image, 0, 0, image === code ? 48 : f.boss ? 160 : 96, x, y, f.size, !floating && (game.ticks + index * 17) % 80 > 40);
+  ctx.globalAlpha = 1;
+  if (f.charge && game.ticks % 30 < 18) write('!', x, y - heightOf(f) + 4, { size:44, align:'center', color:'#ff8f80' });
+  if (f.hp > 0) statusesOf(f).forEach((id, n, all) => write(STATUSES[id].label, x + (n - (all.length - 1) / 2) * 62, ground + 14, { size:16, align:'center', color:STATUSES[id].color }));
+}
+
+function drawHero(h, index) {
+  const [x, y] = spotOf(h), pose = poseOf(h), cell = POSES.indexOf(pose), sheet = getImage('heroes/' + h.id) || BATTLERS[h.id];
+  const sx = cell % 3 * CELL, sy = Math.floor(cell / 3) * CELL, pace = pose === 'weak' ? 44 : 64;
+  shadow(x, homeOf(h)[1] - 4 + Math.max(0, actorOf(h).dy), pose === 'down' ? 60 : 34);
+  ctx.save(); ctx.translate(x, y + 6); if (actorOf(h).flip) ctx.scale(-1, 1);
+  drawStanding(sheet, sx, sy, CELL, 0, 0, CELL * 2, pose !== 'down' && (game.ticks + index * 23) % pace > pace / 2);
+  ctx.restore();
+}
+
+function drawPlate(h, i) {
+  const active = game.battle.active === h, chosen = game.battle.ally === i, w = 316, x = W - w - 6 - (active ? 12 : 0), y = 8 + i * 62, portrait = getImage('portraits/' + h.id);
+  panel(x, y, w, 60);
+  if (active || chosen) { ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 3; ctx.strokeRect(x + 4, y + 4, w - 8, 52); }
+  ctx.globalAlpha = h.hp > 0 ? 1 : .4;
+  if (portrait) ctx.drawImage(portrait, 26, 8, 50, 50, x + 7, y + 5, 50, 50); else ctx.drawImage(SPR[h.id], 0, 0, 16, 16, x + 8, y + 5, 48, 48);
+  ctx.globalAlpha = 1;
+  const statuses = statusesOf(h).map(id => STATUSES[id].label).join(', ');
+  write(heroName(h), x + 66, y + 24, { size:19, color:active ? '#ffd86b' : '#fff' });
+  write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : statuses || `Lv ${h.lv}`, x + w - 14, y + 23, { size:15, align:'right', color:h.hp > 0 && statuses ? '#c79bff' : '#a9c8ff' });
+  gauge('HP', h.hp, stat(h, 'hp'), x + 66, y + 49, 124, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), x + 202, y + 49, 100, ['#3f7fe0', '#62d0f5']);
+}
+
+const drawArrow = who => { const [x, y] = spotOf(who); write('▼', x, y - heightOf(who) - 8 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' }); };
 
 export function drawBattle() {
-  const { backdrop } = game.battle;
-  const scenery = backdrop.image && getImage(backdrop.image);
-  if (scenery) ctx.drawImage(scenery, 0, 0, W, H);
-  else {
-    const g = ctx.createLinearGradient(0, 0, 0, H); backdrop.sky.forEach((c, i) => g.addColorStop(i * .45, c));
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[backdrop.horizon][0], i * 96 - 24, 176, 96, 96); }
-    ctx.fillStyle = backdrop.ground; ctx.fillRect(0, 262, W, H);
-  }
-  ctx.save(); if (game.battle.shake > 0) ctx.translate(Math.sin(game.battle.shake * 2) * 6, 0);
-  game.battle.foes.forEach((f, i) => {
-    if (f.alpha <= 0) return; const s = f.size, y = 396 - s + (f.id === 'bat' || f.id === 'ghost' ? Math.sin(game.ticks / 18) * 8 - 20 : 0);
-    ctx.globalAlpha = f.alpha; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(f.x, 388, s * .36, 14, 0, 0, 7); ctx.fill();
-    if (f.flash % 4 > 1) ctx.globalAlpha = .3;
-    ctx.drawImage(getImage('monsters/' + f.id) || MON[f.id], f.x - s / 2, y, s, s); ctx.globalAlpha = 1;
-    if (f.charge && game.ticks % 30 < 18) write('!', f.x, y + s * getTop('monsters/' + f.id) + 4, { size:44, align:'center', color:'#ff8f80' });
-    if (f.hp > 0) statusesOf(f).forEach((id, n, all) => write(STATUSES[id].label, f.x + (n - (all.length - 1) / 2) * 62, 408, { size:16, align:'center', color:STATUSES[id].color }));
-    if (game.battle.target === i) write('▼', f.x, y + s * getTop('monsters/' + f.id) - 6 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' });
-  });
+  const b = game.battle, { party } = game.state;
+  drawBackdrop(b);
+  ctx.save(); if (b.shake > 0) ctx.translate(Math.sin(b.shake * 2) * 6, 0);
+  // Whoever stands lower on the screen is nearer, and covers those behind
+  [...b.foes.map((who, i) => [who, () => drawFoe(who, i)]), ...party.map((who, i) => [who, () => drawHero(who, i)])]
+    .sort((p, q) => spotOf(p[0])[1] - spotOf(q[0])[1]).forEach(([, drawOne]) => drawOne());
+  b.effects.forEach(drawEffect);
   ctx.restore();
-  panel(216, H - 176, W - 224, 168);
-  const small = game.state.party.length > 2;
-  game.state.party.forEach((h, i) => {
-    const y = heroRowY(i), height = small ? 50 : 68;
-    if (game.battle.active === h) { ctx.fillStyle = 'rgba(150,190,255,.25)'; ctx.fillRect(228, y - 4, W - 248, height); }
-    ctx.globalAlpha = h.hp > 0 ? 1 : .4;
-    if (small) ctx.drawImage(SPR[h.id], 0, 0, 16, 14, 238, y, 48, 42);   // head and shoulders
-    else ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 238, y, 48, 60);
-    ctx.globalAlpha = 1;
-    write(heroName(h), 300, y + (small ? 19 : 26), { size:small ? 20 : 22 });
-    const statuses = statusesOf(h).map(id => STATUSES[id].label).join(', ');
-    write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : statuses || `Lv ${h.lv}`, 300, y + (small ? 38 : 50), { size:small ? 15 : 16, color:h.hp > 0 && statuses ? '#c79bff' : '#a9c8ff' });
-    const barY = y + (small ? 28 : 34);
-    gauge('HP', h.hp, stat(h, 'hp'), 430, barY, 200, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 650, barY, 134, ['#3f7fe0', '#62d0f5']);
-  });
-  if (game.battle.log) { panel(8, 8, W - 16, 56); write(game.battle.log, 32, 44); }
-  game.battle.pops.forEach(p => write(p.text, p.x, p.y - Math.min(p.t, 20) * 1.5, { size:36, color:p.color, align:'center' }));
+  if (b.foes[b.target]) drawArrow(b.foes[b.target]);
+  if (party[b.ally]) drawArrow(party[b.ally]);
+  party.forEach(drawPlate);
+  if (b.log) caption(b.log);
+  b.pops.forEach(p => write(p.text, p.x, p.y - Math.min(p.t, 20) * 1.5, { size:36, color:p.color, align:'center' }));
 }

@@ -45,7 +45,10 @@ export async function checkBattles(api) {
     assert.equal(f.result, 'win');
     assert.deepEqual(f.start.map(e => e.name), ['Slime A', 'Grumpshroom', 'Slime B', 'Bat']);
     assert.ok(f.logs.includes('Slime A, Grumpshroom, Slime B and Bat appeared!'));
-    f.start.forEach((e, i) => assert.ok(e.x - e.size / 2 >= (i ? f.start[i - 1].x + f.start[i - 1].size / 2 : 0) && e.x + e.size / 2 <= 816, 'enemies fit without overlapping'));
+    for (const e of f.start) {
+      assert.ok(e.x - e.size / 2 >= 0 && e.x + e.size / 2 <= 500, 'enemies stand on the left side');
+      for (const other of f.start) assert.ok(e === other || Math.hypot(e.x - other.x, e.y - other.y) > 90, 'enemies do not cover each other');
+    }
 
     // 8% of 200 HP each round, until the poison wins the fight
     f = await fight(['testDummy'], [arin], 'Test Poison');

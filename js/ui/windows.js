@@ -2,7 +2,7 @@ import { W, H, clamp } from '../utils.js';
 import { game } from '../state.js';
 import { pressed } from '../input.js';
 import { sfx } from '../audio.js';
-import { ctx, font, write, wrap, panel } from './draw.js';
+import { ctx, font, write, wrap, panel, caption, sideMenu } from './draw.js';
 import { getImage } from '../art/images.js';
 
 export const ui = [];   // open windows; the last one receives input
@@ -45,16 +45,17 @@ export function choose(items, o = {}) {
         else if (pressed.has('cancel') && o.cancel !== false) { sfx('cancel'); close(w); done(-1); }
       },
       draw() {
-        panel(x, y, width, rows * 36 + 24);
+        if (o.battle) sideMenu(x, y, width, rows * 36 + 24, y + 13 + (w.index - w.top) * 36); else panel(x, y, width, rows * 36 + 24);
         items.slice(w.top, w.top + rows).forEach((it, r) => {
           const i = r + w.top, ry = y + 12 + r * 36;
-          if (i === w.index) { ctx.fillStyle = `rgba(150,190,255,${.25 + .12 * Math.sin(game.ticks / 10)})`; ctx.fillRect(x + 10, ry, width - 20, 36); }
+          if (i === w.index && !o.battle) { ctx.fillStyle = `rgba(150,190,255,${.25 + .12 * Math.sin(game.ticks / 10)})`; ctx.fillRect(x + 10, ry, width - 20, 36); }
           const color = it.off ? '#8a8ca5' : '#fff';
           write(it.label, x + 22, ry + 26, { color }); if (it.right != null) write(it.right, x + width - 22, ry + 26, { color, align:'right' });
         });
         if (w.top > 0) write('▲', x + width / 2, y + 10, { size:12, align:'center' });
         if (w.top + rows < items.length) write('▼', x + width / 2, y + rows * 36 + 22, { size:12, align:'center' });
-        if (o.help) { panel(8, 8, W - 16, 56); write(items[w.index].text || '', 32, 44); }
+        if (o.help && o.battle) caption(items[w.index].text || '');
+        else if (o.help) { panel(8, 8, W - 16, 56); write(items[w.index].text || '', 32, 44); }
       } };
     ui.push(w);
   });

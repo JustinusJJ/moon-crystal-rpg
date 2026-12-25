@@ -30,6 +30,7 @@ const { SKILLS } = await import('../js/data/skills.js');
 const { HEROES } = await import('../js/data/heroes.js');
 const { STATUSES } = await import('../js/data/statuses.js');
 const { MON } = await import('../js/art/monsters.js');
+const { BATTLERS } = await import('../js/art/battlers.js');
 const { battle } = await import('../js/scenes/battle.js');
 const { BACKDROPS } = await import('../js/art/backdrops.js');
 const { IMAGES } = await import('../js/art/images.js');
@@ -55,10 +56,11 @@ for (const path of IMAGES) {
   const file = new URL(`../assets/${path}.png`, import.meta.url), [folder, id] = path.split('/');
   if (!existsSync(file)) { problems.push(`assets/${path}.png is missing`); continue; }
   const png = readFileSync(file), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
-  const wanted = { portraits:'96x96', backgrounds:'408x312', monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
+  const wanted = { portraits:'96x96', backgrounds:'408x312', heroes:'288x288', monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
   if (size !== wanted) problems.push(`assets/${path}.png is ${size}, but should be ${wanted}`);
 }
 for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);
+for (const id of Object.keys(HEROES)) if (!BATTLERS[id]) problems.push(`${id}: no battle poses in js/art/battlers.js`);
 for (const [area, troops] of Object.entries(TROOPS)) for (const troop of troops)
   if (troop.length > 4 || troop.some(id => !ENEMIES[id])) problems.push(`${area}: bad troop [${troop}]`);
 if (problems.length) { console.error('FAILED: bad maps or data\n  ' + problems.join('\n  ')); process.exit(1); }

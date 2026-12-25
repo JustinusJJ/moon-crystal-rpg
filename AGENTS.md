@@ -1,6 +1,6 @@
 # The Moon Crystal: guide for AI agents
 
-A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and front-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Most art is drawn in code; portraits, monsters, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
+A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and side-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Most art is drawn in code, including the heroes in battle; portraits, monsters, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
 
 See `README.md` for the controls and folder overview.
 
@@ -55,6 +55,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 - `chest(id, x, y, item, count)`: use a new `id` for every chest, because it is the save flag.
 
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
+
+**Battle scene:** `js/scenes/battle.js` holds the rules, `battle-stage.js` the positions, poses and movement, `battle-effects.js` the slashes and magic, and `battle-view.js` draws it all. Enemies stand on the left, heroes on the right. A hero with a quarter of their HP or less kneels. Every hero in `HEROES` needs a look in `js/art/battlers.js`; an image listed as `heroes/<id>` replaces it.
 
 **Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 2.
 
