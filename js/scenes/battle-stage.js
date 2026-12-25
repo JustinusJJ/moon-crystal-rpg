@@ -11,13 +11,14 @@ export const foeSpots = (count, boss) => boss && count === 1 ? [[250, 468]] : FO
 const isFoe = who => game.battle.foes.includes(who);
 export const homeOf = who => isFoe(who) ? [who.x, who.y] : HERO_SPOTS[game.state.party.length - 1][game.state.party.indexOf(who)];
 
-// Movement of one fighter: distance from home, and a pose that replaces the usual one
+// Movement of one fighter: distance from home along the ground, height above it, and a pose that replaces the usual one
 export function actorOf(who) {
   const { actors } = game.battle;
-  if (!actors.has(who)) actors.set(who, { dx:0, dy:0, pose:null, flip:false });
+  if (!actors.has(who)) actors.set(who, { dx:0, dy:0, lift:0, pose:null, flip:false });
   return actors.get(who);
 }
-export function spotOf(who) { const [x, y] = homeOf(who), a = actorOf(who); return [x + a.dx, y + a.dy]; }
+export function groundOf(who) { const [x, y] = homeOf(who), a = actorOf(who); return [x + a.dx, y + a.dy]; }   // where the shadow falls
+export function spotOf(who) { const [x, y] = groundOf(who); return [x, y - actorOf(who).lift]; }
 export const heightOf = who => isFoe(who) ? who.size * (1 - getTop('monsters/' + who.id)) : who.hp > 0 ? 122 : 60;
 export const isWeak = h => h.hp > 0 && h.hp <= stat(h, 'hp') / 4;
 
@@ -28,8 +29,9 @@ export function poseOf(h) {
 
 export function moveBy(who, dx, dy, frames, hop = 0) {
   const a = actorOf(who), from = [a.dx, a.dy];
-  return tween(frames, k => { a.dx = from[0] + (dx - from[0]) * k; a.dy = from[1] + (dy - from[1]) * k - Math.abs(Math.sin(k * Math.PI * 2)) * hop; });
+  return tween(frames, k => { a.dx = from[0] + (dx - from[0]) * k; a.dy = from[1] + (dy - from[1]) * k; a.lift = Math.abs(Math.sin(k * Math.PI * 2)) * hop; });
 }
+export async function jump(who, height) { const a = actorOf(who); await tween(20, k => { a.lift = height * k; }); await tween(8, k => { a.lift = height * (1 - k); }); }
 
 // Runs up to an opponent, stopping just in front of them
 export async function approach(who, target, delay = 6) {

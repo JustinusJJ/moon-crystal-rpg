@@ -40,6 +40,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Village (code-drawn):** smooth edges for paths and water, a different house for each owner, larger trees, props such as fences and lamps
 - [x] **Forest (code-drawn):** the same upgrade, with pines, rocks, a cliff around the cave mouth and drifting leaves
 - [x] **Cave and house interiors (code-drawn):** the same upgrade, with rock walls, glowing crystals, furniture and candlelight
+- [x] **Homes for everyone:** bedrooms and bathrooms in every house, plus Rosa's house and the guard post
 - [ ] **Buildings and trees (generated):** replace the code-drawn ones
 - [x] **Characters (code-drawn):** more detailed walking sprites
 - [x] **Map golem:** uses the battle image

@@ -21,10 +21,10 @@ export function msg(name, text) {
         if (page + 3 < lines.length) { page += 3; shown = 0; } else { close(w); done(); }
       },
       draw() {
-        const portrait = name && getImage('portraits/' + name.toLowerCase().replaceAll(' ', '-')), nameX = portrait ? 224 : 8;
-        if (portrait) ctx.drawImage(portrait, 24, H - 341, 192, 192);   // stands on the window
+        const portrait = name && getImage('portraits/' + name.toLowerCase().replaceAll(' ', '-'));
+        if (portrait) ctx.drawImage(portrait, 24, H - 341, 192, 192);   // stands on the window, behind the name
         panel(8, H - 152, W - 16, 144);
-        if (name) { ctx.font = font(22); panel(nameX, H - 200, ctx.measureText(name).width + 48, 46); write(name, nameX + 24, H - 169, { color:'#ffd86b', size:22 }); }
+        if (name) { ctx.font = font(22); panel(8, H - 200, ctx.measureText(name).width + 48, 46); write(name, 32, H - 169, { color:'#ffd86b', size:22 }); }
         let left = Math.floor(shown);
         lines.slice(page, page + 3).forEach((l, i) => { write(l.slice(0, Math.max(0, left)), 32, H - 110 + i * 38); left -= l.length; });
         if (left >= 0 && game.ticks % 40 < 25) write('▼', W / 2, H - 14, { size:16, align:'center' });

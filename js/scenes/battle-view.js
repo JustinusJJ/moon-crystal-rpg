@@ -6,10 +6,10 @@ import { statusesOf } from '../statuses.js';
 import { ctx, write, panel, gauge, caption } from '../ui/draw.js';
 import { MON } from '../art/monsters.js';
 import { BATTLERS, POSES, CELL } from '../art/battlers.js';
-import { getImage } from '../art/images.js';
+import { getImage, footing } from '../art/images.js';
 import { SPR } from '../art/sprites.js';
 import { TILE } from '../art/tiles.js';
-import { actorOf, spotOf, homeOf, heightOf, poseOf } from './battle-stage.js';
+import { actorOf, spotOf, groundOf, heightOf, poseOf } from './battle-stage.js';
 import { drawEffect } from './battle-effects.js';
 
 const FLOATING = ['bat', 'ghost'];
@@ -23,6 +23,7 @@ function drawBackdrop({ backdrop }) {
   ctx.fillStyle = backdrop.ground; ctx.fillRect(0, 262, W, H);
 }
 
+// The feet stand inside the shadow, slightly in front of its middle
 function shadow(x, y, width) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, width, width * .25, 0, 0, 7); ctx.fill(); }
 
 // Draws one picture of a sheet standing on x, y. When breathing out, the upper part sinks a little while the feet stay put.
@@ -34,21 +35,23 @@ function drawStanding(image, sx, sy, cell, x, y, size, out) {
 
 function drawFoe(f, index) {
   if (f.alpha <= 0) return;
-  const [x, ground] = spotOf(f), floating = FLOATING.includes(f.id), y = ground + (floating ? Math.sin(game.ticks / 18 + index) * 8 - 20 : 0);
-  const code = MON[f.id], image = getImage('monsters/' + f.id) || code;
-  ctx.globalAlpha = f.alpha; shadow(x, homeOf(f)[1] - 8 + Math.max(0, actorOf(f).dy), f.size * .34);
+  const [x, ground] = groundOf(f), floating = FLOATING.includes(f.id), code = MON[f.id], image = getImage('monsters/' + f.id) || code, cell = image === code ? 48 : f.boss ? 160 : 96;
+  const feet = footing(image, 0, 0, cell), scale = f.size / cell, lift = actorOf(f).lift - (floating ? Math.sin(game.ticks / 18 + index) * 8 - 20 : 0);
+  const y = ground - lift + (floating ? 0 : (cell - feet.bottom) * scale);   // empty rows below the feet do not count
+  ctx.globalAlpha = f.alpha; shadow(x + (floating ? 0 : (feet.middle - cell / 2) * scale), ground - 6, floating ? f.size * .24 : feet.half * scale * 1.08);
   if (f.flash % 4 > 1) ctx.globalAlpha = .3;
-  drawStanding(image, 0, 0, image === code ? 48 : f.boss ? 160 : 96, x, y, f.size, !floating && (game.ticks + index * 17) % 80 > 40);
+  drawStanding(image, 0, 0, cell, x, y, f.size, !floating && (game.ticks + index * 17) % 80 > 40);
   ctx.globalAlpha = 1;
   if (f.charge && game.ticks % 30 < 18) write('!', x, y - heightOf(f) + 4, { size:44, align:'center', color:'#ff8f80' });
   if (f.hp > 0) statusesOf(f).forEach((id, n, all) => write(STATUSES[id].label, x + (n - (all.length - 1) / 2) * 62, ground + 14, { size:16, align:'center', color:STATUSES[id].color }));
 }
 
 function drawHero(h, index) {
-  const [x, y] = spotOf(h), pose = poseOf(h), cell = POSES.indexOf(pose), sheet = getImage('heroes/' + h.id) || BATTLERS[h.id];
+  const [x, ground] = groundOf(h), { lift, flip } = actorOf(h), pose = poseOf(h), cell = POSES.indexOf(pose), sheet = getImage('heroes/' + h.id) || BATTLERS[h.id];
   const sx = cell % 3 * CELL, sy = Math.floor(cell / 3) * CELL, pace = pose === 'weak' ? 44 : 64;
-  shadow(x, homeOf(h)[1] - 4 + Math.max(0, actorOf(h).dy), pose === 'down' ? 60 : 34);
-  ctx.save(); ctx.translate(x, y + 6); if (actorOf(h).flip) ctx.scale(-1, 1);
+  const feet = footing(sheet, sx, sy, CELL), aside = (feet.middle - CELL / 2) * 2 * (flip ? -1 : 1);
+  shadow(x + aside, ground - 4, Math.max(30, feet.half * 2 + 6));
+  ctx.save(); ctx.translate(x, ground - lift + (CELL - feet.bottom) * 2); if (flip) ctx.scale(-1, 1);
   drawStanding(sheet, sx, sy, CELL, 0, 0, CELL * 2, pose !== 'down' && (game.ticks + index * 23) % pace > pace / 2);
   ctx.restore();
 }
@@ -74,7 +77,7 @@ export function drawBattle() {
   ctx.save(); if (b.shake > 0) ctx.translate(Math.sin(b.shake * 2) * 6, 0);
   // Whoever stands lower on the screen is nearer, and covers those behind
   [...b.foes.map((who, i) => [who, () => drawFoe(who, i)]), ...party.map((who, i) => [who, () => drawHero(who, i)])]
-    .sort((p, q) => spotOf(p[0])[1] - spotOf(q[0])[1]).forEach(([, drawOne]) => drawOne());
+    .sort((p, q) => groundOf(p[0])[1] - groundOf(q[0])[1]).forEach(([, drawOne]) => drawOne());
   b.effects.forEach(drawEffect);
   ctx.restore();
   if (b.foes[b.target]) drawArrow(b.foes[b.target]);

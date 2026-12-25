@@ -119,11 +119,15 @@ function paintCave({ tiles }, w, h) {
 const RUGS = { red:['#8f2e2c', '#b0463c', '#e0b64a'], violet:['#573675', '#7a4fa0', '#e0b64a'], green:['#2a6b42', '#3f8f5a', '#f0e0b0'] };
 
 // A room seen from above, with the back wall facing the player
-function paintRoom({ tiles, rug }, w, h) {
+function paintRoom({ tiles, rug, bath }, w, h) {
   return makeCanvas(w, h, R => {
     for (let y = 0; y < h; y += 8) for (let i = -1; i < w / 48 + 1; i++) {   // floor boards
       const row = y / 8, x = i * 48 + row * 19 % 48; R(x, y, 48, 8, ['#b98652', '#b27f4c', '#c08d59'][Math.floor(hash(i, row, 81) * 3)]);
       R(x, y, 48, 1, '#c99a66'); R(x, y + 7, 48, 1, '#8f6238'); R(x + 47, y, 1, 8, '#8f6238'); R(x + 8 + Math.floor(hash(i, row, 82) * 20), y + 4, 9, 1, '#a57443');
+    }
+    if (bath) {   // stone tiles on the bathroom floor
+      const [bx, by, bw, bh] = bath.map(n => n * CELL);
+      for (let y = 0; y < bh; y += 8) for (let x = 0; x < bw; x += 8) { const light = (x + y) / 8 % 2 === 0; R(bx + x, by + y, 8, 8, light ? '#d5dde8' : '#a9bccf'); R(bx + x, by + y, 7, 1, light ? '#eef2f8' : '#bccbdb'); R(bx + x, by + y + 7, 8, 1, '#8c9fb4'); R(bx + x + 7, by + y, 1, 8, '#8c9fb4'); }
     }
     if (rug) {
       const [color, tx, ty, tw, th] = rug, [dark, base, trim] = RUGS[color], x = tx * CELL + 3, y = ty * CELL + 4, rw = tw * CELL - 6, rh = th * CELL - 6;
@@ -136,6 +140,12 @@ function paintRoom({ tiles, rug }, w, h) {
       const x = tx * CELL, y = ty * CELL;
       if (c === 'x') { R(x + 2, y, 20, 18, '#8f2e2c'); R(x + 4, y + 2, 16, 14, '#c8574f'); R(x + 4, y + 4, 16, 1, '#e0b64a'); R(x + 4, y + 13, 16, 1, '#e0b64a'); R(x, y + 18, 24, 6, '#e8dcb4'); }
       if (c !== 'W') return;
+      if (tx > 0 && tx < row.length - 1 && ty > 0 && ty < tiles.length - 1) {   // a wall between two rooms, seen from above
+        R(x, y, 24, 24, '#5a3a20'); R(x, y, 4, 24, '#7a5230'); R(x + 20, y, 4, 24, '#7a5230'); R(x, y, 1, 24, '#a8683a'); R(x + 23, y, 1, 24, '#a8683a');
+        if (!wall(tx, ty - 1)) { R(x, y, 24, 4, '#7a5230'); R(x, y, 24, 1, '#a8683a'); }
+        if (!wall(tx, ty + 1)) { R(x, y + 5, 24, 19, '#7a5230'); R(x, y + 5, 24, 1, '#a8683a'); R(x + 4, y + 9, 16, 11, '#ead9b5'); R(x + 4, y + 9, 16, 2, '#c4ad82'); R(x, y + 24, 24, 3, 'rgba(50,25,15,.35)'); }
+        return;
+      }
       R(x, y, 24, 24, '#000000');
       if (!wall(tx, ty + 1) || (ty === 0 && tx > 0 && tx < row.length - 1)) {
         R(x, y, 24, 24, '#ead9b5'); R(x, y, 24, 5, '#7a5230'); R(x, y, 24, 1, '#a8683a'); R(x, y + 5, 24, 2, '#c4ad82'); R(x, y + 20, 24, 4, '#7a5230'); R(x, y + 20, 24, 1, '#a8683a');

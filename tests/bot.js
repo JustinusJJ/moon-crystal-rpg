@@ -51,7 +51,7 @@ export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, 
     if (!questAt('crystal', 'find')) return ['elder', 4, 2];
     const weak = party.some(h => health(h) < .5) || party[1].mp < 15;
     if (weak && map === 'cave') return ['cave', 12, 13];
-    if (weak && !(bag.potion > 1)) return ['home', 7, 1];
+    if (weak && !(bag.potion > 1)) return ['home', 10, 1];
     const wanted = GEAR.filter(id => !owns(id) && !(id === 'sword2' && party[0].weapon === 'sword3'));
     if (buysGear && map !== 'cave' && wanted.some(id => gold >= ITEMS[id].cost)) return ['shop', 4, 2];
     const chest = CHESTS.find(([id]) => !flags[id]);

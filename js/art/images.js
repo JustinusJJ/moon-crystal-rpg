@@ -23,3 +23,21 @@ function emptyTop(image) {
   for (let i = 3; i < data.length; i += 4) if (data[i]) return Math.floor(i / 4 / width) / height;
   return 0;
 }
+
+// Where a picture touches the ground, in its own pixels: the row below the feet, and the middle and half width of its lowest part
+const footings = new Map();
+export function footing(image, sx, sy, cell) {
+  if (!footings.has(image)) footings.set(image, {});
+  return footings.get(image)[sx + ',' + sy] ||= measureFeet(image, sx, sy, cell);
+}
+function measureFeet(image, sx, sy, cell) {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = cell;
+  const g = canvas.getContext('2d'); g.drawImage(image, sx, sy, cell, cell, 0, 0, cell, cell);
+  const { data } = g.getImageData(0, 0, cell, cell), solid = (x, y) => data[(y * cell + x) * 4 + 3] > 0;
+  let bottom = cell; const rowEmpty = y => { for (let x = 0; x < cell; x++) if (solid(x, y)) return false; return true; };
+  while (bottom > 0 && rowEmpty(bottom - 1)) bottom--;
+  if (!bottom) return { bottom:cell, middle:cell / 2, half:cell * .3 };
+  let left = cell, right = 0;
+  for (let y = Math.max(0, bottom - Math.round(cell * .06)); y < bottom; y++) for (let x = 0; x < cell; x++) if (solid(x, y)) { left = Math.min(left, x); right = Math.max(right, x + 1); }
+  return { bottom, middle:(left + right) / 2, half:(right - left) / 2 };
+}

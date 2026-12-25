@@ -113,7 +113,7 @@ Players walk into the doors, so the door must be in the right place:
 
 | File in `assets/scenery/` | Door, measured from the left |
 | --- | --- |
-| `house-elder.png`, `house-arin.png` | Center at 68 of 112 pixels, about 22 wide and 27 tall |
+| `house-elder.png`, `house-arin.png`, `house-rosa.png` (straw-yellow roof, `#b98a34`), `guard-post.png` (slate-blue roof, `#566680`) | Center at 68 of 112 pixels, about 22 wide and 27 tall |
 | `shop.png` | Center at 68 of 136 pixels, about 22 wide and 27 tall |
 | `tree-1.png`, `tree-2.png`, `tree-3.png` | No door; the trunk is centered |
 

@@ -10,7 +10,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 import { title } from './title.js';
 import { bagList, pickHero } from './menu.js';
-import { foeSpots, actorOf, moveBy, approach, goHome, jolt, effect, pop } from './battle-stage.js';
+import { foeSpots, actorOf, moveBy, jump, approach, goHome, jolt, effect, pop } from './battle-stage.js';
 import { EFFECT_FRAMES } from './battle-effects.js';
 import { STATUSES } from '../data/statuses.js';
 import { BACKDROPS } from '../art/backdrops.js';
@@ -194,7 +194,7 @@ async function foeAct(f) {
   const alive = game.state.party.filter(h => h.hp > 0); let mult = 1, normal = false, targets = [alive[rnd(alive.length)]];
   if (f.charge) { f.charge = false; mult = 1.7; await Promise.all([note(`${f.name} unleashes a crushing blow!`, 30), approach(f, targets[0], 12)]); }
   else if (f.boss && Math.random() < .25) { f.charge = true; effect('gather', f); return note(`${f.name} is gathering its power... Guard!`, 60); }
-  else if (f.boss && Math.random() < .3) { mult = .75; targets = alive; await Promise.all([note(`${f.name} shakes the earth!`, 30), moveBy(f, 0, -40, 20).then(() => moveBy(f, 0, 0, 8))]); game.battle.shake = 24; }
+  else if (f.boss && Math.random() < .3) { mult = .75; targets = alive; await Promise.all([note(`${f.name} shakes the earth!`, 30), jump(f, 40)]); game.battle.shake = 24; }
   else { normal = true; await Promise.all([note(`${f.name} attacks!`, 25), approach(f, targets[0])]); }
   for (const h of targets) {
     const dmg = Math.ceil(vary(Math.max(4, f.atk * 2 - stat(h, 'def')) * mult) / (game.battle.guard.has(h) ? 2 : 1));

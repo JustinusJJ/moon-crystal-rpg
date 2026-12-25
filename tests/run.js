@@ -49,7 +49,12 @@ for (const [id, map] of Object.entries(MAPS)) {
   if (!map.scenery) problems.push(`${id}: no scenery list`);
   else {
     for (const [kind, x, y] of map.scenery) if (!SCENERY[kind] || WALKABLE.includes(map.tiles[y]?.[x] || '.')) problems.push(`${id}: bad scenery "${kind}" at ${x},${y}`);
-    map.tiles.forEach((row, y) => [...row].forEach((tile, x) => { if (tile === 'p' && !map.scenery.some(s => s[1] === x && s[2] === y)) problems.push(`${id}: nothing shown at ${x},${y}`); }));
+    map.tiles.forEach((row, y) => [...row].forEach((tile, x) => { if (tile === 'p' && !map.scenery.some(([kind, left, bottom]) => bottom === y && x >= left && x < left + (SCENERY[kind]?.tiles || 1))) problems.push(`${id}: nothing shown at ${x},${y}`); }));
+  }
+  if (map.floor === 'room') {   // everyone can walk everywhere, so nobody is stuck behind furniture
+    const free = new Set(map.tiles.flatMap((row, y) => [...row].flatMap((tile, x) => WALKABLE.includes(tile) ? [`${x},${y}`] : []))), queue = [map.exits[0].slice(0, 2)];
+    while (queue.length) { const [x, y] = queue.pop(); if (free.delete(`${x},${y}`)) for (const [dx, dy] of Object.values(DIRS)) queue.push([x + dx, y + dy]); }
+    if (free.size) problems.push(`${id}: cannot walk to ${[...free].join(' ')}`);
   }
   for (const [x, y, to, tx, ty] of map.exits) {
     if (!WALKABLE.includes(map.tiles[y]?.[x] || '?')) problems.push(`${id}: exit at ${x},${y} cannot be reached`);
