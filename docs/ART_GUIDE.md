@@ -323,8 +323,37 @@ Generate related items together on one image so they match, then cut them out, s
 
 > A set of separate objects for a top-down role-playing game map, seen straight from the front and slightly from above, in the style of the reference images: [descriptions]. Each object complete, with generous empty space between them, all at the same pixel size. No ground, no shadow, no glow. Flat solid #ff00ff background.
 
+## Animated items (planned)
+
+Fire inside the houses flickers, and the doors of the buildings open when Arin goes in or comes out. The game cannot play these yet: finish the still images first, and add the animations in a separate step.
+
+Each animation is one PNG with its frames side by side, all the same size and without gaps. Only the moving part changes. Every other pixel is identical in all frames and in the still image, or the object will seem to shake.
+
+**Fire:** four frames that repeat without a visible jump. The flames change shape and height but stay in the same place, with the same colors. No glow or sparks outside the object: the game draws the light.
+
+| File | Whole image | One frame | Moves |
+| --- | --- | --- | --- |
+| `fireplace-anim.png` | 228x60 | 57x60 | The flames. Logs and stone stay still |
+| `stove-anim.png` | 144x60 | 36x60 | The fire behind the opening. Pot and pipe stay still |
+| `candle-anim.png` | 72x54 | 18x54 | The flame only, inside rows 5 to 26 |
+
+**Doors:** three frames: closed, half open, open. The door swings inward, away from the player, and shows a dark room with a little warm light. The game plays them forwards to open and backwards to close.
+
+| File | Whole image | One frame |
+| --- | --- | --- |
+| `house-elder-door.png`, `house-arin-door.png`, `house-rosa-door.png`, `guard-post-door.png`, `shop-door.png` | 144x66 | 48x66 |
+
+- Cut the frame out of the finished building at its new size, with the door in the middle and the bottom row of the building at the bottom. The first frame is therefore exactly the building's own door and the wall around it. If a door does not fit in 48x66, stop and ask.
+- Make the doors only after the finer version of that building is approved.
+- Doorways between rooms are open, so they need no animation.
+
+Test one of each kind first: the fireplace, then the door of Arin's house.
+
+> A sprite sheet of [three/four] frames in one row, all the same size, showing the same object as the reference image: [object]. Only [the flames/the door] change from frame to frame: [what each frame shows]. Everything else is identical and in exactly the same position. Same pixel size, colors and outline as the reference. No ground, no shadow, no glow. Flat solid #ff00ff background.
+
 ## Review checklist
 
+- [ ] In an animation, only the moving part changes between frames, and a fire repeats without a jump
 - [ ] On walking sheets, both profiles preserve asymmetric details and match in scale, foot baseline and rhythm.
 - [ ] A walking character beside its battle sprite is clearly the same person, with the same proportions
 - [ ] Items that repeat sideways join without a seam
@@ -343,6 +372,7 @@ Generate related items together on one image so they match, then cut them out, s
 - **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
 - **Waiting for approval:** Arin's walking sheet.
 - **Planned next:** the other eight walking sheets, once Arin's is approved, then groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
+- **Planned after that:** the animations of indoor fires and building doors (see "Animated items").
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

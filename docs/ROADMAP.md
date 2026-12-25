@@ -49,6 +49,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Camera:** maps show about 15 by 11 tiles, with every person drawn at three quarters of their battle size
 - [x] **Village and forest items (generated)**
 - [ ] **Cave items and furniture (generated)**
+- [ ] **Animations:** flickering fire in fireplaces, stoves and candles, and building doors that open and close (generated images, then playing them in the game)
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six prologue enemies
 - [x] **Battle backgrounds (generated):** forest and cave
