@@ -2,6 +2,7 @@ import { W, H } from './utils.js';
 import { game } from './state.js';
 import { pressed } from './input.js';
 import { runTasks } from './timing.js';
+import { updateMusic } from './music.js';
 import { ui } from './ui/windows.js';
 import { ctx } from './ui/draw.js';
 import { title } from './scenes/title.js';
@@ -26,6 +27,7 @@ export function draw() {
 export function tick() {
   game.ticks++;
   runTasks();
+  updateMusic();
   if (game.battle) updateBattle();
   const top = ui.at(-1);
   if (top?.update) top.update(); else if (game.scene === 'map' && game.state) updateMap();

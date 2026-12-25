@@ -1,7 +1,7 @@
 import { questAt, questReached } from '../quests.js';
 import { msg } from '../ui/windows.js';
 
-export const villageMap = { name:'Hearthwick Village', out:'#', tiles:[
+export const villageMap = { name:'Hearthwick Village', music:'village', out:'#', tiles:[
   '########################',
   '#......................#',
   '#..rrrr........rrrrr...#',

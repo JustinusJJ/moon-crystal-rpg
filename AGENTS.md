@@ -50,6 +50,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 - `exits`: `[x, y, targetMap, targetX, targetY, direction]`. Do not land the player on another exit.
 - `events`: `{ x, y, sprite, dir, wander, when, act }`. All but `x`, `y` and `act` are optional. An event blocks its tile while `when()` is true or missing. `sprite` is a key of `SPR` in `js/art/sprites.js`, or a function returning one.
 - `troop`: optional key of `TROOPS`, which turns on random encounters. `dark: true` limits the player's view. `safe`: optional function; while it returns true, there are no encounters and no darkness.
+- `music`: a key of `SONGS` in `js/data/songs.js`, where the note format is explained. Battles choose `battle` or `boss` themselves.
+- `backdrop`: the battle background, a key of `BACKDROPS` in `js/art/backdrops.js`. `look: { x: '.' }` draws one tile as another without changing how it behaves.
 - `chest(id, x, y, item, count)`: use a new `id` for every chest, because it is the save flag.
 
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
@@ -67,6 +69,5 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 These are hardcoded and need changing before the game can grow past them:
 
 - The menu and battle screens fit up to three heroes. Battles fit up to four enemies.
-- The cave's battle background and exit tile are tied to the map id `cave` (`js/scenes/battle.js`, `js/art/tiles.js`).
-- There is one save slot, no background music, and no touch or gamepad controls.
+- There is one save slot, and no touch or gamepad controls.
 - Balance is on the easy side: the test bot rarely loses.

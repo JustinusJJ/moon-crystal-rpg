@@ -37,5 +37,5 @@ const layers = {};
 
 export function layer(id) {
   return layers[id] ||= [0, 1].map(f => makeCanvas(MAPS[id].tiles[0].length * 16, MAPS[id].tiles.length * 16, (R, g) =>
-    MAPS[id].tiles.forEach((row, y) => [...row].forEach((c, x) => g.drawImage(id === 'cave' && c === 'x' ? TILE['.'][f] : TILE[c][f], x * 16, y * 16)))));
+    MAPS[id].tiles.forEach((row, y) => [...row].forEach((c, x) => g.drawImage(TILE[MAPS[id].look?.[c] || c][f], x * 16, y * 16)))));
 }

@@ -6,7 +6,7 @@ import { fade } from '../timing.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 import { title } from '../scenes/title.js';
 
-export const elderMap = { name:'Elder\'s House', out:' ', tiles:['WWWWWWWWW','WKKiiiKKW','WiiiiiiiW','WitiiiiiW','WiiiiiiiW','WWWWxWWWW'],
+export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles:['WWWWWWWWW','WKKiiiKKW','WiiiiiiiW','WitiiiiiW','WiiiiiiiW','WWWWxWWWW'],
   exits:[ [4,5,'village',5,5,'down'] ],
   events:[ { x:4, y:2, sprite:'elder', dir:'down', act:talkElder },
            { x:6, y:2, sprite:'mira', dir:'down', when:() => questAt('crystal', 'start'), act:() => msg('Mira', 'The Elder has been worried sick. Please, hear what he has to say.') } ] };

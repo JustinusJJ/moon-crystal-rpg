@@ -12,10 +12,11 @@ import { TILE } from '../art/tiles.js';
 export const heroRowY = i => H - 158 + i * (game.state.party.length > 2 ? 51 : 70);
 
 export function drawBattle() {
-  const g = ctx.createLinearGradient(0, 0, 0, H); (game.battle.cave ? ['#14101f', '#3a3450', '#5a5468'] : ['#8fd0f0', '#cfeedd', '#5ba84c']).forEach((c, i) => g.addColorStop(i * .45, c));
+  const { backdrop } = game.battle;
+  const g = ctx.createLinearGradient(0, 0, 0, H); backdrop.sky.forEach((c, i) => g.addColorStop(i * .45, c));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[game.battle.cave ? '^' : '#'][0], i * 96 - 24, 176, 96, 96); }
-  ctx.fillStyle = game.battle.cave ? '#5a5468' : '#5ba84c'; ctx.fillRect(0, 262, W, H);
+  for (let i = 0; i < 9; i++) { ctx.drawImage(TILE[backdrop.horizon][0], i * 96 - 24, 176, 96, 96); }
+  ctx.fillStyle = backdrop.ground; ctx.fillRect(0, 262, W, H);
   ctx.save(); if (game.battle.shake > 0) ctx.translate(Math.sin(game.battle.shake * 2) * 6, 0);
   game.battle.foes.forEach((f, i) => {
     if (f.alpha <= 0) return; const s = f.size, y = 396 - s + (f.id === 'bat' || f.id === 'ghost' ? Math.sin(game.ticks / 18) * 8 - 20 : 0);

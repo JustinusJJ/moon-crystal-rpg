@@ -3,7 +3,7 @@ import { sfx } from '../audio.js';
 import { wait, fade } from '../timing.js';
 import { msg, choose } from '../ui/windows.js';
 
-export const homeMap = { name:'Arin\'s House', out:' ', tiles:['WWWWWWWWW','WKiiiiiBW','WiiiiiiiW','WiitiiiiW','WiiiiiiiW','WWWWxWWWW'],
+export const homeMap = { name:'Arin\'s House', music:'village', out:' ', tiles:['WWWWWWWWW','WKiiiiiBW','WiiiiiiiW','WiitiiiiW','WiiiiiiiW','WWWWxWWWW'],
   exits:[ [4,5,'village',5,12,'down'] ],
   events:[ { x:7, y:1, act:rest }, { x:1, y:1, act:() => msg('', 'A well-worn book: "Heroes Who Remembered to Save Their Game".') } ] };
 

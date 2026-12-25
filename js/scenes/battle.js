@@ -12,6 +12,8 @@ import { title } from './title.js';
 import { bagList, pickHero } from './menu.js';
 import { heroRowY } from './battle-view.js';
 import { STATUSES } from '../data/statuses.js';
+import { BACKDROPS } from '../art/backdrops.js';
+import { MAPS } from '../maps/index.js';
 import { hasStatus, tryInflict, countDown } from '../statuses.js';
 
 // Places up to four enemies side by side, shrinking them if they would not fit
@@ -31,7 +33,8 @@ export async function battle(ids) {
   sfx('encounter');
   for (let i = 0; i < 2; i++) { await fade(.8, 7); await fade(0, 7); }
   await fade(1, 14);
-  game.battle = { log:'', pops:[], guard:new Set(), active:null, target:-1, shake:0, cave:game.state.map === 'cave', statuses:new Map(), foes:lineUp(ids) };
+  game.battle = { log:'', pops:[], guard:new Set(), active:null, target:-1, shake:0, statuses:new Map(), foes:lineUp(ids),
+    backdrop:BACKDROPS[MAPS[game.state.map].backdrop || 'forest'], song:ids.some(id => ENEMIES[id].boss) ? 'boss' : 'battle' };
   game.scene = 'battle'; await fade(0, 16);
   await note(`${listNames(game.battle.foes.map(f => f.name))} appeared!`);
   let result = null;
@@ -55,6 +58,7 @@ export async function battle(ids) {
     }
     if (!result) { await endRound(); result = outcome(); }
   }
+  if (result !== 'escape') game.battle.song = null;
   if (result === 'win') await victory();
   if (result === 'lose') { sfx('lose'); await note('The party has fallen...'); }
   await fade(1, 20);
