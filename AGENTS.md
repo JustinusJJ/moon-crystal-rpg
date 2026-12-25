@@ -29,7 +29,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **State:** `game` in `js/state.js` holds everything shared. Only `game.state` is saved, so keep it plain data.
 - **Saves:** `js/saves.js` stores JSON in `localStorage` with a version number. When the shape of `game.state` changes, raise `SAVE_VERSION` and add an entry to `UPGRADES`. Slot 0 is the autosave, and 1 to 3 belong to the player. Story code calls `autosave()`, which respects the player's setting, never `save()`. Volume and autosave are in `js/settings.js`, outside the saves. `tests/old-saves.json` holds real saves from older releases: add to it, but never edit the existing ones.
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
-- **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
+- **Events are async functions:** story code reads top to bottom, for example `await msg('Elder Oswin', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
 - **Journal:** `js/data/journal.js` holds Arin's notes, `js/journal.js` records what the player has seen (`game.state.journal`), and `js/ui/book.js` draws the book. `msg` adds a person when they first speak, `enterMap` a place and battles a monster. A page is marked "new" whenever its text has changed.
 - **Staging:** `js/scenes/staging.js` moves people during a scene: `appear`, `leave`, `walkTo`, `faceArin` and `personOnMap`. `talk(name, lines)` in `js/maps/talk.js` gives a villager several lines that change with the story.
@@ -64,7 +64,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 - `backdrop`: the battle background, a key of `BACKDROPS` in `js/art/backdrops.js`.
 - `chest(id, x, y, item, count)`: use a new `id` for every chest, because it is the save flag.
 
-**Journal page:** every new person, map, enemy and quest needs one: `PEOPLE` (the key is the lower-case name used in `msg`), `PLACES` and `MONSTERS` in `js/data/journal.js`, and `after` in `js/data/quests.js`. Update older pages when the story changes what Arin knows. Arin writes them, so follow Arin's voice in `docs/CHARACTERS.md`, and leave clues instead of explanations.
+**Journal page:** every new person, map, enemy and quest needs one: `PEOPLE` (its `name` is the name used in `msg`; its key is the id in saves and portrait files, so never rename it), `PLACES` and `MONSTERS` in `js/data/journal.js`, and `after` in `js/data/quests.js`. Update older pages when the story changes what Arin knows. Arin writes them, so follow Arin's voice in `docs/CHARACTERS.md`, and leave clues instead of explanations.
 
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
 
@@ -72,7 +72,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. A skill with `cover: true` makes the hero guard and take the hits aimed at one ally. Heroes with `heat: true` build up Heat with attack spells and use it by healing (`js/heat.js`). No released skill or enemy causes a status yet: poison and slow are meant for Chapter 1.
 
-**Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg`, walking sheets (`characters/`) to the sprite, `scenery/` images to the kind in `SCENERY`, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
+**Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's id in `PEOPLE`, walking sheets (`characters/`) to the sprite, `scenery/` images to the kind in `SCENERY`, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
 
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`, and start at their `level` there.
 

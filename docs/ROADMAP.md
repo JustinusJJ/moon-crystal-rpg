@@ -91,7 +91,7 @@ The shards protect the villages, but the moon has been fading ever since. The da
 What this explains from the prologue:
 
 - **The dark night:** the crystal lit Hearthwick, so nobody there knows a real night. Without it, only a thin, failing moon is left.
-- **The Fisherman's painting, Lily's thin shadow, the still pond:** the moon used to be much larger.
+- **Wade's painting, Lily's thin shadow, the still pond:** the moon used to be much larger.
 - **The Elder's house:** a scratched-out book title, and an Elder who looks away and warns Arin not to look into the crystal for long.
 - **The crystal on the table:** its light drifts towards the window, because it wants to go home.
 - **Monsters flee the crystal:** its moonlight drives them off, but only nearby.
@@ -103,11 +103,23 @@ The heroes' archetypes, skills, personalities and voices are in `docs/CHARACTERS
 
 | Character | Role |
 | --- | --- |
-| **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. Learned the sword from a mother who was the village guard, and who also trained the present guard. Now lives alone. |
+| **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. Learned the sword from a mother who was the village guard, and who also trained Bram, the present guard. Now lives alone. |
 | **Mira** | Mage of Hearthwick, and Arin's friend since childhood. Raised by the Elder on stories about the moon. Quick, stubborn, and sets things on fire by accident. Hurt most by learning that the Elder hid the truth. |
-| **The Elder** | Knows that the crystal harms the moon. Kept quiet out of fear for the village. |
+| **Elder Oswin** | Raised Mira. People say "the Elder" when they talk about him; only his name tag and old friends say Oswin. Knows that the crystal harms the moon. Kept quiet out of fear for the village. |
 | **Kestrel** (working name) | Ranger from the harbor who joins in Chapter 1. Fast, with poison and slowing arrows. Distrusts crystals after what happened to the tide. |
 | **Veyra** (working name) | The last Keeper, and the final boss. Began by wanting to heal the moon, but now wants to hold all its light. |
+
+The villagers of Hearthwick. Arin has known them all his life, so they never introduce themselves: players learn the names from the name tags and from what the neighbors say about each other.
+
+| Villager | Who they are |
+| --- | --- |
+| **Bram** | Guards the east gate, and lives at the guard post. Trained by Arin's mother. Dutiful and tidy, and takes everything seriously. |
+| **Wade** | Fisherman, in no hurry about anything. Shares a house with Rosa and Lily. Owns his father's painting of the big moon. |
+| **Tuck** | Keeps the shop. Cheerful, and always selling something. |
+| **Rosa** | Has lived here for sixty years. Makes soup for everyone and notices who does not eat it. |
+| **Lily** | A child who runs everywhere and asks the questions nobody can answer. |
+
+The **messenger** from Tidefall is a stranger, so the name tag stays "Messenger". A name can come up on the road in Chapter 1.
 
 ## Prologue: The Stolen Light
 

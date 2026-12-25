@@ -1,7 +1,7 @@
 import { msg } from '../ui/windows.js';
 import { bathroomScenery, bathroomEvents } from './bathroom.js';
 
-// Home of Rosa, the Fisherman and Lily
+// Home of Rosa, Wade and Lily
 export const cottageMap = { name:'Rosa\'s House', music:'village', out:' ', tiles:[
   'WWWWWWWWWWWWWWWWWW',
   'WKiiiippWpipipWppW',
@@ -14,7 +14,7 @@ export const cottageMap = { name:'Rosa\'s House', music:'village', out:' ', tile
   exits:[ [4,5,'village',5,17,'down'] ],
   events:[
     { x:1, y:1, act:() => msg('', 'Recipes for fish soup, fish pie and fish cake.') },
-    { x:9, y:1, act:() => msg('', 'The Fisherman\'s bed. It smells faintly of fish.') },
+    { x:9, y:1, act:() => msg('', 'Wade\'s bed. It smells faintly of fish.') },
     { x:11, y:1, act:() => msg('', 'Rosa\'s bed, neatly made. Better not touch it.') },
     { x:13, y:1, act:() => msg('', 'Lily\'s bed. Someone has been jumping on it.') },
     { x:13, y:4, act:() => msg('', 'A box of toys. A wooden knight guards the lid.') },

@@ -1,6 +1,6 @@
 // Checks the maps, data, music, old saves and battle rules, then plays the prologue several times. Usage: node tests/run.js [games] [first game]
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
 import { checkSaves, oldSaves } from './saves.js';
@@ -15,7 +15,7 @@ process.on('unhandledRejection', error => { console.error('FAILED:', error); pro
 
 const { game } = await import('../js/state.js');
 const { tick, draw } = await import('../js/main.js');
-const { ui } = await import('../js/ui/windows.js');
+const { ui, msg } = await import('../js/ui/windows.js');
 const { player, canWalk, run, enterMap } = await import('../js/scenes/map.js');
 const { held, pressed } = await import('../js/input.js');
 const { MAPS, WALKABLE, SOLID } = await import('../js/maps/index.js');
@@ -28,6 +28,7 @@ const { title } = await import('../js/scenes/title.js');
 const { openMenu } = await import('../js/scenes/menu.js');
 const { settings, changeSetting } = await import('../js/settings.js');
 const { SECTIONS, hasNews } = await import('../js/journal.js');
+const { PEOPLE } = await import('../js/data/journal.js');
 const { TROOPS, ENEMIES } = await import('../js/data/enemies.js');
 const { SKILLS } = await import('../js/data/skills.js');
 const { HEROES } = await import('../js/data/heroes.js');
@@ -79,6 +80,10 @@ for (const path of IMAGES) {
 }
 for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);
 for (const id of Object.keys(HEROES)) if (!BATTLERS[id]) problems.push(`${id}: no battle poses in js/art/battlers.js`);
+const speakers = [...Object.values(PEOPLE), ...Object.values(ENEMIES)].map(it => it.name);
+for (const folder of ['maps', 'scenes']) for (const file of readdirSync(new URL(`../js/${folder}/`, import.meta.url)))
+  for (const [, name] of readFileSync(new URL(`../js/${folder}/${file}`, import.meta.url), 'utf8').matchAll(/\b(?:msg|talk)\('([^']+)'/g))
+    if (!speakers.includes(name)) problems.push(`${file}: "${name}" speaks, but has no page in js/data/journal.js`);
 for (const [area, troops] of Object.entries(TROOPS)) for (const troop of troops)
   if (troop.length > 4 || troop.some(id => !ENEMIES[id])) problems.push(`${area}: bad troop [${troop}]`);
 if (problems.length) { console.error('FAILED: bad maps or data\n  ' + problems.join('\n  ')); process.exit(1); }
@@ -92,7 +97,7 @@ console.log('Saves OK');
 await checkBattles({ game, ui, pressed, held, tick, draw, run, battle, ENEMIES, SKILLS, HEROES, MON, party:oldSaves.find.party, map:oldSaves.find });
 console.log('Battle rules OK');
 
-await checkJournal({ game, ui, pressed, tick, draw, run, title, openMenu, enterMap, settings, changeSetting, loadSave, latestSlot, SECTIONS, hasNews, storage:localStorage, old:oldSaves.find, MAPS });
+await checkJournal({ game, ui, pressed, tick, draw, run, title, openMenu, enterMap, settings, changeSetting, loadSave, latestSlot, SECTIONS, hasNews, msg, storage:localStorage, old:oldSaves.find, MAPS });
 console.log('Journal, save slots and settings OK');
 
 const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };

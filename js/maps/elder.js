@@ -33,44 +33,44 @@ export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles
 async function talkElder() {
   if (questAt('crystal', 'start')) {
     const elder = personOnMap('elder'), mira = personOnMap('mira');
-    await msg('Elder', 'Arin. The Moon Crystal has been stolen.');
+    await msg('Elder Oswin', 'Arin. The Moon Crystal has been stolen.');
     await wait(30); sfx('encounter'); await wait(50);
-    await msg('Elder', 'Did you hear that? They have never come so close to the houses before.');
+    await msg('Elder Oswin', 'Did you hear that? They have never come so close to the houses before.');
     while (await choose([{ label:'I will get it back' }, { label:'Who took it?' }], { x:500, y:330, w:300, tag:'quest', cancel:false }) === 1)
-      await msg('Elder', 'A Shadow Golem. It dragged the crystal into the Moonless Cave, beyond the forest.');
+      await msg('Elder Oswin', 'A Shadow Golem. It dragged the crystal into the Moonless Cave, beyond the forest.');
     await walkTo(mira, game.state.x, game.state.y); mira.dir = elder.dir === 'down' ? 'up' : 'left';
     await msg('Mira', 'I have already packed.');
-    await msg('Elder', 'Mira. No.');
+    await msg('Elder Oswin', 'Mira. No.');
     await msg('Mira', 'You told me stories about that crystal every night until I fell asleep. You cannot send me to bed for this one.');
     elder.dir = game.state.dir; await wait(70); faceArin(elder); await wait(20);   // looks away before giving in
-    await msg('Elder', '... Take these, then. Both of you.');
+    await msg('Elder Oswin', '... Take these, then. Both of you.');
     game.state.party.push(newHero('mira')); setQuest('crystal', 'find'); sfx('level');
     await msg('', 'Mira joined the party!');
     gain('potion', 3); game.state.gold += 80; sfx('item');
     await msg('', 'Received 3 Potions and 80 gold!');
-    await msg('Mira', 'If something hurts you, I heal you. If something annoys me, I burn it. Shall we see the shop in the northeast first?');
-    await msg('Elder', 'Arin... when you find the crystal, do not look into it for long. Just bring it home.');
+    await msg('Mira', 'If something hurts you, I heal you. If something annoys me, I burn it. Shall we see Tuck at the shop in the northeast first?');
+    await msg('Elder Oswin', 'Arin... when you find the crystal, do not look into it for long. Just bring it home.');
   } else if (questAt('crystal', 'find')) {
-    await msg('Elder', 'The Moonless Cave lies beyond the forest, to the northeast. Rest in your own bed whenever you need to.');
+    await msg('Elder Oswin', 'The Moonless Cave lies beyond the forest, to the northeast. Rest in your own bed whenever you need to.');
   } else if (questAt('crystal', 'return')) {
     await endPrologue();
   } else {
-    await msg('Elder', 'The crystal only needs rest. Please, think of the people of Tidefall instead. They need you now.');
+    await msg('Elder Oswin', 'The crystal only needs rest. Please, think of the people of Tidefall instead. They need you now.');
   }
 }
 
 async function endPrologue() {
   const elder = personOnMap('elder');
-  await msg('Elder', 'You are back. Both of you.');
+  await msg('Elder Oswin', 'You are back. Both of you.');
   await wait(30);
-  await msg('Elder', 'And the crystal. Yes. Put it there, by the candle.');
+  await msg('Elder Oswin', 'And the crystal. Yes. Put it there, by the candle.');
   const crystal = appear('crystal', 2.3, 2.5, 'down'); sfx('level'); await wait(70);
   await fade(.75, 12); await fade(.2, 8); await fade(.85, 20); setQuest('crystal', 'done'); leave(crystal);   // the one that stays on the table is weaker
   await wait(30); await fade(0, 40);
   await msg('', 'The Moon Crystal flickers. Its light comes back, but weaker than before.');
   await msg('Mira', 'Elder, it dimmed. Is it supposed to do that?');
   elder.dir = game.state.dir; await wait(60);   // turns away from the question
-  await msg('Elder', 'It... it is only tired, child. Let it rest, and ask no more about it tonight.');
+  await msg('Elder Oswin', 'It... it is only tired, child. Let it rest, and ask no more about it tonight.');
   sfx('door'); setQuest('tide', 'start');
   const messenger = personOnMap('messenger'); Object.assign(messenger, { x:4, y:5, rx:4, ry:5 });
   await walkTo(messenger, 5, 4, 1 / 24); faceArin(messenger); faceArin(elder); game.state.dir = 'down'; await wait(20);

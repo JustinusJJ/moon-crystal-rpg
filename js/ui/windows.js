@@ -3,7 +3,7 @@ import { game } from '../state.js';
 import { pressed } from '../input.js';
 import { sfx } from '../audio.js';
 import { ctx, font, write, wrap, panel, caption, sideMenu } from './draw.js';
-import { meet } from '../journal.js';
+import { meet, personId } from '../journal.js';
 import { getImage } from '../art/images.js';
 
 export const ui = [];   // open windows; the last one receives input
@@ -23,7 +23,7 @@ export function msg(name, text) {
         if (page + 3 < lines.length) { page += 3; shown = 0; } else { close(w); done(); }
       },
       draw() {
-        const portrait = name && getImage('portraits/' + name.toLowerCase().replaceAll(' ', '-'));
+        const portrait = name && getImage('portraits/' + personId(name));
         if (portrait) ctx.drawImage(portrait, 24, H - 341, 192, 192);   // stands on the window, behind the name
         panel(8, H - 152, W - 16, 144);
         if (name) { ctx.font = font(22); panel(8, H - 200, ctx.measureText(name).width + 48, 46); write(name, 32, H - 169, { color:'#ffd86b', size:22 }); }

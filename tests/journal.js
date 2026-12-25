@@ -1,7 +1,7 @@
 // Uses the Journal, the save slots and the settings with key presses, like a player would.
 import assert from 'node:assert/strict';
 
-export async function checkJournal({ game, ui, pressed, tick, draw, run, title, openMenu, enterMap, settings, changeSetting, loadSave, latestSlot, SECTIONS, hasNews, storage, old, MAPS }) {
+export async function checkJournal({ game, ui, pressed, tick, draw, run, title, openMenu, enterMap, settings, changeSetting, loadSave, latestSlot, SECTIONS, hasNews, msg, storage, old, MAPS }) {
   const settle = async (frames = 1) => { for (let n = 0; n < frames; n++) { tick(); for (let i = 0; i < 8; i++) await 0; } draw(); };
   const top = () => ui[ui.length - 1];
   const press = async key => { pressed.add(key); await settle(3); };
@@ -51,6 +51,9 @@ export async function checkJournal({ game, ui, pressed, tick, draw, run, title, 
     for (const section of ['People', 'Places', 'Monsters']) { await pick(section); for (let i = top().items.length; i > 0; i--) await press('down'); await press('cancel'); assert.ok(!hasNews(section)); }
     await press('cancel'); await press('cancel'); await reach(() => !game.busy);
   }
+  // Saves store the ids of people, not the names shown in messages
+  start({ crystal:'start' }); game.state.journal.people = []; run(() => msg('Elder Oswin', 'Hello')); await settle(3);
+  assert.deepEqual(game.state.journal.people, ['elder']); await reach(() => { pressed.add('ok'); return !game.busy; });
   for (const key of ['moon-crystal-save', 'moon-crystal-save-2', 'moon-crystal-settings']) storage.removeItem(key);
   ui.length = 0; game.state = null;
 }

@@ -32,10 +32,10 @@ export const villageMap = { name:'Hearthwick Village', music:'village', out:'#',
   ],
   exits:[ [5,4,'elder',4,4,'up'], [17,4,'shop',4,4,'up'], [5,11,'home',4,4,'up'], [5,16,'cottage',4,4,'up'], [17,16,'guardpost',4,4,'up'], [23,6,'forest',1,8,'right'] ],
   events:[
-    { x:22, y:6, sprite:'guard', dir:'left', when:() => questAt('crystal', 'start'), act:talk('Guard', () => ['Nobody leaves without the Elder\'s word. Not even you, Arin. The house to the northwest.', 'Look at you, eyes up and sword low. She taught us both well.']) },
-    { x:21, y:5, sprite:'guard', dir:'down', when:() => questReached('crystal', 'find'), act:() => msg('Guard', questReached('crystal', 'done') ? 'The monsters are back in the forest. I thought the crystal would keep them away...' : questAt('crystal', 'return') ? 'The monsters just turned and fled! Hurry, tell the Elder!' : 'The Elder sent word. The cave lies past the forest, to the northeast. Stock up at the shop first!') },
+    { x:22, y:6, sprite:'guard', dir:'left', when:() => questAt('crystal', 'start'), act:talk('Bram', () => ['Nobody leaves without the Elder\'s word. Not even you, Arin. The house to the northwest.', 'Look at you, eyes up and sword low. She taught us both well.']) },
+    { x:21, y:5, sprite:'guard', dir:'down', when:() => questReached('crystal', 'find'), act:() => msg('Bram', questReached('crystal', 'done') ? 'The monsters are back in the forest. I thought the crystal would keep them away...' : questAt('crystal', 'return') ? 'The monsters just turned and fled! Hurry, tell the Elder!' : 'The Elder sent word. The cave lies past the forest, to the northeast. Stock up at the shop first!') },
     { x:9, y:7, sprite:'girl', dir:'down', wander:true, act:talk('Lily', lilyLines) },
-    { x:14, y:9, sprite:'man', dir:'right', wander:true, act:talk('Fisherman', fishermanLines) },
+    { x:14, y:9, sprite:'man', dir:'right', wander:true, act:talk('Wade', fishermanLines) },
     { x:19, y:12, sprite:'woman', dir:'left', wander:true, act:talk('Rosa', rosaLines) },
     { x:18, y:5, sprite:'sign', act:() => msg('', 'SHOP: potions, weapons and armor') },
     { x:21, y:7, sprite:'sign', act:readEastSign },
@@ -48,7 +48,7 @@ export const villageMap = { name:'Hearthwick Village', music:'village', out:'#',
 function lilyLines() {
   if (questReached('crystal', 'done')) return ['I can see my shadow again! But look, it is thinner than before.', 'Hold Shift to dash! I always win races that way.'];
   if (questAt('crystal', 'return')) return ['Arin! Mira! You are glowing!'];
-  return ['Hold Shift to dash! I ran all the way here, and the dark could not catch me.', 'There are tiny lights in the sky, Arin! Who put them there?', 'Mira lit the candles on my birthday cake once. And the tablecloth.'];
+  return ['Hold Shift to dash! I ran all the way here, and the dark could not catch me.', 'There are tiny lights in the sky, Arin! Who put them there?', 'Wade says the fish are asleep. I think Wade is asleep.', 'Mira lit the candles on my birthday cake once. And the tablecloth.'];
 }
 
 function fishermanLines() {
@@ -58,10 +58,11 @@ function fishermanLines() {
 }
 
 function rosaLines() {
-  if (questReached('crystal', 'done')) return ['It is bright again. So why did I buy candles this morning?', 'Lily asked me to leave the curtains open. She misses the stars.'];
+  if (questReached('crystal', 'done')) return ['It is bright again. So why did I buy candles this morning?', 'Lily asked me to leave the curtains open. She misses the stars.', 'I took Oswin some soup, and he did not touch it. In sixty years, I have never seen that.'];
   if (questAt('crystal', 'return')) return ['Oh! There it is. Go on, dear, the Elder is waiting.'];
   const spring = 'There is a healing spring inside the old cave. My grandmother swore by it.';
-  return questAt('crystal', 'start') ? ['Is that you, Arin? Sixty years I have lived here, and tonight I walked into my own fence.', spring] : [spring, 'Sixty years I have lived here, and tonight I walked into my own fence.'];
+  const bram = 'Bram has not left the gate all night. I brought him soup. He saluted it.';
+  return questAt('crystal', 'start') ? ['Is that you, Arin? Sixty years I have lived here, and tonight I walked into my own fence.', bram, spring] : [spring, bram, 'Sixty years I have lived here, and tonight I walked into my own fence.'];
 }
 
 async function readEastSign() {

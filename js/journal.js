@@ -8,8 +8,10 @@ import { PEOPLE, PLACES, MONSTERS } from './data/journal.js';
 export const newJournal = () => ({ people:[], places:[], monsters:{}, read:{} });
 const journal = () => game.state.journal ||= newJournal();
 
+// The id of a speaker: 'Elder Oswin' is 'elder'. Saves and portraits use ids, so names can change
+export const personId = name => Object.keys(PEOPLE).find(id => PEOPLE[id].name === name) ?? name.toLowerCase().replaceAll(' ', '-');
 export function meet(name) {
-  const id = name.toLowerCase();
+  const id = personId(name);
   if (game.state && PEOPLE[id] && !journal().people.includes(id)) journal().people.push(id);
 }
 export function visit(id) { if (PLACES[id] && !journal().places.includes(id)) journal().places.push(id); }

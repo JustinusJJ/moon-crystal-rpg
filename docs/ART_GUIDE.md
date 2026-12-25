@@ -195,12 +195,12 @@ How to make one:
 | --- | --- |
 | `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, short-sleeved deep blue tunic with gold trim, no cape, brown belt, bracers and boots, pale trousers. Approved. References: battle sheet first, then portrait |
 | `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with a short shoulder cape and violet trim, brown belt and boots. Approved. References: battle sheet first, then portrait |
-| `elder.png` | Elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Approved. Reference: portrait |
-| `guard.png` | Village guard. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
-| `merchant.png` | Stout, friendly shopkeeper. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
+| `elder.png` | Elder Oswin, the elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Approved. Reference: portrait |
+| `guard.png` | Bram, the village guard, a young man. Dutiful and serious: upright posture, chest out, face visible under the helmet. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
+| `merchant.png` | Tuck, a stout, cheerful shopkeeper: round belly, open smile. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
 | `girl.png` | Lily, a lively child, shorter than the others. Long golden hair (#f0c24a), coral dress (#e87a5a) with white trim |
-| `man.png` | Fisherman. Wide straw hat (#dcbc6a), dark hair, tan shirt (#b8864a), blue trousers (#3f5a7a) |
-| `woman.png` | Rosa, a kind adult villager. Long dark brown hair (#6a3a2a), teal dress (#4aa0a0), cream apron |
+| `man.png` | Wade, a fisherman. Calm and in no hurry: relaxed shoulders, slow, easy steps. Wide straw hat (#dcbc6a), dark hair, tan shirt (#b8864a), blue trousers (#3f5a7a) |
+| `woman.png` | Rosa, a kind villager who has lived here for sixty years. Long dark brown hair (#6a3a2a), teal dress (#4aa0a0), cream apron |
 | `messenger.png` | Tired traveler from a harbor town. Tousled copper hair (#b5622e), teal coat (#2f7f86) with cream trim, grey trousers |
 
 ## Buildings and trees
