@@ -4,13 +4,14 @@ const MAX_FRAMES = 400000;
 const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
 
-export async function playGame(api, { buysGear, startFrom, onFrame }) {
+export async function playGame(api, { buysGear, startFrom, onFrame, tour = ['Quests', 'Save'] }) {
   const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage, questAt, title } = api;
   const press = key => pressed.add(key);
   const health = h => h.hp / stat(h, 'hp');
   const owns = id => game.state.party.some(h => h.weapon === id || h.armor === id);
   const result = { fights:0, gameOvers:0, bossLevel:0, frames:0 };
-  let plan = {}, saved = false, pickedCaster = false;
+  const unseen = [...tour];   // menu pages to open once
+  let plan = {}, pickedCaster = false;
 
   // Move the cursor to the first matching entry and confirm it, or back out
   function select(menu, match) {
@@ -82,7 +83,11 @@ export async function playGame(api, { buysGear, startFrom, onFrame }) {
       case 'cmd': plan = planTurn(); if (plan.command === 'Item' && menu.items[3].off) plan = { command:'Attack' };
         return select(menu, it => it.label === plan.command);
       case 'skill': case 'item': return select(menu, it => it.label === plan.use);
-      case 'menu': if (!saved) { if (menu.items[menu.index].label === 'Save') saved = true; return select(menu, it => it.label === 'Save'); }
+      case 'menu': if (unseen.length) {
+          const page = unseen[0];
+          if (menu.items[menu.index].label === page) unseen.shift();
+          return select(menu, it => it.label === page);
+        }
         return canHeal() ? select(menu, it => it.label === 'Skills') : press('cancel');
       case 'skills': return canHeal() ? select(menu, it => it.label === 'Heal') : press('cancel');
       case 'ally': {

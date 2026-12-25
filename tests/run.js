@@ -45,6 +45,10 @@ for (const [step, startFrom] of Object.entries(oldSaves)) {
   await playGame(api, { startFrom });
   console.log(`Old save at "${step}" played to the end`);
 }
+// A copy of Mira stands in as a third hero, to test the screens with a full party
+const mira = oldSaves.find.party[1];
+await playGame(api, { startFrom:{ ...oldSaves.find, party:[...oldSaves.find.party, { ...mira }] } });
+console.log('Three-hero party played to the end');
 for (let n = 1; n <= games; n++) {
   Math.random = seededRandom(n);
   const buysGear = n % 2 === 1, r = await playGame(api, { buysGear });

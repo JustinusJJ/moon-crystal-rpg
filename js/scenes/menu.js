@@ -1,5 +1,6 @@
 import { W, H } from '../utils.js';
 import { game } from '../state.js';
+import { questLog } from '../quests.js';
 import { save } from '../saves.js';
 import { stat, heroName, skillsOf, expNeed, healHero, healPower, canUse, useItem, equip } from '../party.js';
 import { sfx } from '../audio.js';
@@ -7,7 +8,7 @@ import { ITEMS } from '../data/items.js';
 import { HEROES } from '../data/heroes.js';
 import { SKILLS } from '../data/skills.js';
 import { msg, choose, withPanel } from '../ui/windows.js';
-import { ctx, write, panel, gauge } from '../ui/draw.js';
+import { ctx, write, wrap, panel, gauge } from '../ui/draw.js';
 import { SPR } from '../art/sprites.js';
 
 function drawParty() {
@@ -15,13 +16,13 @@ function drawParty() {
   panel(8, H - 74, 232, 66); write(`${game.state.gold} G`, 216, H - 32, { align:'right', color:'#ffd86b' });
   panel(248, 72, W - 256, H - 80);
   game.state.party.forEach((h, i) => {
-    const y = 92 + i * 220;
-    ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 272, y + 6, 96, 120);
-    write(heroName(h), 400, y + 26, { size:26 }); write(HEROES[h.id].role, 784, y + 26, { align:'right', color:'#a9c8ff' });
-    write(`Level ${h.lv}`, 400, y + 58); write(`Next level: ${expNeed(h.lv) - h.exp} EXP`, 784, y + 58, { align:'right', size:18 });
-    gauge('HP', h.hp, stat(h, 'hp'), 400, y + 92, 384, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 400, y + 124, 384, ['#3f7fe0', '#62d0f5']);
-    write(`ATK ${stat(h, 'atk')}   DEF ${stat(h, 'def')}   MAT ${stat(h, 'mat')}   AGI ${stat(h, 'agi')}`, 272, y + 162, { size:18 });
-    write(`${ITEMS[h.weapon].name}, ${ITEMS[h.armor].name}`, 272, y + 188, { size:18, color:'#c9cbe0' });
+    const y = 88 + i * 176;   // room for three heroes
+    ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 272, y, 96, 120);
+    write(heroName(h), 400, y + 20, { size:26 }); write(HEROES[h.id].role, 784, y + 20, { align:'right', color:'#a9c8ff' });
+    write(`Level ${h.lv}`, 400, y + 48); write(`Next level: ${expNeed(h.lv) - h.exp} EXP`, 784, y + 48, { align:'right', size:18 });
+    gauge('HP', h.hp, stat(h, 'hp'), 400, y + 80, 384, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 400, y + 110, 384, ['#3f7fe0', '#62d0f5']);
+    write(`ATK ${stat(h, 'atk')}   DEF ${stat(h, 'def')}   MAT ${stat(h, 'mat')}   AGI ${stat(h, 'agi')}`, 784, y + 136, { size:18, align:'right' });
+    write(`${ITEMS[h.weapon].name}, ${ITEMS[h.armor].name}`, 272, y + 136, { size:18, color:'#c9cbe0' });
   });
 }
 
@@ -33,11 +34,12 @@ export async function openMenu() {
   await withPanel(drawParty, async () => {
     let index = 0;
     while (true) {
-      index = await choose(['Items', 'Skills', 'Equip', 'Save', 'Close'].map(label => ({ label })), { x:8, y:72, w:232, tag:'menu', index });
+      index = await choose(['Items', 'Skills', 'Equip', 'Quests', 'Save', 'Close'].map(label => ({ label })), { x:8, y:72, w:232, tag:'menu', index });
       if (index === 0) await menuItems();
       else if (index === 1) await menuSkills();
       else if (index === 2) await menuEquip();
-      else if (index === 3) { const ok = save(); sfx(ok ? 'item' : 'buzz'); await msg('', ok ? 'Game saved.' : 'This browser blocked saving.'); }
+      else if (index === 3) await menuQuests();
+      else if (index === 4) { const ok = save(); sfx(ok ? 'item' : 'buzz'); await msg('', ok ? 'Game saved.' : 'This browser blocked saving.'); }
       else return;
     }
   });
@@ -86,4 +88,20 @@ async function menuEquip() {
 export async function offerEquip(id) {
   const h = game.state.party.find(p => p.id === ITEMS[id].who); if (!h) return;
   if (await choose([{ label:`Equip on ${heroName(h)}` }, { label:'Keep in bag' }], { x:270, y:250, w:280, tag:'equipnow' }) === 0) equip(h, id);
+}
+
+async function menuQuests() {
+  const quests = questLog(); let index = 0;
+  const drawDetails = () => {
+    const quest = quests[index];
+    ctx.fillStyle = '#0b0d2b'; ctx.fillRect(252, 76, W - 264, H - 88);   // hides the party behind this page
+    panel(248, 72, W - 256, H - 80);
+    write(quest.name, 272, 366, { size:26, color:'#ffd86b' });
+    write(quest.done ? 'Completed' : quest.main ? 'Main story' : 'Side quest', 784, 366, { size:18, align:'right', color:'#a9c8ff' });
+    if (!quest.done) wrap(quest.text, 512).forEach((line, i) => write(line, 272, 408 + i * 34));
+  };
+  await withPanel(drawDetails, async () => {
+    const items = quests.map(q => ({ label:q.name, right:q.done ? 'Done' : '' }));
+    while (await choose(items, { x:248, y:72, w:W - 256, rows:6, tag:'quests', index, onMove:i => { index = i; } }) >= 0);
+  });
 }

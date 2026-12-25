@@ -56,7 +56,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`.
 
-**Quest:** add it to `js/data/quests.js`, and start it with `setQuest(id, firstStep)`. Do not rename released steps, because saves store the names.
+**Quest:** add it to `js/data/quests.js` with a text for each step, which the player sees on the Quests page. Start it with `setQuest(id, firstStep)` and finish it with `setQuest(id, 'done')`. Do not rename released steps, because saves store the names.
 
 **Main story or route:** update `goal()` and `CHESTS` in `tests/bot.js`, or the bot will get stuck. New `choose` menus need a `tag` and a case in the bot's `useMenu()`; it cancels menus it does not know.
 
@@ -64,8 +64,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 These are hardcoded and need changing before the game can grow past them:
 
-- The battle and menu layouts fit two heroes, and battles are designed for one or two enemies.
+- The menu and battle screens fit up to three heroes. Battles are designed for one or two enemies.
 - The cave's battle background and exit tile are tied to the map id `cave` (`js/scenes/battle.js`, `js/art/tiles.js`).
-- Quests are tracked, but there is no quest log for the player yet.
 - There is one save slot, no background music, and no touch or gamepad controls.
 - Balance is on the easy side: the test bot rarely loses.

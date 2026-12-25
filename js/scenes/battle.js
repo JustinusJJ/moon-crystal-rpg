@@ -10,6 +10,7 @@ import { ENEMIES } from '../data/enemies.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 import { title } from './title.js';
 import { bagList, pickHero } from './menu.js';
+import { heroRowY } from './battle-view.js';
 
 export async function battle(ids) {
   sfx('encounter');
@@ -132,7 +133,7 @@ async function foeAct(f) {
   for (const h of targets) {
     const dmg = Math.ceil(vary(Math.max(4, f.atk * 2 - stat(h, 'def')) * mult) / (game.battle.guard.has(h) ? 2 : 1));
     h.hp = Math.max(0, h.hp - dmg); game.battle.shake = 12; sfx('hurt');
-    pop(dmg, 660, H - 140 + game.state.party.indexOf(h) * 68, '#ff8f80');
+    pop(dmg, 660, heroRowY(game.state.party.indexOf(h)) + 18, '#ff8f80');
     await note(h.hp ? `${heroName(h)} took ${dmg} damage.` : `${heroName(h)} was knocked out!`, 35);
   }
 }

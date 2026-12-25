@@ -6,6 +6,9 @@ import { MON } from '../art/monsters.js';
 import { SPR } from '../art/sprites.js';
 import { TILE } from '../art/tiles.js';
 
+// Top of a hero's row in the status window, which holds up to three heroes
+export const heroRowY = i => H - 158 + i * (game.state.party.length > 2 ? 51 : 70);
+
 export function drawBattle() {
   const g = ctx.createLinearGradient(0, 0, 0, H); (game.battle.cave ? ['#14101f', '#3a3450', '#5a5468'] : ['#8fd0f0', '#cfeedd', '#5ba84c']).forEach((c, i) => g.addColorStop(i * .45, c));
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -22,12 +25,18 @@ export function drawBattle() {
   });
   ctx.restore();
   panel(216, H - 176, W - 224, 168);
+  const small = game.state.party.length > 2;
   game.state.party.forEach((h, i) => {
-    const y = H - 158 + i * 70;
-    if (game.battle.active === h) { ctx.fillStyle = 'rgba(150,190,255,.25)'; ctx.fillRect(228, y - 4, W - 248, 68); }
-    ctx.globalAlpha = h.hp > 0 ? 1 : .4; ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 238, y, 48, 60); ctx.globalAlpha = 1;
-    write(heroName(h), 300, y + 26); write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : `Lv ${h.lv}`, 300, y + 50, { size:16, color:'#a9c8ff' });
-    gauge('HP', h.hp, stat(h, 'hp'), 430, y + 34, 200, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 650, y + 34, 134, ['#3f7fe0', '#62d0f5']);
+    const y = heroRowY(i), height = small ? 50 : 68;
+    if (game.battle.active === h) { ctx.fillStyle = 'rgba(150,190,255,.25)'; ctx.fillRect(228, y - 4, W - 248, height); }
+    ctx.globalAlpha = h.hp > 0 ? 1 : .4;
+    if (small) ctx.drawImage(SPR[h.id], 0, 0, 16, 14, 238, y, 48, 42);   // head and shoulders
+    else ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 238, y, 48, 60);
+    ctx.globalAlpha = 1;
+    write(heroName(h), 300, y + (small ? 19 : 26), { size:small ? 20 : 22 });
+    write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : `Lv ${h.lv}`, 300, y + (small ? 38 : 50), { size:small ? 15 : 16, color:'#a9c8ff' });
+    const barY = y + (small ? 28 : 34);
+    gauge('HP', h.hp, stat(h, 'hp'), 430, barY, 200, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 650, barY, 134, ['#3f7fe0', '#62d0f5']);
   });
   if (game.battle.log) { panel(8, 8, W - 16, 56); write(game.battle.log, 32, 44); }
   game.battle.pops.forEach(p => write(p.text, p.x, p.y - Math.min(p.t, 20) * 1.5, { size:36, color:p.color, align:'center' }));

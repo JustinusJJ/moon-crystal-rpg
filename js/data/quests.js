@@ -1,4 +1,9 @@
-// Each quest is a list of steps, in story order. Saves store these names, so do not rename them.
+// Steps are in story order, and each text tells the player what to do next. Every quest ends with
+// an extra step called 'done', which is added automatically. Saves store step names, so do not rename them.
 export const QUESTS = {
-  crystal: ['start', 'find', 'return'],   // Chapter 1: speak to the Elder, find the Moon Crystal, bring it back
+  crystal: { name:'The Stolen Light', main:true, steps:{
+    start:'The Elder has asked to see you. His house is in the northwest of Hearthwick.',
+    find:'A Shadow Golem has taken the Moon Crystal. Find it in the Moonless Cave, beyond Whisper Forest to the northeast.',
+    return:'You have the Moon Crystal. Bring it back to the Elder in Hearthwick.',
+  } },
 };
