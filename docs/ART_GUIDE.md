@@ -6,7 +6,7 @@ How to make images for The Moon Crystal, for people and for AI agents that can g
 
 | Generated images | Drawn in code (`js/art/`) |
 | --- | --- |
-| Portraits, monsters, hero battle sheets, battle backgrounds, title screen, buildings, trees, walking characters | Ground, small props, effects, windows |
+| Portraits, monsters, hero battle sheets, battle backgrounds, title screen, buildings, trees, walking characters, items and furniture | Ground, room walls and floors, effects, message windows |
 
 Tiles must join seamlessly, which image generators do poorly. Code-drawn versions of the generated images stay in the game as a fallback.
 
@@ -38,7 +38,8 @@ Tiles must join seamlessly, which image generators do poorly. Code-drawn version
 | Shop | 136x100 | 272x200 | `assets/scenery/` | Transparent |
 | Tree, pine | 48x56 | 96x112 | `assets/scenery/` | Transparent |
 | Bush | 32x28 | 64x56 | `assets/scenery/` | Transparent |
-| Walking sheet | 96x144 (3x4 frames of 32x36) | 64x72 per frame | `assets/characters/` | Transparent |
+| Item or furniture | See "Items and furniture" | Twice its size | `assets/scenery/` | Transparent |
+| Walking sheet | 120x176 (3x4 frames of 40x44) | 80x88 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
@@ -109,7 +110,11 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 ## Walking characters
 
-Each character has one image for the maps, with twelve frames of 32x36 pixels. `assets/raw/walk-layout.png` shows today's code-drawn Arin in exactly this layout, enlarged 4 times. Follow its layout and proportions, not its level of detail. (The file is local only; `js/art/sprites.js` draws the same sheet.)
+Each character has one image for the maps, with twelve frames of 40x44 pixels. On the map they must look like the same people as in battle: same proportions, face, hair, colors and outfit, only smaller.
+
+The first sheets (96x144, two heads tall, with large black eyes) looked too different from the battle sprites and are being replaced. The game accepts both sizes until all nine are done. Do not use the old sheets as references.
+
+`assets/raw/walk-layout.png` shows the twelve frames, enlarged 6 times, with Arin's battle sprite shrunk to the right height in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and proportions only: draw real walking steps, and leave out the sword. (The file is local only.)
 
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
@@ -118,8 +123,10 @@ Each character has one image for the maps, with twelve frames of 32x36 pixels. `
 | 3: facing right | same | same | same |
 | 4: facing away | same | same | same |
 
-- Small, rounded proportions, about two heads tall, so the face and hair can be recognized at this size. Seen from the front and slightly above.
-- Every character is about 33 pixels tall, and Lily about 28. The feet leave exactly 1 empty row at the bottom of the frame. The body is centered, and stays in the same place in all three frames of a row.
+- Compact heroic proportions, about three heads tall like the battle sprites, with a visible neck, waist and legs. Seen from the front and slightly above.
+- Small, natural eyes: at most 2 pixels wide and 2 tall, with some white or iris color. No large black blocks.
+- Take the colors from the battle sheet, or from the portrait if there is no battle sheet. Characters with neither follow the table below, in the same muted, shaded style as Arin and Mira.
+- Every adult is about 40 pixels tall, and Lily about 33. The feet leave exactly 1 empty row at the bottom of the frame. The body is centered, and stays in the same place in all three frames of a row.
 - In the steps, the arms swing against the legs, and the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
 - Keep the same hairstyle, outfit, colors and size across all twelve frames. Keep asymmetric details on the same side of the character's body as they turn.
 - Hands are empty and weapons are not shown. Nothing crosses into another frame.
@@ -133,12 +140,12 @@ How to make one:
 4. Clean up the small version by hand, pixel by pixel: eyes, outline and stray pixels.
 5. Look at the four walking animations before finishing. Redo the sheet if the character jumps, changes size or looks like a different person.
 
-> Sprite sheet of one character for the map of a top-down role-playing game, nine frames in an even grid of 3 columns and 3 rows. Small rounded proportions, about two heads tall, large head with clear simple eyes, full body visible, seen from the front and slightly above. Top row: facing the viewer. Middle row: facing left. Bottom row: facing away. In each row: standing still, stepping with one foot forward, stepping with the other foot forward, arms swinging gently. Same character, size and clothing in every frame, empty hands, generous empty space between frames, no grid lines, no ground, no shadow. Flat solid #ff00ff background. The character: [description]
+> Sprite sheet of one character for the map of a top-down role-playing game, nine frames in an even grid of 3 columns and 3 rows. Compact heroic proportions, about three heads tall, exactly the same proportions, face, hair, outfit and colors as the reference battle sprite, small natural eyes, full body visible, seen from the front and slightly above. Top row: facing the viewer. Middle row: facing left. Bottom row: facing away. In each row: standing still, stepping with one foot forward, stepping with the other foot forward, arms swinging gently. Same character, size and clothing in every frame, empty hands, generous empty space between frames, no grid lines, no ground, no shadow. Flat solid #ff00ff background. The character: [description]
 
 | File | Description |
 | --- | --- |
-| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair (#8a4b23), royal blue tunic (#2f62b8) with gold trim (#e0b64a), blue cape, brown boots. References: portrait and battle sheet |
-| `mira.png` | Young adult mage. Long wavy rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0). References: portrait and battle sheet |
+| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, deep blue tunic with gold trim, dark blue cape, brown belt and boots, pale trousers. References: battle sheet first, then portrait |
+| `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with violet trim, brown belt and boots. References: battle sheet first, then portrait |
 | `elder.png` | Elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Reference: portrait |
 | `guard.png` | Village guard. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
 | `merchant.png` | Stout, friendly shopkeeper. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
@@ -195,9 +202,80 @@ Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees ar
 
 > One low, round, dense leafy bush for a top-down role-playing game map, seen from the front and slightly above, with the same leaves and greens as the reference trees. No trunk, flowers or berries. Symmetrical enough to form a hedge when repeated. No ground, no shadow. Flat solid #ff00ff background.
 
+## Items and furniture
+
+These replace the last code-drawn objects. Use `house-elder.png` and `tree-1.png` as references: same pixel size, dark purple-black outline, light from the upper left, warm wood and purple-grey stone.
+
+`assets/raw/items/` holds today's code-drawn version of every item at its exact size and position. (The folder is local only; `js/art/scenery.js` and `js/art/sprites.js` draw the same items.) Improve the drawing, but keep:
+
+- The image size, and roughly the space the item fills in it. The bottom of the item stays on the same row, because that is where it touches the floor.
+- The view: straight from the front and slightly above, so tops are visible.
+- What it is and its main colors, so the maps stay readable. No shadow, no light glow around it: the game draws both.
+- No letters. Signs show simple marks only.
+
+Generate related items together on one image so they match, then cut them out, shrink them and clean them up by hand. At this size, a few clear shapes work better than many details.
+
+**Group 1: village and forest**
+
+| File | Size | Description |
+| --- | --- | --- |
+| `lamp.png` | 16x44 | Iron street lamp with a warm lit lantern. The lantern stays at the top |
+| `well.png` | 36x46 | Round stone well with a small red shingled roof and a bucket |
+| `barrels.png` | 26x32 | Three stacked wooden barrels with iron bands |
+| `crates.png` | 26x32 | Three stacked wooden crates, the top one with red apples |
+| `logs.png` | 26x24 | Pile of three pieces of firewood, cut ends to the front |
+| `crops.png` | 24x26 | Vegetable bed: leafy green rows in dark soil. Repeats sideways, so the left and right edges must join without a seam |
+| `fence.png` | 24x22 | Wooden picket fence. Repeats sideways like `crops.png`: the rails run to both edges |
+| `sign.png` | 24x30 | Wooden signpost with a few plain marks |
+| `rock.png` | 30x26 | Mossy boulder |
+| `stump.png` | 28x24 | Tree stump with growth rings |
+| `log.png` | 34x22 | Fallen mossy log, cut end to the left |
+| `toadstools.png` | 28x26 | Three red toadstools with white dots |
+| `cave-cliff.png` | 216x66 | Rocky purple-grey cliff with grass on top and a dark cave mouth. The mouth is exactly in the middle, about 27 wide, and reaches the bottom edge. Small ice-blue crystals on both sides of it |
+
+**Group 2: cave and treasure**
+
+| File | Size | Description |
+| --- | --- | --- |
+| `chest.png` | 24x30 | Closed wooden treasure chest with gold bands and lock |
+| `chest-open.png` | 24x30 | The same chest, open and empty. The lower half stays in the same place |
+| `spring.png` | 24x30 | Small round stone basin of glowing blue water, low in the image |
+| `crystal.png` | 24x30 | The Moon Crystal: one large, finely cut pale blue gem with a moonlight-yellow heart. The most precious thing in the game. It floats, so nothing is under it |
+| `crystals.png` | 30x34 | Cluster of three ice-blue crystals |
+| `stalagmites.png` | 30x34 | Group of three dark purple-grey stalagmites |
+
+**Group 3: houses**
+
+| File | Size | Description |
+| --- | --- | --- |
+| `bed.png` | 24x40 | Wooden bed with a white pillow and a blue blanket, seen from above, head at the top |
+| `bed-violet.png`, `bed-rose.png`, `bed-green.png`, `bed-grey.png`, `bed-gold.png` | 24x40 | Exactly `bed.png` with only the blanket recolored |
+| `bookcase.png` | 24x42 | Tall bookcase with colorful books |
+| `ware-shelf.png` | 24x42 | The same case, filled with potion bottles |
+| `dresser.png` | 24x32 | Chest of drawers with small things on top |
+| `stove.png` | 24x40 | Iron stove with a pipe, a copper pot and a visible fire |
+| `cupboard.png` | 24x40 | Kitchen cupboard with cups on a shelf |
+| `table.png` | 26x26 | Small wooden table. A candle is placed on it by the game |
+| `fireplace.png` | 38x40 | Stone fireplace with a wooden mantel and a burning fire |
+| `weapon-rack.png` | 24x42 | Wooden rack with a sword, a spear and a red shield |
+| `toys.png` | 24x22 | Red toy box with toys sticking out |
+| `plant.png` | 22x36 | Leafy plant in a clay pot |
+| `toilet.png` | 20x34 | White toilet with a wooden seat |
+| `basin.png` | 22x40 | White washbasin on a stand under a gold-framed mirror |
+| `tub.png` | 46x30 | Wide wooden bathtub with water and foam |
+| `counter.png` | 24x30 | Shop counter. Repeats sideways, so the edges must join without a seam. The front covers the bottom, with the last row empty as in the layout |
+| `candle.png` | 12x36 | Lit candle on a gold holder. It stands on a table: only rows 3 to 17 are used, and everything below stays empty |
+| `potions.png` | 22x34 | Pink, blue and green potion bottles. They stand on a counter: only rows 5 to 14 are used, and everything below stays empty |
+| `window.png` | 22x22 | Window with red shutters, in a wall: only rows 2 to 18 are used |
+| `banner.png` | 18x23 | Violet wall banner with a golden crescent moon |
+
+> A set of separate objects for a top-down role-playing game map, seen straight from the front and slightly from above, in the style of the reference images: [descriptions]. Each object complete, with generous empty space between them, all at the same pixel size. No ground, no shadow, no glow. Flat solid #ff00ff background.
+
 ## Review checklist
 
 - [ ] On walking sheets, both profiles preserve asymmetric details and match in scale, foot baseline and rhythm.
+- [ ] A walking character beside its battle sprite is clearly the same person, with the same proportions
+- [ ] Items that repeat sideways join without a seam
 - [ ] The character has the same hair and clothing colors in the portrait, in battle and on the map
 - [ ] All images look as if one artist made them
 - [ ] Pixels are square and even, with no blurry or half-transparent edges
@@ -207,9 +285,9 @@ Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees ar
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, all five village buildings, the trees, pine and bush, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** nothing more for Chapter 1. Chapter 2 images follow once its plan is agreed.
+- **Planned next:** new walking sheets, starting with Arin's, then the three groups of items and furniture. Chapter 2 images follow once its plan is agreed.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

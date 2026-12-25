@@ -2,7 +2,7 @@ import { W, H, T, DIRS, clamp } from '../utils.js';
 import { game } from '../state.js';
 import { MAPS } from '../maps/index.js';
 import { ctx, write, panel } from '../ui/draw.js';
-import { SPR, PERSON, isPerson, personSheet } from '../art/sprites.js';
+import { OBJECT, isPerson, personSheet, objectImage } from '../art/sprites.js';
 import { ground, FRAMES } from '../art/ground.js';
 import { SCENERY, sceneryImage, sceneryOf } from '../art/scenery.js';
 import { MON } from '../art/monsters.js';
@@ -24,8 +24,10 @@ export function drawMap() {
     const x = Math.round(a.x * T - cx), y = Math.round(a.y * T - cy);
     if (a.id === 'golem') return drawGolem(x, y);
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 24, y + 42, 18, 6, 0, 0, 7); ctx.fill();
-    if (isPerson(a.id)) ctx.drawImage(personSheet(a.id), a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] * PERSON.w : 0, Object.keys(DIRS).indexOf(a.dir) * PERSON.h, PERSON.w, PERSON.h, x - 8, y - 26, PERSON.w * 2, PERSON.h * 2);
-    else ctx.drawImage(SPR[a.id], x, y - 14 + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), 48, 60);
+    if (isPerson(a.id)) {
+      const { sheet, w, h } = personSheet(a.id), step = a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] : 0;
+      ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w, y + 46 - h * 2, w * 2, h * 2);
+    } else ctx.drawImage(objectImage(a.id), x + 24 - OBJECT.w, y + 46 - OBJECT.h * 2 + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), OBJECT.w * 2, OBJECT.h * 2);
   });
   if (m.leaves) drawLeaves(cx, cy);
   if (m.dark && !m.safe?.()) {

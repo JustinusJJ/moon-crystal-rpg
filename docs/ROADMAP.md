@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phases 1 and 2 are finished: Chapter 1 is complete, with generated images for characters, monsters, buildings and trees. Chapter 2 is next.
+Phase 1 is finished and Chapter 1 is complete. The last part of Phase 2 is in progress: new walking characters that match the battle sprites, and images for items and furniture. Chapter 2 is next.
 
 ## Order of work
 
@@ -43,7 +43,9 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Homes for everyone:** bedrooms and bathrooms in every house, plus Rosa's house and the guard post
 - [x] **Buildings (generated):** all five in the village
 - [x] **Trees (generated):** three trees, a pine and a bush
-- [x] **Walking characters (generated):** all nine Chapter 1 characters
+- [x] **Walking characters (generated):** first version of all nine Chapter 1 characters
+- [ ] **Walking characters, second version:** 40 pixels tall, with the proportions and faces of the battle sprites
+- [ ] **Items and furniture (generated):** village and forest, cave, houses
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
