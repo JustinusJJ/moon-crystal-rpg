@@ -4,6 +4,7 @@ export const IMAGES = [
   'heroes/arin', 'heroes/mira',
   'characters/arin', 'characters/mira', 'characters/elder', 'characters/guard', 'characters/merchant',
   'characters/girl', 'characters/man', 'characters/woman', 'characters/messenger',
+  'scenery/house-elder',
   'monsters/slime', 'monsters/bat', 'monsters/mushroom', 'monsters/skeleton', 'monsters/ghost', 'monsters/golem',
   'backgrounds/forest', 'backgrounds/cave', 'backgrounds/title',
 ];

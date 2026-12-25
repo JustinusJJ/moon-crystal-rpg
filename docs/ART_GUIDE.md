@@ -162,9 +162,19 @@ Players walk into the doors, so the door must be in the right place:
 
 > A small storybook village house for a top-down role-playing game map, seen straight from the front and slightly from above, so the large shingled roof fills the upper two thirds and the front wall the lower third. Violet roof (#6d4a9c), cream plaster walls (#ead9b5) with brown timber beams, grey stone base and chimney. One arched wooden door slightly right of the center, one flower-box window to its left, and a small gable with a golden crescent moon over the door. The home of a wise village leader. No ground, no shadow, no plants around it. Flat solid #ff00ff background.
 
+The finished `house-elder.png` is the reference image for every other building. Match its pixel size, outline, light, timber, stonework, wall height and door. Change the roof color and the details that show who lives there, and leave out the moon gable.
+
 **Arin's house:** `house-arin.png`
 
 > The same kind of house, size and view as the reference image. Warm brick-red roof (#b0463c), cream plaster walls with brown timber beams, grey stone base and chimney. One plain wooden door slightly right of the center and one flower-box window to its left. Humble and cozy. No ground, no shadow, no plants around it. Flat solid #ff00ff background.
+
+**Rosa's cottage:** `house-rosa.png`
+
+> The same kind of house, size and view as the reference image. Straw-yellow roof (#b98a34), cream plaster walls with brown timber beams, grey stone base and chimney. One wooden door slightly right of the center and one window to its left with an overflowing flower box. Cheerful and well cared for. No ground, no shadow, no plants around it. Flat solid #ff00ff background.
+
+**The guard post:** `guard-post.png`
+
+> The same kind of house, size and view as the reference image. Slate-blue roof (#566680), cream plaster walls with brown timber beams, a sturdy grey stone base and chimney. One iron-banded wooden door slightly right of the center and one plain window to its left, without flowers. Simple and solid, the home of the village guard. No ground, no shadow, nothing around it. Flat solid #ff00ff background.
 
 **The shop:** `shop.png`
 
@@ -186,9 +196,9 @@ Players walk into the doors, so the door must be in the right place:
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, the Elder's house, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** buildings and trees.
+- **Planned next:** the other buildings, then trees.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
