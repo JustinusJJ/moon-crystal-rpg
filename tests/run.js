@@ -1,4 +1,5 @@
 // Checks the maps, data, music, old saves and battle rules, then plays the game to the end several times. Usage: node tests/run.js [games]
+import { existsSync, readFileSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
 import { checkSaves, oldSaves } from './saves.js';
@@ -30,6 +31,7 @@ const { STATUSES } = await import('../js/data/statuses.js');
 const { MON } = await import('../js/art/monsters.js');
 const { battle } = await import('../js/scenes/battle.js');
 const { BACKDROPS } = await import('../js/art/backdrops.js');
+const { IMAGES } = await import('../js/art/images.js');
 const { SONGS } = await import('../js/data/songs.js');
 const { updateMusic, parseNotes, noteFrequency } = await import('../js/music.js');
 const { startAudio, toggleMute } = await import('../js/audio.js');
@@ -48,6 +50,13 @@ for (const [id, map] of Object.entries(MAPS)) {
   }
 }
 for (const [id, it] of [...Object.entries(ENEMIES), ...Object.entries(SKILLS)]) if (it.status && !STATUSES[it.status.id]) problems.push(`${id}: unknown status "${it.status.id}"`);
+for (const path of IMAGES) {
+  const file = new URL(`../assets/${path}.png`, import.meta.url), [folder, id] = path.split('/');
+  if (!existsSync(file)) { problems.push(`assets/${path}.png is missing`); continue; }
+  const png = readFileSync(file), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+  const wanted = { portraits:'96x96', backgrounds:'408x312', monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
+  if (size !== wanted) problems.push(`assets/${path}.png is ${size}, but should be ${wanted}`);
+}
 for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);
 for (const [area, troops] of Object.entries(TROOPS)) for (const troop of troops)
   if (troop.length > 4 || troop.some(id => !ENEMIES[id])) problems.push(`${area}: bad troop [${troop}]`);

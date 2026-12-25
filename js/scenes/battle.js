@@ -18,7 +18,7 @@ import { hasStatus, tryInflict, countDown } from '../statuses.js';
 
 // Places up to four enemies side by side, shrinking them if they would not fit
 function lineUp(ids) {
-  const sizes = ids.map(id => ENEMIES[id].boss ? 330 : 192), gap = 38;
+  const sizes = ids.map(id => ENEMIES[id].boss ? 320 : 192), gap = 38;
   const total = sizes.reduce((a, b) => a + b) + gap * (ids.length - 1), scale = Math.min(1, (W - 40) / total);
   let left = (W - total * scale) / 2;
   return ids.map((id, i) => {

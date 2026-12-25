@@ -44,6 +44,10 @@ Everything is shown at exactly twice its size, so all generated art has the same
 - To finish an image: crop it, remove the background, shrink it to the final size with nearest-neighbor scaling, and reduce it to about 32 colors (64 for backgrounds). Edges must be fully solid or fully transparent.
 - If the tool cannot make transparent images, ask for a flat `#ff00ff` background and remove it afterwards. The prompts below assume this.
 
+## Adding an image to the game
+
+List it in `js/art/images.js`. The tests check that listed files exist and have the right size.
+
 ## Art trial
 
 Generate these five, review them together, and agree on the style before making more. Make Arin first, then give that image to the generator as a style reference for the others.

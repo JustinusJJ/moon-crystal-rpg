@@ -16,9 +16,9 @@ The game must stay playable from start to finish after every step, and `node tes
 
 ## Art trial
 
-- [ ] Generate the five trial images in `docs/ART_GUIDE.md`
-- [ ] Load images from `assets/`, falling back to the code-drawn art when one is missing
-- [ ] Show portraits in message windows; characters without one keep today's window
+- [x] Generate the five trial images in `docs/ART_GUIDE.md`
+- [x] Load images from `assets/`, falling back to the code-drawn art when one is missing
+- [x] Show portraits in message windows; characters without one keep today's window
 - [ ] Compare with the current art and agree on the style before making more
 
 ## Phase 1: Foundations

@@ -1,6 +1,6 @@
 # The Moon Crystal: guide for AI agents
 
-A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and front-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies, build step or image files. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
+A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and front-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Most art is drawn in code; portraits, some monsters and battle backgrounds are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
 
 See `README.md` for the controls and folder overview.
 
@@ -57,6 +57,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 **Enemy:** add stats to `ENEMIES`, art with the same key to `MON` in `js/art/monsters.js`, and use it in `TROOPS`.
 
 **Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 2.
+
+**Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg` and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`.
 
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`.
 
