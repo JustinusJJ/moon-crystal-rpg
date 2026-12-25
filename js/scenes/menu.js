@@ -18,7 +18,7 @@ function drawParty() {
   game.state.party.forEach((h, i) => {
     const y = 88 + i * 176;   // room for three heroes
     const { sheet, w, h:tall } = personSheet(h.id), size = tall > 36 ? 2 : 3;
-    ctx.drawImage(sheet, 0, 0, w, tall, 316 - w * size / 2, y + 110 - tall * size, w * size, tall * size);
+    ctx.drawImage(sheet, 0, 0, w, tall, 316 - w * size / 2, y + (tall > 36 ? 120 : 110) - tall * size, w * size, tall * size);
     write(heroName(h), 400, y + 20, { size:26 }); write(HEROES[h.id].role, 784, y + 20, { align:'right', color:'#a9c8ff' });
     write(`Level ${h.lv}`, 400, y + 48); write(`Next level: ${expNeed(h.lv) - h.exp} EXP`, 784, y + 48, { align:'right', size:18 });
     gauge('HP', h.hp, stat(h, 'hp'), 400, y + 80, 384, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 400, y + 110, 384, ['#3f7fe0', '#62d0f5']);

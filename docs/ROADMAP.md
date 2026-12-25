@@ -44,8 +44,10 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Buildings (generated):** all five in the village
 - [x] **Trees (generated):** three trees, a pine and a bush
 - [x] **Walking characters (generated):** first version of all nine Chapter 1 characters
-- [ ] **Walking characters, second version:** 40 pixels tall, with the proportions and faces of the battle sprites
-- [ ] **Items and furniture (generated):** village and forest, cave, houses
+- [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites
+- [x] **Closer camera:** maps are shown 1.5 times larger, so that characters can have their battle size
+- [x] **Village and forest items (generated)**
+- [ ] **Cave items and furniture (generated)**
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave

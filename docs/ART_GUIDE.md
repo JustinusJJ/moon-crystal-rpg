@@ -34,17 +34,17 @@ Tiles must join seamlessly, which image generators do poorly. Code-drawn version
 | Portrait | 96x96 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
-| House | 112x100 | 224x200 | `assets/scenery/` | Transparent |
-| Shop | 136x100 | 272x200 | `assets/scenery/` | Transparent |
-| Tree, pine | 48x56 | 96x112 | `assets/scenery/` | Transparent |
-| Bush | 32x28 | 64x56 | `assets/scenery/` | Transparent |
-| Item or furniture | See "Items and furniture" | Twice its size | `assets/scenery/` | Transparent |
-| Walking sheet | 120x176 (3x4 frames of 40x44) | 80x88 per frame | `assets/characters/` | Transparent |
+| House | 112x100 | 336x300 | `assets/scenery/` | Transparent |
+| Shop | 136x100 | 408x300 | `assets/scenery/` | Transparent |
+| Tree, pine | 48x56 | 144x168 | `assets/scenery/` | Transparent |
+| Bush | 32x28 | 96x84 | `assets/scenery/` | Transparent |
+| Item or furniture | See "Items and furniture" | 3 times its size | `assets/scenery/` | Transparent |
+| Walking sheet | 192x256 (3x4 frames of 64x64) | 128x128 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 
-Everything is shown at exactly twice its size, so all generated art has the same pixel size on screen.
+Characters, monsters, portraits and backgrounds are shown at exactly twice their size. Everything in `assets/scenery/` is shown at 3 times its size, because the camera is closer on the maps.
 
 - PNG files with lowercase names that match the game's ids, such as `golem.png`. Expressions add a suffix: `mira-happy.png`.
 - Generators usually produce large images. Save the originals in `assets/raw/` and do not commit them.
@@ -110,11 +110,13 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 ## Walking characters
 
-Each character has one image for the maps, with twelve frames of 40x44 pixels. On the map they must look like the same people as in battle: same proportions, face, hair, colors and outfit, only smaller.
+Each character has one image for the maps, with twelve frames of 64x64 pixels. On the map they must look like the same people as in battle: same size, build, face, hair, colors and outfit.
 
-The first sheets (96x144, two heads tall, with large black eyes) looked too different from the battle sprites and are being replaced. The game accepts both sizes until all nine are done. Do not use the old sheets as references.
+Two earlier versions are being replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game accepts all three sizes until the nine new sheets are done. Do not use the old sheets as references.
 
-`assets/raw/walk-layout.png` shows the twelve frames, enlarged 6 times, with Arin's battle sprite shrunk to the right height in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and proportions only: draw real walking steps, and leave out the sword. (The file is local only.)
+`assets/raw/walk-layout.png` shows the twelve frames, enlarged 4 times, with Arin's battle sprite at its original size in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and build only: draw real walking steps, and leave out the sword. (The file is local only.)
+
+**Start from the battle sheet.** For a hero, the standing frame facing left is the idle battle pose (top left of the battle sheet) at the same size, pixel for pixel where possible, with the weapon removed, the hands relaxed and the feet closer together. Draw the other eleven frames to match it. Never resize a finished sprite to make a sheet.
 
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
@@ -124,13 +126,14 @@ The first sheets (96x144, two heads tall, with large black eyes) looked too diff
 | 4: facing away | same | same | same |
 
 - Compact heroic proportions, about three heads tall like the battle sprites, with a visible neck, waist and legs. Seen from the front and slightly above.
-- Small, natural eyes: at most 2 pixels wide and 2 tall, with some white or iris color. No large black blocks.
+- Eyes as in battle: small and natural, with some white or iris color. No large black blocks.
 - Take the colors from the battle sheet, or from the portrait if there is no battle sheet. Characters with neither follow the table below, in the same muted, shaded style as Arin and Mira.
-- Every adult is about 40 pixels tall, and Lily about 33. The feet leave exactly 1 empty row at the bottom of the frame. The body is centered, and stays in the same place in all three frames of a row.
+- Arin and Mira are 60 pixels tall, exactly as in battle. Other adults are 57 to 62 tall, and Lily about 48. The feet leave exactly 1 empty row at the bottom of the frame. The body, not the cape or hair, is centered, and stays in the same place in all three frames of a row.
+- Keep the sturdy build of the battle sprites: broad shoulders, a full torso and solid boots. From the side, the body is still about as wide as in battle. Capes and long hair may reach out, but stay inside the frame.
 - In the steps, the arms swing against the legs, and the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
 - Keep the same hairstyle, outfit, colors and size across all twelve frames. Keep asymmetric details on the same side of the character's body as they turn.
 - Hands are empty and weapons are not shown. Nothing crosses into another frame.
-- Details smaller than 2 pixels disappear at this size. Use few, clear shapes, a dark outline, and at most 24 colors.
+- Same level of detail, shading and dark outline as the battle sprites, with at most 32 colors.
 
 How to make one:
 
@@ -285,9 +288,9 @@ Generate related items together on one image so they match, then cut them out, s
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** new walking sheets, starting with Arin's, then the three groups of items and furniture. Chapter 2 images follow once its plan is agreed.
+- **Planned next:** new walking sheets, starting with Arin's, then groups 2 and 3 of the items and furniture. Chapter 2 images follow once its plan is agreed.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

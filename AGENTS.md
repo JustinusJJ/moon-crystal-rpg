@@ -30,7 +30,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
-- **Screen:** 816x624, with 48px tiles. Maps and characters are drawn at 24 pixels per tile and doubled, like the generated images.
+- **Screen:** 816x624. Maps are drawn at 24 pixels per tile and laid out in tiles of 48; the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges that by 1.5. Walking sheets with 64x64 frames appear at twice their size, exactly as large as in battle.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
 
 ## Story state
