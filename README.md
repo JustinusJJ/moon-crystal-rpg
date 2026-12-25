@@ -2,6 +2,8 @@
 
 A short RPG Maker-style adventure that runs in your browser. Explore the village, forest and cave, team up with Mira the mage, and win back the stolen Moon Crystal in turn-based battles.
 
+Chapter 1 is complete, and you can keep exploring after it ends. More chapters are planned.
+
 ![Arin talking to a villager in Hearthwick Village](screenshot.png)
 
 ## Play
@@ -26,7 +28,7 @@ The game is played with the keyboard.
 | Shift | Dash |
 | M | Mute |
 
-Save from the menu at any time. The game also autosaves when you move between maps. Saves are stored in your browser.
+The menu also has a Quests page that tells you what to do next. Save from the menu at any time. The game also autosaves when you move between maps. Saves are stored in your browser.
 
 ## Project structure
 
@@ -36,15 +38,17 @@ The game is plain JavaScript. Its music, sound effects and most of its art are m
 | --- | --- |
 | `js/main.js` | Startup and game loop |
 | `js/state.js`, `js/saves.js` | Current progress; saving and loading |
-| `js/party.js`, `js/quests.js` | Hero stats, healing and equipment; quest progress |
-| `js/data/` | Items, heroes, skills, enemies and quests |
+| `js/party.js`, `js/quests.js`, `js/statuses.js` | Hero stats, healing and equipment; quest progress; poison and slow |
+| `js/input.js`, `js/timing.js` | Keyboard; waiting and fading |
+| `js/audio.js`, `js/music.js` | Sound effects; background music |
+| `js/data/` | Items, heroes, skills, enemies, statuses, quests and songs |
 | `js/maps/` | One file per area: tiles, exits, characters and story events |
 | `js/scenes/` | Title, map, battle, menu and shop |
-| `js/ui/`, `js/art/` | Windows and text; tiles, characters and monsters |
+| `js/ui/`, `js/art/` | Windows and text; tiles, characters, monsters, backgrounds and image loading |
 | `assets/` | Portraits, monsters, battle backgrounds and the title screen |
-| `tests/` | Map, music, save and battle checks, and a bot that plays the game to the end |
+| `tests/` | Map, image, music, save and battle checks, and a bot that plays Chapter 1 |
 
-To add an area, create a file in `js/maps/`, list it in `js/maps/index.js`, and add an exit to it from an existing map.
+To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md`, which contains story spoilers.
 
 It is not made with RPG Maker and does not open in its editor.
 

@@ -4,6 +4,10 @@ Plan for growing The Moon Crystal from one short chapter into a four-chapter gam
 
 Tick items off as they are finished. Names marked (working name) can still change. Image work follows `docs/ART_GUIDE.md`.
 
+## Where things stand
+
+Phase 1 and all generated art for Chapter 1 are finished. Next is the code-drawn half of Phase 2: maps, characters and effects.
+
 ## Order of work
 
 1. Art trial: five generated images, to settle the style
@@ -34,7 +38,7 @@ The game must stay playable from start to finish after every step, and `node tes
 ## Phase 2: Art upgrade
 
 - [ ] **Maps (code-drawn):** smooth edges for paths and water, more tree and house variety, props such as fences and lamps
-- [ ] **Characters (code-drawn):** more detailed sprites and smoother walking
+- [ ] **Characters (code-drawn):** more detailed sprites and smoother walking, and a map golem that matches the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
 - [x] **Title screen (generated)**
@@ -52,7 +56,7 @@ Each chapter needs its maps, enemies, boss, equipment, one or two side quests, m
 
 ## Phase 4: Portraits
 
-- [ ] Arin, Mira and the Elder (part of the art trial)
+- [x] Arin, Mira and the Elder (part of the art trial)
 - [ ] The ranger, the Keeper and other main characters
 - [ ] Expressions for the heroes: happy, worried, angry
 
@@ -84,7 +88,7 @@ What this explains from Chapter 1:
 
 ## Chapter 1: The Stolen Light
 
-The current game, with these changes:
+Finished. The original game, with this new ending:
 
 - After the crystal is returned, it flickers and dims. The Elder is frightened but avoids Mira's questions.
 - "The End" becomes "End of Chapter 1". The closing text must no longer say that the monsters are gone for good.

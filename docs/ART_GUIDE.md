@@ -1,6 +1,6 @@
 # Art guide
 
-How to make images for The Moon Crystal, for people and for AI agents that can generate images. All paths are relative to the project folder. Start with the five images in **Art trial**, then stop for review.
+How to make images for The Moon Crystal, for people and for AI agents that can generate images. All paths are relative to the project folder.
 
 ## Generated or code-drawn?
 
@@ -48,13 +48,13 @@ Everything is shown at exactly twice its size, so all generated art has the same
 
 List it in `js/art/images.js`. The tests check that listed files exist and have the right size.
 
-## Art trial
+## Prompts
 
-Generate these five, review them together, and agree on the style before making more. Make Arin first, then give that image to the generator as a style reference for the others.
-
-Add this to the start of every prompt:
+Add this to the start of every prompt, and give the generator one or two finished images from `assets/` as a style reference:
 
 > 16-bit era pixel art for a fantasy role-playing game. Crisp square pixels, limited color palette, clean dark purple outlines, light from the upper left. Original design. No text, no border, no watermark.
+
+The prompts below made the first five images, which set the approved style. They are finished: use them as examples for new prompts, and do not generate them again unless the user asks.
 
 **1. Arin:** `assets/portraits/arin.png`
 
@@ -87,15 +87,16 @@ The game covers the top 10 percent and the bottom 34 percent of a background wit
 - [ ] No stray text, extra fingers or cut-off parts
 - [ ] Size, file name and folder match the table above
 
-## Later images
+## Finished and planned images
 
-- **Done:** all Chapter 1 monsters, the forest and cave backgrounds, and the title screen. Use them as style references.
+- **Finished:** the portraits of Arin, Mira and the Elder, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
 
 1. Read this file and `AGENTS.md`.
-2. Make only the five trial images, and save the finished files at the paths above.
-3. Do not change game code; loading the images is a separate task in `docs/ROADMAP.md`.
+2. Make only the images the user asks for, and save the finished files in the folders above. Do not replace finished images unless asked.
+3. Do not change game code; adding images to the game is a separate step.
 4. Go through the review checklist, and report anything that does not pass.
 5. Do not commit until the user has approved the images.

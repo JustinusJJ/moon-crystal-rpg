@@ -12,7 +12,7 @@ See `README.md` for the controls and folder overview.
 | Task | Command | Notes |
 | --- | --- | --- |
 | Play | `python3 -m http.server`, then open http://localhost:8000 | Opening `index.html` directly does not work: browsers block modules on `file://` |
-| Test | `node tests/run.js [games]` | Node 18+. Checks the maps and old saves, then a bot plays full games (default 10) |
+| Test | `node tests/run.js [games]` | Node 18+. Checks the maps, data, images, music, old saves and battle rules, then a bot plays Chapter 1 (default 10 games) |
 
 Run the tests after every change to `js/`. They use a fake canvas and no sound, so also look at visual changes in a browser.
 
