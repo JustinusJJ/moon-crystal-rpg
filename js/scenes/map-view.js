@@ -68,10 +68,14 @@ function drawMapName(name) {
 }
 
 // Darkness while Hearthwick is without its crystal. Mira's small light keeps some of it away, and the crystal much more.
-let light = 0, lightTick = 0;
+let light = 0, lightTick = 0, asideX = 0, asideY = 0;   // aside: distance from Arin to the light, in tiles
 function drawNight(px, py) {
   const goal = questAt('crystal', 'return') ? 300 : game.state.flags.light ? 150 : 0;
-  light = goal + (light - goal) * .96 ** (game.ticks - lightTick); lightTick = game.ticks;
+  // The light is around Arin, unless somebody in a scene holds it. It glides over when it changes hands.
+  const holder = actors.find(a => a.holdsLight), x = holder ? holder.rx - player.rx : 0, y = holder ? holder.ry - player.ry : 0;
+  const passed = game.ticks - lightTick, glide = light < 2 ? 0 : .88 ** passed;
+  asideX = x + (asideX - x) * glide; asideY = y + (asideY - y) * glide; px += asideX * T; py += asideY * T;
+  light = goal + (light - goal) * .96 ** passed; lightTick = game.ticks;
   if (light < 2) ctx.fillStyle = 'rgba(8,10,48,.58)';
   else {
     const g = ctx.createRadialGradient(px, py, light * .25, px, py, light);

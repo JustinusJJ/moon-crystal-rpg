@@ -39,7 +39,7 @@ async function miraMakesLight() {
   const mira = appear('mira', x, y, 'right');
   await walkTo(mira, x + 2, y); await wait(20);
   await msg('Mira', 'Wait. I cannot even see my own feet.');
-  await wait(20); sfx('magic'); flags.light = true; await wait(80);
+  await wait(20); sfx('magic'); mira.holdsLight = true; flags.light = true; await wait(80);
   faceArin(mira); await wait(20);
   await msg('Arin', 'Since when can you do that?');
   await msg('Mira', 'Since last winter. The Elder still thinks it was the candle that burned the curtains.');

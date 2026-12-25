@@ -42,7 +42,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 
 The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and the prologue is over; players can keep exploring until Chapter 1 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`), the defeated golem (`boss`), Mira's light (`light`) and the scene at the cave entrance (`caveSeen`).
 
-Until `crystal` is `done`, the village and forest are dark and windows show the night. `drawNight` in `js/scenes/map-view.js` adds a circle of light around Arin: small with Mira's light, large while the party carries the crystal.
+Until `crystal` is `done`, the village and forest are dark and windows show the night. `drawNight` in `js/scenes/map-view.js` adds a circle of light around Arin: small with Mira's light, large while the party carries the crystal. In a scene, `holdsLight` on an actor puts it around them instead.
 
 Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> end of the prologue.
 
