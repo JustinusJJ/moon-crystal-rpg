@@ -6,7 +6,7 @@ How to make images for The Moon Crystal, for people and for AI agents that can g
 
 | Generated images | Drawn in code (`js/art/`) |
 | --- | --- |
-| Portraits, monsters, hero battle sheets, battle backgrounds, title screen | Map tiles, walking characters, props, effects, windows |
+| Portraits, monsters, hero battle sheets, battle backgrounds, title screen, buildings, trees | Ground, walking characters, small props, effects, windows |
 
 Tiles must join seamlessly and walking characters must match in every frame, which image generators do poorly.
 
@@ -34,6 +34,9 @@ Tiles must join seamlessly and walking characters must match in every frame, whi
 | Portrait | 96x96 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
+| House | 112x100 | 224x200 | `assets/scenery/` | Transparent |
+| Shop | 136x100 | 272x200 | `assets/scenery/` | Transparent |
+| Tree | 48x56 | 96x112 | `assets/scenery/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
@@ -102,6 +105,34 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 > Sprite sheet of one young adult mage for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0), simple wooden staff with a violet orb. Top row: relaxed with the staff low; staff drawn back, ready to strike; stepping forward and swinging the staff. Middle row: casting a spell with the staff raised and eyes closed; guarding with the staff upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the staff; lying unconscious on the ground with the head to the left; victorious with the staff held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
 
+## Buildings and trees
+
+The map is seen from the front and slightly above. The code-drawn versions in `js/art/scenery.js` show the size and layout. The bottom edge of the image is the ground line, and there is no shadow, because the game draws it.
+
+Players walk into the doors, so the door must be in the right place:
+
+| File in `assets/scenery/` | Door, measured from the left |
+| --- | --- |
+| `house-elder.png`, `house-arin.png` | Center at 68 of 112 pixels, about 22 wide and 27 tall |
+| `shop.png` | Center at 68 of 136 pixels, about 22 wide and 27 tall |
+| `tree-1.png`, `tree-2.png`, `tree-3.png` | No door; the trunk is centered |
+
+**The Elder's house:** `house-elder.png`
+
+> A small storybook village house for a top-down role-playing game map, seen straight from the front and slightly from above, so the large shingled roof fills the upper two thirds and the front wall the lower third. Violet roof (#6d4a9c), cream plaster walls (#ead9b5) with brown timber beams, grey stone base and chimney. One arched wooden door slightly right of the center, one flower-box window to its left, and a small gable with a golden crescent moon over the door. The home of a wise village leader. No ground, no shadow, no plants around it. Flat solid #ff00ff background.
+
+**Arin's house:** `house-arin.png`
+
+> The same kind of house, size and view as the reference image. Warm brick-red roof (#b0463c), cream plaster walls with brown timber beams, grey stone base and chimney. One plain wooden door slightly right of the center and one flower-box window to its left. Humble and cozy. No ground, no shadow, no plants around it. Flat solid #ff00ff background.
+
+**The shop:** `shop.png`
+
+> The same kind of house and view as the reference image, but wider. Teal roof (#2f7f86), a red and cream striped awning over a wooden door in the exact center, one flower-box window on each side, and a wooden sign with a picture of a pink potion bottle on the roof. No letters. No ground, no shadow, no goods around it. Flat solid #ff00ff background.
+
+**Trees:** `tree-1.png`, `tree-2.png`, `tree-3.png`, with `assets/backgrounds/forest.png` as the reference
+
+> One full round leafy tree for a top-down role-playing game map, seen from the front and slightly above, with a lush green crown in the style of the reference image and a short brown trunk. Upright and symmetrical enough to stand in a tight row. No ground, no shadow. Flat solid #ff00ff background.
+
 ## Review checklist
 
 - [ ] The character is recognizable next to their map sprite: same hair and clothing colors
@@ -113,7 +144,7 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 

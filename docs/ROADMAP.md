@@ -37,13 +37,16 @@ The game must stay playable from start to finish after every step, and `node tes
 
 ## Phase 2: Art upgrade
 
-- [ ] **Maps (code-drawn):** smooth edges for paths and water, more tree and house variety, props such as fences and lamps
-- [ ] **Characters (code-drawn):** more detailed sprites and smoother walking, and a map golem that matches the battle image
+- [x] **Village (code-drawn):** smooth edges for paths and water, a different house for each owner, larger trees, props such as fences and lamps
+- [ ] **Forest, cave and house interiors (code-drawn):** the same upgrade, once the village look is approved
+- [ ] **Buildings and trees (generated):** replace the code-drawn ones
+- [x] **Characters (code-drawn):** more detailed walking sprites
+- [ ] **Map golem:** match the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies
 - [x] **Battle backgrounds (generated):** forest and cave
 - [x] **Title screen (generated)**
 - [x] **Battle scene (code-drawn):** side view with animated heroes, a low-health pose, portraits next to HP and MP, menus in the corner
-- [ ] **Hero battle sheets (generated):** Arin and Mira, replacing the code-drawn ones
+- [x] **Hero battle sheets (generated):** Arin and Mira
 - [x] **Battle effects (code-drawn):** slashes, fire, ice, healing
 - [ ] **Map effects (code-drawn):** falling leaves, cave mist
 

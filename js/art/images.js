@@ -1,6 +1,7 @@
 // Every image the game loads, as a path inside assets/ without ".png". Sizes and style: docs/ART_GUIDE.md
 export const IMAGES = [
   'portraits/arin', 'portraits/mira', 'portraits/elder',
+  'heroes/arin', 'heroes/mira',
   'monsters/slime', 'monsters/bat', 'monsters/mushroom', 'monsters/skeleton', 'monsters/ghost', 'monsters/golem',
   'backgrounds/forest', 'backgrounds/cave', 'backgrounds/title',
 ];

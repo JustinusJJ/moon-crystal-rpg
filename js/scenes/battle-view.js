@@ -58,7 +58,7 @@ function drawPlate(h, i) {
   panel(x, y, w, 60);
   if (active || chosen) { ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 3; ctx.strokeRect(x + 4, y + 4, w - 8, 52); }
   ctx.globalAlpha = h.hp > 0 ? 1 : .4;
-  if (portrait) ctx.drawImage(portrait, 26, 8, 50, 50, x + 7, y + 5, 50, 50); else ctx.drawImage(SPR[h.id], 0, 0, 16, 16, x + 8, y + 5, 48, 48);
+  if (portrait) ctx.drawImage(portrait, 26, 8, 50, 50, x + 7, y + 5, 50, 50); else ctx.drawImage(SPR[h.id], 4, 0, 24, 24, x + 8, y + 5, 48, 48);
   ctx.globalAlpha = 1;
   const statuses = statusesOf(h).map(id => STATUSES[id].label).join(', ');
   write(heroName(h), x + 66, y + 24, { size:19, color:active ? '#ffd86b' : '#fff' });

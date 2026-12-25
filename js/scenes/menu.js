@@ -9,7 +9,7 @@ import { HEROES } from '../data/heroes.js';
 import { SKILLS } from '../data/skills.js';
 import { msg, choose, withPanel } from '../ui/windows.js';
 import { ctx, write, wrap, panel, gauge } from '../ui/draw.js';
-import { SPR } from '../art/sprites.js';
+import { SPR, PERSON } from '../art/sprites.js';
 
 function drawParty() {
   ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, W, H);
@@ -17,7 +17,7 @@ function drawParty() {
   panel(248, 72, W - 256, H - 80);
   game.state.party.forEach((h, i) => {
     const y = 88 + i * 176;   // room for three heroes
-    ctx.drawImage(SPR[h.id], 0, 0, 16, 20, 272, y, 96, 120);
+    ctx.drawImage(SPR[h.id], 0, 0, PERSON.w, PERSON.h, 268, y, PERSON.w * 3, PERSON.h * 3);
     write(heroName(h), 400, y + 20, { size:26 }); write(HEROES[h.id].role, 784, y + 20, { align:'right', color:'#a9c8ff' });
     write(`Level ${h.lv}`, 400, y + 48); write(`Next level: ${expNeed(h.lv) - h.exp} EXP`, 784, y + 48, { align:'right', size:18 });
     gauge('HP', h.hp, stat(h, 'hp'), 400, y + 80, 384, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), 400, y + 110, 384, ['#3f7fe0', '#62d0f5']);

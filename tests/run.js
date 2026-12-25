@@ -31,6 +31,7 @@ const { HEROES } = await import('../js/data/heroes.js');
 const { STATUSES } = await import('../js/data/statuses.js');
 const { MON } = await import('../js/art/monsters.js');
 const { BATTLERS } = await import('../js/art/battlers.js');
+const { SCENERY } = await import('../js/art/scenery.js');
 const { battle } = await import('../js/scenes/battle.js');
 const { BACKDROPS } = await import('../js/art/backdrops.js');
 const { IMAGES } = await import('../js/art/images.js');
@@ -45,6 +46,11 @@ for (const [id, map] of Object.entries(MAPS)) {
   if (map.troop && !TROOPS[map.troop]) problems.push(`${id}: unknown troop "${map.troop}"`);
   if (!SONGS[map.music]) problems.push(`${id}: unknown song "${map.music}"`);
   if (map.troop && !BACKDROPS[map.backdrop]) problems.push(`${id}: unknown backdrop "${map.backdrop}"`);
+  // Every prop needs a solid tile under it, and every p tile needs something to show
+  if (map.scenery) {
+    for (const [kind, x, y] of map.scenery) if (!SCENERY[kind] || WALKABLE.includes(map.tiles[y]?.[x] || '.')) problems.push(`${id}: bad scenery "${kind}" at ${x},${y}`);
+    map.tiles.forEach((row, y) => [...row].forEach((tile, x) => { if (tile === 'p' && !map.scenery.some(s => s[1] === x && s[2] === y)) problems.push(`${id}: nothing shown at ${x},${y}`); }));
+  }
   for (const [x, y, to, tx, ty] of map.exits) {
     if (!WALKABLE.includes(map.tiles[y]?.[x] || '?')) problems.push(`${id}: exit at ${x},${y} cannot be reached`);
     if (!MAPS[to]) problems.push(`${id}: exit leads to unknown map "${to}"`);
@@ -56,7 +62,7 @@ for (const path of IMAGES) {
   const file = new URL(`../assets/${path}.png`, import.meta.url), [folder, id] = path.split('/');
   if (!existsSync(file)) { problems.push(`assets/${path}.png is missing`); continue; }
   const png = readFileSync(file), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
-  const wanted = { portraits:'96x96', backgrounds:'408x312', heroes:'288x288', monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
+  const wanted = { portraits:'96x96', backgrounds:'408x312', heroes:'288x288', scenery:`${SCENERY[id]?.w}x${SCENERY[id]?.h}`, monsters:ENEMIES[id]?.boss ? '160x160' : '96x96' }[folder];
   if (size !== wanted) problems.push(`assets/${path}.png is ${size}, but should be ${wanted}`);
 }
 for (const id of Object.keys(ENEMIES)) if (!MON[id]) problems.push(`${id}: no art in js/art/monsters.js`);
