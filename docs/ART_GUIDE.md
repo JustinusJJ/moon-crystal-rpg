@@ -36,7 +36,7 @@ Every new image must look like part of the same game as the finished ones. These
 | Making | Reference |
 | --- | --- |
 | Walking sheet of a hero | The hero's own battle sheet and portrait |
-| Walking sheet of anyone else | `heroes/arin.png` and `heroes/mira.png` for size, build and finish, and the character's portrait if there is one |
+| Walking sheet of anyone else | `characters/arin.png`, `mira.png` and `elder.png` for size, build, steps and finish, and the character's portrait if there is one |
 | Battle sheet | The hero's portrait, and `heroes/arin.png` |
 | Portrait | `portraits/arin.png` and `portraits/mira.png` |
 | Monster | `monsters/slime.png`, or `monsters/golem.png` for a boss |
@@ -71,7 +71,7 @@ Every new image must look like part of the same game as the finished ones. These
 
 | Type | Final size | Shown at | Folder | Background |
 | --- | --- | --- | --- | --- |
-| Portrait | 192x192 | 192x192 | `assets/portraits/` | Transparent |
+| Portrait | 96x96 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
 | House | 168x150 | 252x225 | `assets/scenery/` | Transparent |
@@ -86,7 +86,7 @@ Every new image must look like part of the same game as the finished ones. These
 
 All art on the maps is shown at 1.5 times its size, and all art in battles at twice its size, so within each scene every pixel is equally large. On the maps, one tile is 36x36 pixels.
 
-Portraits are the only exception. They appear in windows, never beside the sprites, so they have twice the resolution and are shown at their actual size. The first portraits are 96x96; the game accepts both.
+Portraits are 96x96 and shown at twice their size, like the art in battles. A finer 192x192 version is possible later, and the game already accepts it, but do not make one unless the user asks.
 
 The first images in `assets/scenery/` were made for 24 pixels per tile (a house was 112x100) and look coarser than the characters. They are being replaced, and the game accepts both sizes until then. Always use the sizes in this guide, not the size of an older file.
 
@@ -105,15 +105,15 @@ Add this to the start of every prompt, and give the generator one or two finishe
 
 > 16-bit era pixel art for a fantasy role-playing game. Crisp square pixels, limited color palette, clean dark purple outlines, light from the upper left. Original design. No text, no border, no watermark.
 
-The prompts below made the first five images, which set the approved style. They are finished: use them as examples for new prompts, and do not generate them again unless the user asks.
+The prompts below describe the first five images, which set the approved style. They are finished: use them as examples for new prompts, and do not generate them again unless the user asks. Portraits show no weapons, and Arin and Mira wear no long capes.
 
 **1. Arin:** `assets/portraits/arin.png`
 
-> Square head-and-shoulders portrait of a young adult swordsman, facing slightly to the right. Short chestnut-brown hair (#8a4b23), royal blue tunic (#2f62b8) with gold trim (#e0b64a), a sword hilt visible behind one shoulder. Determined, kind expression. Flat solid #ff00ff background.
+> Square head-and-shoulders portrait of a young adult swordsman, facing slightly to the right. Short chestnut-brown hair (#8a4b23), plain deep blue tunic (#262a73, shadows #221e51, highlights #2f62b8) with a high collar and gold trim (#e0b64a), no cape, no weapon. Determined, kind expression. Flat solid #ff00ff background.
 
 **2. Mira:** `assets/portraits/mira.png`
 
-> Square head-and-shoulders portrait of a young adult mage, facing slightly to the right. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0), a simple wooden staff beside one shoulder. Clever, warm expression. Flat solid #ff00ff background.
+> Square head-and-shoulders portrait of a young adult mage, facing slightly to the right. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with a short shoulder cape and violet trim (#8a5fc0), no weapon. Clever, warm expression. Flat solid #ff00ff background.
 
 **3. The Elder:** `assets/portraits/elder.png`
 
@@ -146,23 +146,23 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 **Arin:** `assets/heroes/arin.png`, with `assets/portraits/arin.png` as the reference
 
-> Sprite sheet of one young adult swordsman for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Tousled chestnut-brown hair (#8a4b23), royal blue tunic (#2f62b8) with gold trim (#e0b64a), blue cape, brown boots, steel sword with a gold guard. Top row: relaxed with the sword low; sword drawn back, ready to strike; lunging forward with the sword extended. Middle row: sword raised and eyes closed; guarding with the sword upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the sword; lying unconscious on the ground with the head to the left; victorious with the sword held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
+> Sprite sheet of one young adult swordsman for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Tousled chestnut-brown hair (#8a4b23), short-sleeved deep blue tunic (#262a73, highlights #2f62b8) with gold trim (#e0b64a), no cape, brown belt, bracers and boots, pale trousers, steel sword with a gold guard. Top row: relaxed with the sword low; sword drawn back, ready to strike; lunging forward with the sword extended. Middle row: sword raised and eyes closed; guarding with the sword upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the sword; lying unconscious on the ground with the head to the left; victorious with the sword held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
 
 **Mira:** `assets/heroes/mira.png`, with `assets/portraits/mira.png` and the finished Arin sheet as references
 
-> Sprite sheet of one young adult mage for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with violet trim (#8a5fc0), simple wooden staff with a violet orb. Top row: relaxed with the staff low; staff drawn back, ready to strike; stepping forward and swinging the staff. Middle row: casting a spell with the staff raised and eyes closed; guarding with the staff upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the staff; lying unconscious on the ground with the head to the left; victorious with the staff held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
+> Sprite sheet of one young adult mage for a side-view battle, nine poses in an even 3x3 grid, facing left in every pose. Compact heroic proportions, about three heads tall. Long rose-pink hair (#c94f7c), pale lavender-white robe (#f0e6f5) with a short shoulder cape and violet trim (#8a5fc0), simple wooden staff with a violet orb. Top row: relaxed with the staff low; staff drawn back, ready to strike; stepping forward and swinging the staff. Middle row: casting a spell with the staff raised and eyes closed; guarding with the staff upright in front; knocked backward in pain. Bottom row: exhausted on one knee, leaning on the staff; lying unconscious on the ground with the head to the left; victorious with the staff held high. Same character, size and clothing in every pose, generous empty space between poses, no grid lines, no ground, no shadow. Flat solid #ff00ff background.
 
 ## Walking characters
 
 Each character has one image for the maps, with twelve frames of 64x64 pixels. On the map they must look like the same people as in battle: same size, build, face, hair, colors and outfit.
 
-Two earlier versions are being replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game accepts all three sizes until the nine new sheets are done. Do not use the old sheets as references.
+Two earlier versions are being replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game accepts all three sizes until the six remaining sheets are done. Do not use the old sheets as references.
 
 `assets/raw/walk-layout.png` shows the twelve frames, enlarged 4 times, with Arin's battle sprite at its original size in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and build only: draw real walking steps, and leave out the sword. (The file is local only.)
 
 **Start from the battle sheet.** For a hero, the standing frame facing left is the idle battle pose (top left of the battle sheet) at the same size, pixel for pixel where possible, with the weapon removed, the hands relaxed and the feet closer together. Draw the other eleven frames to match it. Never resize a finished sprite to make a sheet.
 
-**No walking sheet is approved yet.** The current `assets/characters/arin.png` (192x256) is a draft. Do not start the other characters until the user approves Arin's; it then becomes the reference for all other sheets. Characters without a battle sheet should look like they belong beside him, but each needs their own face, build and posture.
+**Approved: Arin, Mira and the Elder.** Their sheets in `assets/characters/` are the references for all others. The other six are still the old version. Those characters have no battle sheet: they should look like they belong beside these three, but each needs their own face, build and posture.
 
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
@@ -174,8 +174,8 @@ Two earlier versions are being replaced: 96x144 (two heads tall, with large blac
 - Compact heroic proportions, about three heads tall like the battle sprites, with a visible neck, waist and legs. Seen from the front and slightly above.
 - Eyes as in battle: small and natural, with some white or iris color. No large black blocks.
 - Take the colors from the battle sheet, or from the portrait if there is no battle sheet. Characters with neither follow the table below, in the same muted, shaded style as Arin and Mira.
-- Arin and Mira are 60 pixels tall, exactly as in battle. Other adults are 57 to 62 tall, and Lily about 48. The feet leave exactly 1 empty row at the bottom of the frame. The body, not the cape or hair, is centered, and stays in the same place in all three frames of a row.
-- Keep the sturdy build of the battle sprites: broad shoulders, a full torso and solid boots. From the side, the body is still about as wide as in battle. Capes and long hair may reach out, but stay inside the frame.
+- Arin and Mira are 60 pixels tall, exactly as in battle. Other adults are 57 to 62 tall, and Lily about 48. The feet leave exactly 1 empty row at the bottom of the frame. The body, not the clothes or hair, is centered, and stays in the same place in all three frames of a row.
+- Keep the sturdy build of the battle sprites: broad shoulders, a full torso and solid boots. From the side, the body is still about as wide as in battle. Long hair and loose clothes may reach out, but stay inside the frame.
 - In the steps, the arms swing against the legs, and the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
 - Keep the same hairstyle, outfit, colors and size across all twelve frames. Keep asymmetric details on the same side of the character's body as they turn.
 - Hands are empty and weapons are not shown. Nothing crosses into another frame.
@@ -184,7 +184,7 @@ Two earlier versions are being replaced: 96x144 (two heads tall, with large blac
 How to make one:
 
 1. Generate one large image with only the front, left and back views, three frames each, using the prompt below.
-2. Mirror the left-facing row as a starting point for the right-facing poses. Match the stride, foot placement and timing. Redraw side-specific details in all three frames using the portrait, battle sheet and front and back views where available. Check the hair part, cape folds and clasps. A pouch on the near hip may be hidden when the character turns. Keep the light coming from the upper left.
+2. Mirror the left-facing row as a starting point for the right-facing poses. Match the stride, foot placement and timing. Redraw side-specific details in all three frames using the portrait, battle sheet and front and back views where available. Check the hair part, folds and clasps. A pouch on the near hip may be hidden when the character turns. Keep the light coming from the upper left.
 3. Cut out the frames, shrink them with nearest-neighbor scaling, and line them up by their feet.
 4. Clean up the small version by hand, pixel by pixel: eyes, outline and stray pixels.
 5. Look at the four walking animations before finishing. Redo the sheet if the character jumps, changes size or looks like a different person.
@@ -193,9 +193,9 @@ How to make one:
 
 | File | Description |
 | --- | --- |
-| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, deep blue tunic with gold trim, dark blue cape, brown belt and boots, pale trousers. References: battle sheet first, then portrait |
-| `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with violet trim, brown belt and boots. References: battle sheet first, then portrait |
-| `elder.png` | Elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Reference: portrait |
+| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, short-sleeved deep blue tunic with gold trim, no cape, brown belt, bracers and boots, pale trousers. Approved. References: battle sheet first, then portrait |
+| `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with a short shoulder cape and violet trim, brown belt and boots. Approved. References: battle sheet first, then portrait |
+| `elder.png` | Elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Approved. Reference: portrait |
 | `guard.png` | Village guard. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
 | `merchant.png` | Stout, friendly shopkeeper. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
 | `girl.png` | Lily, a lively child, shorter than the others. Long golden hair (#f0c24a), coral dress (#e87a5a) with white trim |
@@ -369,11 +369,10 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all six prologue monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, the walking sheets of Arin, Mira and the Elder, all six prologue monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
 - **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
-- **Waiting for approval:** Arin's walking sheet.
-- **Planned next:** the other eight walking sheets, once Arin's is approved, then groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
+- **Planned next:** the other six walking sheets, then groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
 - **Planned after that:** the animations of indoor fires and building doors (see "Animated items").
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 

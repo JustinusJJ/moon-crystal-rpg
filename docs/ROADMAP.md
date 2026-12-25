@@ -44,7 +44,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Buildings (generated):** all five in the village
 - [x] **Trees (generated):** three trees, a pine and a bush
 - [x] **Walking characters (generated):** first version of all nine prologue characters
-- [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites
+- [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites. Arin, Mira and the Elder are done; six villagers remain
 - [ ] **One pixel size:** scenery images at 36 pixels per tile, to match the characters (the ground is done)
 - [x] **Camera:** maps show about 15 by 11 tiles, with every person drawn at three quarters of their battle size
 - [x] **Village and forest items (generated)**

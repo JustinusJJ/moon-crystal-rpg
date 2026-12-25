@@ -4,7 +4,7 @@ A short RPG Maker-style adventure that runs in your browser. Explore the village
 
 The prologue is complete, and you can keep exploring after it ends. More chapters are planned.
 
-![Arin walking through Hearthwick Village](screenshot.png)
+![Arin in Hearthwick Village](screenshot.png)
 
 ## Play
 
