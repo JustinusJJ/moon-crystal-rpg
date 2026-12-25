@@ -6,7 +6,7 @@ import { chest } from './chest.js';
 import { msg } from '../ui/windows.js';
 import { battle } from '../scenes/battle.js';
 
-export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', floor:'cave', mist:true, dark:true, safe:() => questAt('crystal', 'return'), tiles:[
+export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', floor:'cave', mist:true, dark:true, onArrive:enterCave, safe:() => questAt('crystal', 'return'), tiles:[
   '^^^^^^^^^^^^^^^^^^^^^^',
   '^^^^^^^^^_____^^^^^^^^',
   '^^^^^^^^_______^^^^^^^',
@@ -43,4 +43,13 @@ export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cav
 async function fightGolem() {
   await msg('Shadow Golem', 'LIGHT... IS... MINE...');
   if (await battle(['golem']) === 'win') { game.state.flags.boss = true; await msg('Mira', 'We did it! The crystal must be just ahead.'); }
+}
+
+async function enterCave() {
+  const { flags, party } = game.state;
+  if (flags.caveSeen || party.length < 2 || !questAt('crystal', 'find')) return;
+  flags.caveSeen = true;
+  await msg('Mira', 'I asked the Elder about this cave once. Suddenly it was bedtime.');
+  await msg('Arin', 'How old were you?');
+  await msg('Mira', 'That was last week.');
 }

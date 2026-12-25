@@ -12,24 +12,24 @@ import { battle } from './battle.js';
 
 export const player = { rx:0, ry:0, moving:false };   // on-screen position, between tiles while walking
 export let actors = [];        // live events on the current map
-export let banner = 0;         // frames left to show the map name
+let entered = 0;               // when the player came to this map
+export const timeOnMap = () => game.ticks - entered;
 let encounter = 12;     // steps until the next random battle
 const tileAt = (x, y) => MAPS[game.state.map].tiles[y]?.[x] ?? MAPS[game.state.map].out;
 const actorAt = (x, y) => actors.find(a => a.x === x && a.y === y && (!a.ev.when || a.ev.when()));
 export const canWalk = (x, y) => WALKABLE.includes(tileAt(x, y)) && !actorAt(x, y);
 
 export function enterMap(id, x, y, dir) {
-  Object.assign(game.state, { map:id, x, y, dir }); player.rx = x; player.ry = y; player.moving = false; banner = 150;
+  Object.assign(game.state, { map:id, x, y, dir }); player.rx = x; player.ry = y; player.moving = false; entered = game.ticks;
   actors = MAPS[id].events.map(ev => ({ ev, x:ev.x, y:ev.y, rx:ev.x, ry:ev.y, dir:ev.dir || 'down', t:60 + rnd(120) }));
 }
 
 export async function run(fn) { game.busy = true; try { await fn(); } finally { game.busy = false; } }
 
 export function updateMap() {
-  if (banner > 0) banner--;
   const speed = held.has('dash') ? 1 / 8 : 1 / 14;
   for (const a of actors) {
-    a.rx += clamp(a.x - a.rx, -1 / 20, 1 / 20); a.ry += clamp(a.y - a.ry, -1 / 20, 1 / 20);
+    const pace = a.speed || 1 / 20; a.rx += clamp(a.x - a.rx, -pace, pace); a.ry += clamp(a.y - a.ry, -pace, pace);
     if (!a.ev.wander || game.busy || --a.t > 0) continue;
     a.t = 80 + rnd(140); a.dir = Object.keys(DIRS)[rnd(4)];
     const nx = a.x + DIRS[a.dir][0], ny = a.y + DIRS[a.dir][1];
@@ -57,7 +57,8 @@ export function updateMap() {
 function arrive() {
   const exit = MAPS[game.state.map].exits.find(e => e[0] === game.state.x && e[1] === game.state.y);
   if (exit) {
-    run(async () => { sfx('door'); await fade(1, 14); enterMap(...exit.slice(2)); save(); await fade(0, 14); });
+    run(async () => { sfx('door'); await fade(1, 14); enterMap(...exit.slice(2)); save(); await fade(0, 14);
+      const scene = MAPS[game.state.map].onArrive; if (scene) { await scene(); save(); } });
     return true;
   }
   const map = MAPS[game.state.map], troops = TROOPS[map.troop];

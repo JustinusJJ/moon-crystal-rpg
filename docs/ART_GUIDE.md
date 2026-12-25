@@ -318,6 +318,7 @@ Generate related items together on one image so they match, then cut them out, s
 | `candle.png` | 18x54 | Lit candle on a gold holder. It stands on a table: only rows 5 to 26 are used, and everything below stays empty |
 | `potions.png` | 33x51 | Pink, blue and green potion bottles. They stand on a counter: only rows 8 to 21 are used, and everything below stays empty |
 | `window.png` | 33x33 | Window with red shutters, in a wall: only rows 3 to 27 are used |
+| `window-night.png` | 33x33 | The same window with a dark night sky and two small stars. Shown until the crystal comes home, so make both together |
 | `banner.png` | 27x35 | Violet wall banner with a golden crescent moon |
 
 > A set of separate objects for a top-down role-playing game map, seen straight from the front and slightly from above, in the style of the reference images: [descriptions]. Each object complete, with generous empty space between them, all at the same pixel size. No ground, no shadow, no glow. Flat solid #ff00ff background.

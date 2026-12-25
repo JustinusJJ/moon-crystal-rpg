@@ -30,6 +30,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
+- **Staging:** `js/scenes/staging.js` moves people during a scene: `appear`, `leave`, `walkTo`, `faceArin` and `personOnMap`. `talk(name, lines)` in `js/maps/talk.js` gives a villager several lines that change with the story.
 - **Screen:** 816x624. Maps are laid out in tiles of 48, which the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges to 72. All art except portraits is shown at twice its size, so a tile is 36 pixels of art. Sizes in `SCENERY` and the code-drawn scenery still use 24 pixels per tile; images may have that size or 1.5 times as much, which is the new standard.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
 
@@ -37,7 +38,9 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 
 `js/data/quests.js` lists every quest and its steps, and `game.state.quests` stores the current step of each. Use `questAt`, `questReached` and `setQuest` from `js/quests.js`; they throw an error on a misspelled step.
 
-The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and the prologue is over; players can keep exploring until Chapter 1 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`) and the defeated golem (`boss`).
+The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and the prologue is over; players can keep exploring until Chapter 1 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`), the defeated golem (`boss`), Mira's light (`light`) and the scene at the cave entrance (`caveSeen`).
+
+Until `crystal` is `done`, the village and forest are dark and windows show the night. `drawNight` in `js/scenes/map-view.js` adds a circle of light around Arin: small with Mira's light, large while the party carries the crystal.
 
 Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> end of the prologue.
 
@@ -50,6 +53,8 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 - `exits`: `[x, y, targetMap, targetX, targetY, direction]`. Do not land the player on another exit.
 - `events`: `{ x, y, sprite, dir, wander, when, act }`. All but `x`, `y` and `act` are optional. An event blocks its tile while `when()` is true or missing. `sprite` is a key of `SPR` in `js/art/sprites.js`, or a function returning one.
 - `troop`: optional key of `TROOPS`, which turns on random encounters. `dark: true` limits the player's view. `safe`: optional function; while it returns true, there are no encounters and no darkness.
+- `night`: optional function; while it returns true, the map is dark as described above. `onArrive`: optional async function, run each time the player walks in, for scenes. Use a flag to show a scene only once.
+- `name`: shown for about three seconds whenever the player arrives.
 - `scenery`: list (it can be empty) of `[kind, x, y]`, where `x, y` is the lower left tile and `kind` a key of `SCENERY` in `js/art/scenery.js`. Trees (`#`), bookcases, beds, tables and counters are placed by their tiles, so the list is for everything else. Scenery is only what the player sees: `tiles` decide where they can walk, so put the solid tile `p` under props, and `r`, `w`, `o` and `d` under houses. A kind with a `glow` lights up its surroundings.
 - Look, all optional: `floor` chooses how `js/art/ground.js` paints the ground: `forest`, `cave`, `room`, or a meadow by default. `trees` lists the kinds used for `#` tiles, `furniture: { K: 'ware-shelf' }` replaces the piece for a tile, `rug: [color, x, y, width, height]` lies on a room's floor, `bath: [x, y, width, height]` gives part of a room a tiled floor, and `leaves` and `mist` turn on those effects.
 - Houses have a main room, a bedroom and a bathroom (`js/maps/bathroom.js`). Every villager has a bed; only Arin's own bed lets the player rest.

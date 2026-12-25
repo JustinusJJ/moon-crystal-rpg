@@ -87,7 +87,10 @@ The shards protect the villages, but the moon has been fading ever since. The da
 
 What this explains from the prologue:
 
-- **"A strange, moonless morning":** the moon is failing.
+- **The dark night:** the crystal lit Hearthwick, so nobody there knows a real night. Without it, only a thin, failing moon is left.
+- **The Fisherman's painting, Lily's thin shadow, the still pond:** the moon used to be much larger.
+- **The Elder's house:** a scratched-out book title, and an Elder who looks away and warns Arin not to look into the crystal for long.
+- **The crystal on the table:** its light drifts towards the window, because it wants to go home.
 - **Monsters flee the crystal:** its moonlight drives them off, but only nearby.
 - **The golem's "LIGHT... IS... MINE...":** it was a temple guardian sent to bring the light home, and it had been corrupted.
 
@@ -95,8 +98,8 @@ What this explains from the prologue:
 
 | Character | Role |
 | --- | --- |
-| **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. |
-| **Mira** | Mage of Hearthwick, raised on the Elder's stories. Hurt most by learning that the Elder hid the truth. |
+| **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. Learned the sword from a mother who was the village guard, and who also trained the present guard. Now lives alone. |
+| **Mira** | Mage of Hearthwick, and Arin's friend since childhood. Raised by the Elder on stories about the moon. Quick, stubborn, and sets things on fire by accident. Hurt most by learning that the Elder hid the truth. |
 | **The Elder** | Knows that the crystal harms the moon. Kept quiet out of fear for the village. |
 | **Kestrel** (working name) | Ranger from the harbor who joins in Chapter 1. Fast, with poison and slowing arrows. Distrusts crystals after what happened to the tide. |
 | **Veyra** (working name) | The last Keeper, and the final boss. Began by wanting to heal the moon, but now wants to hold all its light. |
@@ -136,3 +139,4 @@ Finished. The original game, with this new ending:
 - Give clues before the reveal, and never let a character explain something they could not know.
 - Every chapter changes what the player believes about the Moon Crystal.
 - Keep messages short: one or two sentences per window.
+- Show, do not tell. Nobody explains what everybody in the scene already knows. Use what people do, what stands in their houses, jokes and silences, and let the player work out the rest.

@@ -1,14 +1,16 @@
 import { W, H, T, DIRS, clamp } from '../utils.js';
 import { game } from '../state.js';
 import { MAPS } from '../maps/index.js';
-import { ctx, write, panel } from '../ui/draw.js';
+import { ctx, write } from '../ui/draw.js';
+import { ui } from '../ui/windows.js';
+import { questAt, questReached } from '../quests.js';
 import { OBJECT, isPerson, personSheet, objectImage } from '../art/sprites.js';
 import { ground, FRAMES } from '../art/ground.js';
 import { SCENERY, sceneryImage, sceneryOf } from '../art/scenery.js';
 import { MON } from '../art/monsters.js';
 import { getImage } from '../art/images.js';
 import { makeCanvas } from '../art/pixels.js';
-import { player, actors, banner } from './map.js';
+import { player, actors, timeOnMap } from './map.js';
 
 // How close the camera is. Maps are laid out at 48 pixels per tile and enlarged by this; VW and VH are the part that fits on the screen.
 const ZOOM = 1.5, VW = W / ZOOM, VH = H / ZOOM;
@@ -34,7 +36,8 @@ export function drawMap() {
       ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w * size / 2, y + 46 - h * size, w * size, h * size);   // sheets with 64x64 frames appear as large as in battle
     } else {
       const image = objectImage(a.id), size = scaleOf(image, OBJECT.w), w = image.width * size, h = image.height * size;
-      ctx.drawImage(image, x + 24 - w / 2, y + 46 - h + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), w, h);
+      if (a.id === 'crystal' && questAt('crystal', 'done')) ctx.globalAlpha = .55 + Math.sin(game.ticks / 40) * .1;   // its light is failing
+      ctx.drawImage(image, x + 24 - w / 2, y + 46 - h + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), w, h); ctx.globalAlpha = 1;
     }
   });
   if (m.leaves) drawLeaves(cx, cy);
@@ -42,18 +45,45 @@ export function drawMap() {
     const px = player.rx * T - cx + 24, py = player.ry * T - cy + 24, g = ctx.createRadialGradient(px, py, 60, px, py, 267);
     g.addColorStop(0, 'rgba(5,3,20,0)'); g.addColorStop(1, 'rgba(5,3,20,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
+  if (m.night?.()) drawNight(player.rx * T - cx + 24, player.ry * T - cy + 24);
   if (m.mist) drawMist(cx, cy);
   ctx.save(); ctx.beginPath(); ctx.rect(-cx, -cy, mw, mh); ctx.clip();   // no light outside the map
   for (const a of list) if (LIGHTS[a.id] || SCENERY[a.kind]?.glow) drawGlow(a, cx, cy);
   ctx.restore();
   ctx.restore();
-  if (banner > 0 && !game.busy) { ctx.globalAlpha = Math.min(1, banner / 30); panel(8, 8, 300, 52); write(m.name, 158, 41, { align:'center' }); ctx.globalAlpha = 1; }
+  if (ui.every(w => w.kind === 'msg')) drawMapName(m.name);
+}
+
+// The name of the place, for about three seconds after arriving. Messages do not cover it, so a scene can start meanwhile.
+function drawMapName(name) {
+  const age = timeOnMap() - 14, length = 190;   // starts when the screen is no longer black
+  if (age < 0 || age > length) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, age / 25, (length - age) / 40);
+  const across = (r, g, b, alpha) => { const fill = ctx.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0); for (const [at, a] of [[0, 0], [.3, alpha], [.7, alpha], [1, 0]]) fill.addColorStop(at, `rgba(${r},${g},${b},${a})`); return fill; };
+  ctx.fillStyle = across(8, 10, 30, .78); ctx.fillRect(W / 2 - 300, 64, 600, 68);
+  ctx.fillStyle = across(224, 182, 74, 1); ctx.fillRect(W / 2 - 300, 64, 600, 2); ctx.fillRect(W / 2 - 300, 130, 600, 2);
+  write(name, W / 2, 109, { size:34, align:'center', color:'#ffe9a8' });
+  ctx.restore();
+}
+
+// Darkness while Hearthwick is without its crystal. Mira's small light keeps some of it away, and the crystal much more.
+let light = 0, lightTick = 0;
+function drawNight(px, py) {
+  const goal = questAt('crystal', 'return') ? 300 : game.state.flags.light ? 150 : 0;
+  light = goal + (light - goal) * .96 ** (game.ticks - lightTick); lightTick = game.ticks;
+  if (light < 2) ctx.fillStyle = 'rgba(8,10,48,.58)';
+  else {
+    const g = ctx.createRadialGradient(px, py, light * .25, px, py, light);
+    g.addColorStop(0, 'rgba(8,10,48,0)'); g.addColorStop(1, 'rgba(8,10,48,.58)'); ctx.fillStyle = g;
+  }
+  ctx.fillRect(0, 0, VW, VH);
 }
 
 // Images drawn at 36 pixels per tile are 1.5 times as wide as their size in the code. They appear at exactly twice their size, like the characters.
 const scaleOf = (image, w) => image.width > w ? 2 / ZOOM : 2;
 
 function drawScenery({ kind, x, y }, cx, cy) {
+  if (kind === 'window' && !questReached('crystal', 'done')) kind = 'window-night';
   const { w, h, tiles = 1, flat } = SCENERY[kind], left = (x + tiles / 2) * T - w - cx, top = (y + 1) * T - h * 2 - cy, image = sceneryImage(kind), size = scaleOf(image, w);
   if (left > VW || left + w * 2 < 0 || top > VH || top + h * 2 < 0) return;
   if (tiles === 1 && !flat) { ctx.fillStyle = 'rgba(20,20,30,.28)'; ctx.beginPath(); ctx.ellipse(left + w, top + h * 2 - 4, w * .8, 7, 0, 0, 7); ctx.fill(); }
@@ -83,7 +113,7 @@ const LIGHTS = { crystal:'#bff0ff', spring:'#6fe3ff' };
 function drawGlow({ id, kind, x, y }, cx, cy) {
   const color = LIGHTS[id] || SCENERY[kind].glow, px = x * T - cx + 24, py = y * T - cy + 12, flicker = 1 + Math.sin(game.ticks / 24 + x * 2) * .08, radius = 110 * flicker;
   if (px < -radius || px > VW + radius || py < -radius || py > VH + radius) return;
-  const g = ctx.createRadialGradient(px, py, 4, px, py, radius); g.addColorStop(0, color + '66'); g.addColorStop(.5, color + '22'); g.addColorStop(1, color + '00');
+  const g = ctx.createRadialGradient(px, py, 4, px, py, radius); const weak = id === 'crystal' && questAt('crystal', 'done'); g.addColorStop(0, color + (weak ? '10' : '66')); g.addColorStop(.5, color + (weak ? '06' : '22')); g.addColorStop(1, color + '00');
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2); ctx.restore();
 }
 

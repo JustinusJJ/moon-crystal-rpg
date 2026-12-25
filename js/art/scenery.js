@@ -93,6 +93,10 @@ function cabinet(R, item) {
   for (const y of [14, 25, 36]) { for (let x = 4, i = 0; x < 17; i++) x += item(x, y, i); R(3, y, 17, 2, '#94602f'); }
 }
 
+function drawWindow(R, low, high) {
+  R(1, 3, 20, 15, '#7a5230'); R(3, 5, 16, 11, low); R(3, 5, 16, 5, high); R(10, 5, 2, 11, '#7a5230'); R(3, 10, 16, 1, '#7a5230'); R(1, 3, 3, 15, '#b0463c'); R(18, 3, 3, 15, '#b0463c');
+}
+
 const small = (w, h, draw) => ({ w, h, draw:(R, g) => { draw(R, g); outline(g, w, h); } });
 // Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles. Flat things have no shadow, and a glow is a light.
 export const SCENERY = {
@@ -140,7 +144,8 @@ Object.assign(SCENERY, {
   counter:{ w:24, h:30, flat:true, draw:R => { R(0, 5, 24, 25, INK); R(0, 6, 24, 8, '#b98652'); R(0, 6, 24, 1, '#e0b484'); R(0, 13, 24, 2, '#7a5230'); R(0, 15, 24, 14, '#94602f'); for (const x of [0, 12]) { R(x, 15, 1, 14, '#6b4526'); R(x + 3, 18, 6, 8, '#a8683a'); R(x + 3, 18, 6, 1, '#6b4526'); } } },
   candle:{ ...small(12, 36, R => { R(3, 15, 6, 2, '#a87f2a'); R(4, 8, 4, 7, '#f5ecd8'); R(5, 4, 2, 4, '#ffd86b'); R(5, 5, 1, 2, '#ffffff'); }), flat:true, glow:'#ffb84a' },
   potions:{ ...small(22, 34, R => { for (const [x, c] of [[2, '#c94f7c'], [9, '#3f8fd0'], [16, '#3f8f5a']]) { R(x, 9, 5, 5, c); R(x, 9, 1, 3, '#ffffff'); R(x + 1, 6, 3, 3, '#d9c39a'); } }), flat:true },
-  window:{ ...small(22, 22, R => { R(1, 3, 20, 15, '#7a5230'); R(3, 5, 16, 11, '#6fb0dc'); R(3, 5, 16, 5, '#bfe6f5'); R(10, 5, 2, 11, '#7a5230'); R(3, 10, 16, 1, '#7a5230'); R(1, 3, 3, 15, '#b0463c'); R(18, 3, 3, 15, '#b0463c'); }), flat:true },
+  window:{ ...small(22, 22, R => drawWindow(R, '#6fb0dc', '#bfe6f5')), flat:true },
+  'window-night':{ ...small(22, 22, R => { drawWindow(R, '#0d1030', '#161a42'); R(6, 7, 1, 1, '#cfd6ff'); R(14, 8, 1, 1, '#8f98cf'); }), flat:true },   // replaces window while Hearthwick is dark
   banner:{ ...small(18, 23, R => { R(1, 2, 16, 2, '#e0b64a'); for (let y = 4; y < 22; y++) { const cut = Math.max(0, y - 17); R(2, y, 14, 1, '#6d4a9c'); R(2, y, 2, 1, '#8a63bb'); if (cut) R(9 - cut, y, cut * 2, 1, '#ead9b5'); } disc(R, 9, 10, 4, 4, '#ffd86b'); disc(R, 11, 9, 3, 3, '#6d4a9c'); }), flat:true },
   fireplace:{ ...small(38, 40, R => { for (let y = 2; y < 39; y++) for (let x = 2; x < 36; x++) { const row = Math.floor(y / 5), k = (x + row % 2 * 5) % 10; R(x, y, 1, 1, y % 5 === 4 || k === 9 ? '#5f5c6c' : y % 5 === 0 ? '#aeabb8' : '#8a8794'); } R(0, 13, 38, 4, '#7a4a2a'); R(0, 13, 38, 1, '#a8683a'); R(8, 19, 22, 20, INK); for (let i = 0; i < 9; i++) { const h = 6 + Math.floor(hash(i, 1, 64) * 9); R(10 + i * 2, 36 - h, 2, h, '#f0702f'); R(10 + i * 2, 36 - Math.floor(h * .6), 2, Math.floor(h * .6), '#ffc04a'); } R(15, 31, 8, 5, '#fff2a8'); R(10, 35, 18, 3, '#54301f'); }), flat:true, glow:'#ff9a3a' },
   plant:small(22, 36, R => { R(6, 24, 11, 10, '#b0613c'); R(6, 24, 11, 2, '#d98a5c'); R(14, 26, 3, 8, '#84431e'); for (const [x, y, r] of [[6, 16, 5], [16, 15, 5], [11, 9, 7], [11, 19, 5]]) leaves(R, x, y, r, x + 70); }),
