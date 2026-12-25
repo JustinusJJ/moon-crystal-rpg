@@ -337,12 +337,12 @@ Generate related items together on one image so they match, then cut them out, s
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
-- **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all six prologue monsters, the forest and cave backgrounds, and the title screen.
+- **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
 - **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
 - **Waiting for approval:** Arin's walking sheet.
-- **Planned next:** the other eight walking sheets, once Arin's is approved, then groups 2 and 3 of the items and furniture. Chapter 2 images follow once its plan is agreed.
-- **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
+- **Planned next:** the other eight walking sheets, once Arin's is approved, then groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
+- **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
 

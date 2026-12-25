@@ -37,13 +37,13 @@ async function talkElder() {
   } else if (questAt('crystal', 'find')) {
     await msg('Elder', 'The Moonless Cave lies beyond the forest, to the northeast. Rest in your own bed whenever you need to.');
   } else if (questAt('crystal', 'return')) {
-    await endChapter1();
+    await endPrologue();
   } else {
     await msg('Elder', 'The crystal only needs rest. Please, think of the people of Tidefall instead. They need you now.');
   }
 }
 
-async function endChapter1() {
+async function endPrologue() {
   await msg('Elder', 'The Moon Crystal! I can feel its warmth again. You two have saved us all.');
   await fade(.75, 12); await fade(.2, 8); await fade(.85, 20); await wait(30); await fade(0, 40);
   await msg('', 'The Moon Crystal flickers. Its light comes back, but weaker than before.');

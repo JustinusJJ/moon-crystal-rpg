@@ -7,6 +7,6 @@ export const QUESTS = {
     return:'You have the Moon Crystal. Bring it back to the Elder in Hearthwick.',
   } },
   tide: { name:'The Broken Tide', main:true, steps:{
-    start:'The sea has stopped moving at Tidefall harbor. Rest and prepare for the journey. (Continues in Chapter 2.)',
+    start:'The sea has stopped moving at Tidefall harbor. Rest and prepare for the journey. (Chapter 1 is still being made.)',
   } },
 };

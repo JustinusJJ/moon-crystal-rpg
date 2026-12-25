@@ -12,7 +12,7 @@ See `README.md` for the controls and folder overview.
 | Task | Command | Notes |
 | --- | --- | --- |
 | Play | `python3 -m http.server`, then open http://localhost:8000 | Opening `index.html` directly does not work: browsers block modules on `file://` |
-| Test | `node tests/run.js [games]` | Node 18+. Checks the maps, data, images, music, old saves and battle rules, then a bot plays Chapter 1 (default 10 games) |
+| Test | `node tests/run.js [games]` | Node 18+. Checks the maps, data, images, music, old saves and battle rules, then a bot plays the prologue (default 10 games) |
 
 Run the tests after every change to `js/`. They use a fake canvas and no sound, so also look at visual changes in a browser.
 
@@ -37,9 +37,9 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 
 `js/data/quests.js` lists every quest and its steps, and `game.state.quests` stores the current step of each. Use `questAt`, `questReached` and `setQuest` from `js/quests.js`; they throw an error on a misspelled step.
 
-The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and Chapter 1 is over; players can keep exploring until Chapter 2 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`) and the defeated golem (`boss`).
+The main quest is `crystal`: `start`, `find` (accepted, and Mira has joined), then `return` (crystal recovered). When it is `done`, the quest `tide` starts and the prologue is over; players can keep exploring until Chapter 1 exists. Monsters leave the forest and cave during `return`, and come back once the crystal dims. `game.state.flags` records opened chests (`f1`-`f3`, `c1`, `c2`) and the defeated golem (`boss`).
 
-Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> end of Chapter 1.
+Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder -> end of the prologue.
 
 ## Adding content
 
@@ -61,7 +61,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Battle scene:** `js/scenes/battle.js` holds the rules, `battle-stage.js` the positions, poses and movement, `battle-effects.js` the slashes and magic, and `battle-view.js` draws it all. Enemies stand on the left, heroes on the right. A hero with a quarter of their HP or less kneels. Every hero in `HEROES` needs a look in `js/art/battlers.js`; an image listed as `heroes/<id>` replaces it.
 
-**Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 2.
+**Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 1.
 
 **Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg`, walking sheets (`characters/`) to the sprite, `scenery/` images to the kind in `SCENERY`, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
 

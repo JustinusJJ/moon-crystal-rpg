@@ -2,7 +2,7 @@
 
 A short RPG Maker-style adventure that runs in your browser. Explore the village, forest and cave, team up with Mira the mage, and win back the stolen Moon Crystal in turn-based battles.
 
-Chapter 1 is complete, and you can keep exploring after it ends. More chapters are planned.
+The prologue is complete, and you can keep exploring after it ends. More chapters are planned.
 
 ![Arin walking through Hearthwick Village](screenshot.png)
 
@@ -46,7 +46,7 @@ The game is plain JavaScript. Its music, sound effects and part of its art are m
 | `js/scenes/` | Title, map, battle, menu and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters, monsters, backgrounds and image loading |
 | `assets/` | Portraits, walking characters, buildings, trees, monsters, hero battle poses, battle backgrounds and the title screen |
-| `tests/` | Map, image, music, save and battle checks, and a bot that plays Chapter 1 |
+| `tests/` | Map, image, music, save and battle checks, and a bot that plays the prologue |
 
 To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md`, which contains story spoilers.
 

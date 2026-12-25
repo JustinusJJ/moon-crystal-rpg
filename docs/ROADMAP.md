@@ -1,19 +1,19 @@
 # Roadmap
 
-Plan for growing The Moon Crystal from one short chapter into a four-chapter game, about four times its current length. **Contains story spoilers.**
+Plan for growing The Moon Crystal from its prologue into a full game with three more chapters, about four times its current length. **Contains story spoilers.**
 
 Tick items off as they are finished. Names marked (working name) can still change. Image work follows `docs/ART_GUIDE.md`.
 
 ## Where things stand
 
-Phase 1 is finished and Chapter 1 is complete. The last part of Phase 2 is in progress: new walking characters that match the battle sprites, and images for items and furniture. Chapter 2 is next.
+Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: new walking characters that match the battle sprites, and images for items and furniture. Chapter 1 is next.
 
 ## Order of work
 
 1. Art trial: five generated images, to settle the style
 2. Phase 1: foundations
-3. Phase 2: art upgrade for Chapter 1
-4. Phase 3: Chapters 2, 3 and 4, finished and released one at a time
+3. Phase 2: art upgrade for the prologue
+4. Phase 3: Chapters 1, 2 and 3, finished and released one at a time
 5. Phase 4: more portraits and expressions, alongside the chapters
 
 The game must stay playable from start to finish after every step, and `node tests/run.js` must pass.
@@ -28,11 +28,11 @@ The game must stay playable from start to finish after every step, and `node tes
 ## Phase 1: Foundations
 
 - [x] **Quests:** replace the single `quest` number with named quests and steps, so side quests are possible
-- [x] **Saves:** add a version number and convert Chapter 1 saves
+- [x] **Saves:** add a version number and convert prologue saves
 - [x] **Party:** fit three heroes in the menu and battle screens, and add a Quests page to the menu
 - [x] **Battles:** support up to four enemies, status effects and elemental weaknesses
 - [x] **Areas:** let each map choose its battle background and music, removing the special cases for `cave`
-- [x] **Chapters:** continue the story after Chapter 1 instead of returning to the title
+- [x] **Chapters:** continue the story after the prologue instead of returning to the title
 - [x] **Tests:** teach the bot to follow quests, and test each chapter separately so runs stay short
 
 ## Phase 2: Art upgrade
@@ -43,14 +43,14 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Homes for everyone:** bedrooms and bathrooms in every house, plus Rosa's house and the guard post
 - [x] **Buildings (generated):** all five in the village
 - [x] **Trees (generated):** three trees, a pine and a bush
-- [x] **Walking characters (generated):** first version of all nine Chapter 1 characters
+- [x] **Walking characters (generated):** first version of all nine prologue characters
 - [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites
 - [ ] **One pixel size:** scenery images at 36 pixels per tile, to match the characters (the ground is done)
 - [x] **Closer camera:** maps are shown 1.5 times larger, so that characters can have their battle size
 - [x] **Village and forest items (generated)**
 - [ ] **Cave items and furniture (generated)**
 - [x] **Map golem:** uses the battle image
-- [x] **Monsters (generated):** all six Chapter 1 enemies
+- [x] **Monsters (generated):** all six prologue enemies
 - [x] **Battle backgrounds (generated):** forest and cave
 - [x] **Title screen (generated)**
 - [x] **Battle scene (code-drawn):** side view with animated heroes, a low-health pose, portraits next to HP and MP, menus in the corner
@@ -62,10 +62,11 @@ The game must stay playable from start to finish after every step, and `node tes
 
 Each chapter needs its maps, enemies, boss, equipment, one or two side quests, music and a full test playthrough.
 
-- [x] Chapter 1 changes (see below)
-- [ ] Chapter 2: The Broken Tide
-- [ ] Chapter 3: The Silent Mountain
-- [ ] Chapter 4: The Moon Temple
+- [x] Prologue changes (see below)
+- [ ] Chapter 1: The Broken Tide
+- [ ] Chapter title cards: "Chapter 1: The Broken Tide" appears when Arin first leaves for the coast, and later chapters open the same way
+- [ ] Chapter 2: The Silent Mountain
+- [ ] Chapter 3: The Moon Temple
 - [ ] Difficulty setting; the current game is on the easy side
 
 ## Phase 4: Portraits
@@ -84,7 +85,7 @@ Long ago, monsters came out of the dark, and the villages begged for protection.
 
 The shards protect the villages, but the moon has been fading ever since. The darker the nights become, the more monsters appear. The crystals are slowly causing the danger they protect against.
 
-What this explains from Chapter 1:
+What this explains from the prologue:
 
 - **"A strange, moonless morning":** the moon is failing.
 - **Monsters flee the crystal:** its moonlight drives them off, but only nearby.
@@ -97,33 +98,33 @@ What this explains from Chapter 1:
 | **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. |
 | **Mira** | Mage of Hearthwick, raised on the Elder's stories. Hurt most by learning that the Elder hid the truth. |
 | **The Elder** | Knows that the crystal harms the moon. Kept quiet out of fear for the village. |
-| **Kestrel** (working name) | Ranger from the harbor who joins in Chapter 2. Fast, with poison and slowing arrows. Distrusts crystals after what happened to the tide. |
+| **Kestrel** (working name) | Ranger from the harbor who joins in Chapter 1. Fast, with poison and slowing arrows. Distrusts crystals after what happened to the tide. |
 | **Veyra** (working name) | The last Keeper, and the final boss. Began by wanting to heal the moon, but now wants to hold all its light. |
 
-## Chapter 1: The Stolen Light
+## Prologue: The Stolen Light
 
 Finished. The original game, with this new ending:
 
 - After the crystal is returned, it flickers and dims. The Elder is frightened but avoids Mira's questions.
-- "The End" becomes "End of Chapter 1". The closing text must no longer say that the monsters are gone for good.
+- "The End" becomes "End of the Prologue". The closing text must no longer say that the monsters are gone for good.
 - A messenger arrives from the harbor: the sea has stopped moving.
-- Monsters return to the forest and cave, and players can keep exploring until Chapter 2 is ready.
+- Monsters return to the forest and cave, and players can keep exploring until Chapter 1 is ready.
 
-## Chapter 2: The Broken Tide
+## Chapter 1: The Broken Tide
 
 - **Places:** coast road, Tidefall harbor (working name), stranded ships, sea cave.
 - **Story:** without a strong moon there are no tides, so the harbor's boats are stuck and food is running out. Kestrel guides the party through the sea cave to the harbor's own "Moon Crystal", which should not exist if Hearthwick has the only one.
 - **Boss:** a second corrupted guardian. Its last words are a plea: "Bring... it... home."
 - **Ends with:** two shards that glow when brought together, and point toward the mountain.
 
-## Chapter 3: The Silent Mountain
+## Chapter 2: The Silent Mountain
 
 - **Places:** snowy pass, Frosthollow village (working name), frozen archive.
 - **Story:** the villagers never leave their shard's light, and the night outside has become deadly. The archive reveals what the Keepers did, and holds a letter from the Elder proving that he knew.
 - **Boss:** the Archive Warden, which guards the truth.
 - **Ends with:** Mira's quarrel with the Elder, the third shard, and Veyra's arrival. Veyra takes all three shards.
 
-## Chapter 4: The Moon Temple
+## Chapter 3: The Moon Temple
 
 - **Places:** darkened Hearthwick, temple road, Moon Temple.
 - **Story:** with every shard gone, the villages must defend themselves. People helped in earlier chapters and side quests come to their aid. The Elder admits the truth.
