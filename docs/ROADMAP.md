@@ -45,6 +45,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Trees (generated):** three trees, a pine and a bush
 - [x] **Walking characters (generated):** first version of all nine Chapter 1 characters
 - [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites
+- [ ] **One pixel size:** scenery images at 36 pixels per tile, to match the characters (the ground is done)
 - [x] **Closer camera:** maps are shown 1.5 times larger, so that characters can have their battle size
 - [x] **Village and forest items (generated)**
 - [ ] **Cave items and furniture (generated)**

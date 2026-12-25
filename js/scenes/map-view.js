@@ -32,7 +32,10 @@ export function drawMap() {
     if (isPerson(a.id)) {
       const { sheet, w, h } = personSheet(a.id), size = h === 64 ? 2 / ZOOM : 2, step = a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] : 0;
       ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w * size / 2, y + 46 - h * size, w * size, h * size);   // sheets with 64x64 frames appear as large as in battle
-    } else ctx.drawImage(objectImage(a.id), x + 24 - OBJECT.w, y + 46 - OBJECT.h * 2 + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), OBJECT.w * 2, OBJECT.h * 2);
+    } else {
+      const image = objectImage(a.id), size = scaleOf(image, OBJECT.w), w = image.width * size, h = image.height * size;
+      ctx.drawImage(image, x + 24 - w / 2, y + 46 - h + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), w, h);
+    }
   });
   if (m.leaves) drawLeaves(cx, cy);
   if (m.dark && !m.safe?.()) {
@@ -47,11 +50,14 @@ export function drawMap() {
   if (banner > 0 && !game.busy) { ctx.globalAlpha = Math.min(1, banner / 30); panel(8, 8, 300, 52); write(m.name, 158, 41, { align:'center' }); ctx.globalAlpha = 1; }
 }
 
+// Images drawn at 36 pixels per tile are 1.5 times as wide as their size in the code. They appear at exactly twice their size, like the characters.
+const scaleOf = (image, w) => image.width > w ? 2 / ZOOM : 2;
+
 function drawScenery({ kind, x, y }, cx, cy) {
-  const { w, h, tiles = 1, flat } = SCENERY[kind], left = (x + tiles / 2) * T - w - cx, top = (y + 1) * T - h * 2 - cy;
+  const { w, h, tiles = 1, flat } = SCENERY[kind], left = (x + tiles / 2) * T - w - cx, top = (y + 1) * T - h * 2 - cy, image = sceneryImage(kind), size = scaleOf(image, w);
   if (left > VW || left + w * 2 < 0 || top > VH || top + h * 2 < 0) return;
   if (tiles === 1 && !flat) { ctx.fillStyle = 'rgba(20,20,30,.28)'; ctx.beginPath(); ctx.ellipse(left + w, top + h * 2 - 4, w * .8, 7, 0, 0, 7); ctx.fill(); }
-  ctx.drawImage(sceneryImage(kind), left, top, w * 2, h * 2);
+  ctx.drawImage(image, snap(left + w - image.width * size / 2), snap(top + h * 2 - image.height * size), image.width * size, image.height * size);
 }
 
 // Leaves drifting down. They move with the map, and wrap around at the edges of the screen.

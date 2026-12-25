@@ -5,7 +5,7 @@ A short RPG Maker-style browser game: top-down maps, villagers, message windows,
 See `README.md` for the controls and folder overview.
 
 - `docs/ROADMAP.md`: planned work and the full story. Read it before adding features, areas or dialogue, and tick off finished items.
-- `docs/ART_GUIDE.md`: style, image sizes and prompts. Read it before making or changing art.
+- `docs/ART_GUIDE.md`: matching rules, style, image sizes and prompts. Read it before making or changing art, and update it before changing how large images are shown.
 
 ## Commands
 
@@ -30,7 +30,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **Loop:** `js/main.js` calls `tick()` 60 times a second and `draw()` every frame. Durations are counted in ticks.
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
-- **Screen:** 816x624. Maps are drawn at 24 pixels per tile and laid out in tiles of 48; the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges that by 1.5. Walking sheets with 64x64 frames appear at twice their size, exactly as large as in battle.
+- **Screen:** 816x624. Maps are laid out in tiles of 48, which the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges to 72. All art except portraits is shown at twice its size, so a tile is 36 pixels of art. Sizes in `SCENERY` and the code-drawn scenery still use 24 pixels per tile; images may have that size or 1.5 times as much, which is the new standard.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
 
 ## Story state

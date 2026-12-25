@@ -27,28 +27,72 @@ Tiles must join seamlessly, which image generators do poorly. Code-drawn version
 | Moonlight and crystal | `#fdf3cf` `#bff0ff` `#6fb8f0` |
 | Shadow magic | `#4a4560` `#6a6388` `#b06aff` |
 
+## Matching rules
+
+Every new image must look like part of the same game as the finished ones. These rules apply to all images. If another section or a prompt seems to disagree, ask the user.
+
+**1. Follow the approved image.** Open the reference for the type before starting, and compare with it before finishing:
+
+| Making | Reference |
+| --- | --- |
+| Walking sheet of a hero | The hero's own battle sheet and portrait |
+| Walking sheet of anyone else | `heroes/arin.png` and `heroes/mira.png` for size, build and finish, and the character's portrait if there is one |
+| Battle sheet | The hero's portrait, and `heroes/arin.png` |
+| Portrait | `portraits/arin.png` and `portraits/mira.png` |
+| Monster | `monsters/slime.png`, or `monsters/golem.png` for a boss |
+| Building, item, furniture, plant | The approved design in `assets/scenery/`, and `heroes/arin.png` for pixel size, outline and amount of detail |
+
+**2. One size for people.** The same person has the same size and build everywhere they appear at full length:
+
+| | Pixels |
+| --- | --- |
+| Adult, standing, from hair to soles | 60 (57 to 62 for different people) |
+| Lily | About 48 |
+| Adult head, from the top of the hair to the chin | About 18 tall and 21 to 23 wide, so a body is a little over three heads tall |
+
+**3. Same pixels.** Everything except portraits is shown at twice its size. Draw at the final size in the table under "Files". One pixel of the drawing is one pixel of the file: no larger blocks, no half pixels, no smoothing. Only a large generated original is shrunk, once, and then cleaned up by hand. Never enlarge or shrink a finished sprite to make another image; redraw it.
+
+**4. Same finish.**
+
+- Outline: 1 pixel, dark purple-black (`#1c1628` or very close), around the whole shape. Never pure black.
+- At most 32 colors for each image, or 64 for backgrounds and portraits.
+- Each material has a shadow, a middle and a light tone, with the light from the upper left.
+- Same amount of detail as the reference: not simpler, not busier.
+
+**5. Same person, same design.** The portrait decides the face, hair and outfit, the battle sheet decides the size and build, and the walking sheet follows both. Reuse the exact colors of the earlier image.
+
+**6. Only the user approves.** An image is finished when the user says so, not when it passes the checks. Until then it is a draft, and no other image may be based on it.
+
+**7. Test one first.** For a new type, size or style, make one image and let the user approve it in the game before making the rest. Do not choose a new size yourself: if one does not work, stop and ask. An agreed change goes into this guide before any new image is made.
+
+**8. Compare at game size.** Put the new image beside its reference at the size shown in the game, on grass (`#5ba84c`). If it is clear which one is new, it is not finished.
+
 ## Files
 
 | Type | Final size | Shown at | Folder | Background |
 | --- | --- | --- | --- | --- |
-| Portrait | 96x96 | 192x192 | `assets/portraits/` | Transparent |
+| Portrait | 192x192 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
-| House | 112x100 | 336x300 | `assets/scenery/` | Transparent |
-| Shop | 136x100 | 408x300 | `assets/scenery/` | Transparent |
-| Tree, pine | 48x56 | 144x168 | `assets/scenery/` | Transparent |
-| Bush | 32x28 | 96x84 | `assets/scenery/` | Transparent |
-| Item or furniture | See "Items and furniture" | 3 times its size | `assets/scenery/` | Transparent |
+| House | 168x150 | 336x300 | `assets/scenery/` | Transparent |
+| Shop | 204x150 | 408x300 | `assets/scenery/` | Transparent |
+| Tree, pine | 72x84 | 144x168 | `assets/scenery/` | Transparent |
+| Bush | 48x42 | 96x84 | `assets/scenery/` | Transparent |
+| Item or furniture | See "Items and furniture" | Twice its size | `assets/scenery/` | Transparent |
 | Walking sheet | 192x256 (3x4 frames of 64x64) | 128x128 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 
-Characters, monsters, portraits and backgrounds are shown at exactly twice their size. Everything in `assets/scenery/` is shown at 3 times its size, because the camera is closer on the maps.
+Everything except portraits is shown at exactly twice its size, so all art has the same pixel size on screen. On the maps, one tile is 36x36 pixels.
+
+Portraits are the only exception. They appear in windows, never beside the sprites, so they have twice the resolution and are shown at their actual size. The first portraits are 96x96; the game accepts both.
+
+The first images in `assets/scenery/` were made for 24 pixels per tile (a house was 112x100) and look coarser than the characters. They are being replaced, and the game accepts both sizes until then. Always use the sizes in this guide, not the size of an older file.
 
 - PNG files with lowercase names that match the game's ids, such as `golem.png`. Expressions add a suffix: `mira-happy.png`.
 - Generators usually produce large images. Save the originals in `assets/raw/` and do not commit them.
-- To finish an image: crop it, remove the background, shrink it to the final size with nearest-neighbor scaling, and reduce it to about 32 colors (64 for backgrounds). Edges must be fully solid or fully transparent.
+- To finish an image: crop it, remove the background, shrink it to the final size with nearest-neighbor scaling, and reduce it to at most 32 colors (64 for backgrounds and portraits). Edges must be fully solid or fully transparent.
 - If the tool cannot make transparent images, ask for a flat `#ff00ff` background and remove it afterwards. The prompts below assume this.
 
 ## Adding an image to the game
@@ -118,6 +162,8 @@ Two earlier versions are being replaced: 96x144 (two heads tall, with large blac
 
 **Start from the battle sheet.** For a hero, the standing frame facing left is the idle battle pose (top left of the battle sheet) at the same size, pixel for pixel where possible, with the weapon removed, the hands relaxed and the feet closer together. Draw the other eleven frames to match it. Never resize a finished sprite to make a sheet.
 
+**No walking sheet is approved yet.** The current `assets/characters/arin.png` (192x256) is a draft. Do not start the other characters until the user approves Arin's; it then becomes the reference for all other sheets. Characters without a battle sheet should look like they belong beside him, but each needs their own face, build and posture.
+
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
 | 1: facing the viewer | Feet together | One foot forward | The other foot forward |
@@ -159,14 +205,16 @@ How to make one:
 
 ## Buildings and trees
 
-The map is seen from the front and slightly above. The code-drawn versions in `js/art/scenery.js` show the size and layout. The bottom edge of the image is the ground line, and there is no shadow, because the game draws it.
+The map is seen from the front and slightly above. `assets/raw/layouts/` shows the size and position of every building, plant and item.
+
+**Making the finer version of an approved image:** keep the approved design. Start again from its large original in `assets/raw/` (such as `house-elder.png` or `tree-1.png`), shrink that once to the new size, and clean it up by hand. Do not enlarge the old small file, and do not generate a new design. Remove the magenta background completely, but keep the violet and pink parts of the picture: there must be no holes in a roof or in flowers. The bottom edge of the image is the ground line, and there is no shadow, because the game draws it.
 
 Players walk into the doors, so the door must be in the right place:
 
 | File in `assets/scenery/` | Door, measured from the left |
 | --- | --- |
-| `house-elder.png`, `house-arin.png`, `house-rosa.png` (straw-yellow roof, `#b98a34`), `guard-post.png` (slate-blue roof, `#566680`) | Center at 68 of 112 pixels, about 22 wide and 27 tall |
-| `shop.png` | Center at 68 of 136 pixels, about 22 wide and 27 tall |
+| `house-elder.png`, `house-arin.png`, `house-rosa.png` (straw-yellow roof, `#b98a34`), `guard-post.png` (slate-blue roof, `#566680`) | Center at 102 of 168 pixels, about 33 wide and 40 tall |
+| `shop.png` | Center at 102 of 204 pixels, about 33 wide and 40 tall |
 | `tree-1.png`, `tree-2.png`, `tree-3.png`, `pine.png`, `bush.png` | No door; the trunk or bush is centered |
 
 **The Elder's house:** `house-elder.png`
@@ -193,7 +241,7 @@ The finished `house-elder.png` is the reference image for every other building. 
 
 **Trees:** `tree-1.png`, `tree-2.png`, `tree-3.png`, with `assets/backgrounds/forest.png` as the reference for the leaves and `house-elder.png` for the outline and light
 
-Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees are mixed at random: give them the same size and colors, and vary only the leaf clusters. No single tree should stand out when repeated.
+Trees and bushes stand 36 pixels apart, so neighbors overlap. The three trees are mixed at random: give them the same size and colors, and vary only the leaf clusters. No single tree should stand out when repeated.
 
 > One full round leafy tree for a top-down role-playing game map, seen from the front and slightly above, with a lush green crown in the style of the reference image and a short brown trunk. Upright and symmetrical enough to stand in a tight row. No ground, no shadow. Flat solid #ff00ff background.
 
@@ -209,7 +257,7 @@ Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees ar
 
 These replace the last code-drawn objects. Use `house-elder.png` and `tree-1.png` as references: same pixel size, dark purple-black outline, light from the upper left, warm wood and purple-grey stone.
 
-`assets/raw/items/` holds today's code-drawn version of every item at its exact size and position. (The folder is local only; `js/art/scenery.js` and `js/art/sprites.js` draw the same items.) Improve the drawing, but keep:
+`assets/raw/layouts/` holds today's version of every item, enlarged to the new size. It looks rough because it is only a guide for size and position. (The folder is local only.) Improve the drawing, but keep:
 
 - The image size, and roughly the space the item fills in it. The bottom of the item stays on the same row, because that is where it touches the floor.
 - The view: straight from the front and slightly above, so tops are visible.
@@ -222,55 +270,55 @@ Generate related items together on one image so they match, then cut them out, s
 
 | File | Size | Description |
 | --- | --- | --- |
-| `lamp.png` | 16x44 | Iron street lamp with a warm lit lantern. The lantern stays at the top |
-| `well.png` | 36x46 | Round stone well with a small red shingled roof and a bucket |
-| `barrels.png` | 26x32 | Three stacked wooden barrels with iron bands |
-| `crates.png` | 26x32 | Three stacked wooden crates, the top one with red apples |
-| `logs.png` | 26x24 | Pile of three pieces of firewood, cut ends to the front |
-| `crops.png` | 24x26 | Vegetable bed: leafy green rows in dark soil. Repeats sideways, so the left and right edges must join without a seam |
-| `fence.png` | 24x22 | Wooden picket fence. Repeats sideways like `crops.png`: the rails run to both edges |
-| `sign.png` | 24x30 | Wooden signpost with a few plain marks |
-| `rock.png` | 30x26 | Mossy boulder |
-| `stump.png` | 28x24 | Tree stump with growth rings |
-| `log.png` | 34x22 | Fallen mossy log, cut end to the left |
-| `toadstools.png` | 28x26 | Three red toadstools with white dots |
-| `cave-cliff.png` | 216x66 | Rocky purple-grey cliff with grass on top and a dark cave mouth. The mouth is exactly in the middle, about 27 wide, and reaches the bottom edge. Small ice-blue crystals on both sides of it |
+| `lamp.png` | 24x66 | Iron street lamp with a warm lit lantern. The lantern stays at the top |
+| `well.png` | 54x69 | Round stone well with a small red shingled roof and a bucket |
+| `barrels.png` | 39x48 | Three stacked wooden barrels with iron bands |
+| `crates.png` | 39x48 | Three stacked wooden crates, the top one with red apples |
+| `logs.png` | 39x36 | Pile of three pieces of firewood, cut ends to the front |
+| `crops.png` | 36x39 | Vegetable bed: leafy green rows in dark soil. Repeats sideways, so the left and right edges must join without a seam |
+| `fence.png` | 36x33 | Wooden picket fence. Repeats sideways like `crops.png`: the rails run to both edges |
+| `sign.png` | 36x45 | Wooden signpost with a few plain marks |
+| `rock.png` | 45x39 | Mossy boulder |
+| `stump.png` | 42x36 | Tree stump with growth rings |
+| `log.png` | 51x33 | Fallen mossy log, cut end to the left |
+| `toadstools.png` | 42x39 | Three red toadstools with white dots |
+| `cave-cliff.png` | 324x99 | Rocky purple-grey cliff with grass on top and a dark cave mouth. The mouth is exactly in the middle, about 40 wide, and reaches the bottom edge. Small ice-blue crystals on both sides of it |
 
 **Group 2: cave and treasure**
 
 | File | Size | Description |
 | --- | --- | --- |
-| `chest.png` | 24x30 | Closed wooden treasure chest with gold bands and lock |
-| `chest-open.png` | 24x30 | The same chest, open and empty. The lower half stays in the same place |
-| `spring.png` | 24x30 | Small round stone basin of glowing blue water, low in the image |
-| `crystal.png` | 24x30 | The Moon Crystal: one large, finely cut pale blue gem with a moonlight-yellow heart. The most precious thing in the game. It floats, so nothing is under it |
-| `crystals.png` | 30x34 | Cluster of three ice-blue crystals |
-| `stalagmites.png` | 30x34 | Group of three dark purple-grey stalagmites |
+| `chest.png` | 36x45 | Closed wooden treasure chest with gold bands and lock |
+| `chest-open.png` | 36x45 | The same chest, open and empty. The lower half stays in the same place |
+| `spring.png` | 36x45 | Small round stone basin of glowing blue water, low in the image |
+| `crystal.png` | 36x45 | The Moon Crystal: one large, finely cut pale blue gem with a moonlight-yellow heart. The most precious thing in the game. It floats, so nothing is under it |
+| `crystals.png` | 45x51 | Cluster of three ice-blue crystals |
+| `stalagmites.png` | 45x51 | Group of three dark purple-grey stalagmites |
 
 **Group 3: houses**
 
 | File | Size | Description |
 | --- | --- | --- |
-| `bed.png` | 24x40 | Wooden bed with a white pillow and a blue blanket, seen from above, head at the top |
-| `bed-violet.png`, `bed-rose.png`, `bed-green.png`, `bed-grey.png`, `bed-gold.png` | 24x40 | Exactly `bed.png` with only the blanket recolored |
-| `bookcase.png` | 24x42 | Tall bookcase with colorful books |
-| `ware-shelf.png` | 24x42 | The same case, filled with potion bottles |
-| `dresser.png` | 24x32 | Chest of drawers with small things on top |
-| `stove.png` | 24x40 | Iron stove with a pipe, a copper pot and a visible fire |
-| `cupboard.png` | 24x40 | Kitchen cupboard with cups on a shelf |
-| `table.png` | 26x26 | Small wooden table. A candle is placed on it by the game |
-| `fireplace.png` | 38x40 | Stone fireplace with a wooden mantel and a burning fire |
-| `weapon-rack.png` | 24x42 | Wooden rack with a sword, a spear and a red shield |
-| `toys.png` | 24x22 | Red toy box with toys sticking out |
-| `plant.png` | 22x36 | Leafy plant in a clay pot |
-| `toilet.png` | 20x34 | White toilet with a wooden seat |
-| `basin.png` | 22x40 | White washbasin on a stand under a gold-framed mirror |
-| `tub.png` | 46x30 | Wide wooden bathtub with water and foam |
-| `counter.png` | 24x30 | Shop counter. Repeats sideways, so the edges must join without a seam. The front covers the bottom, with the last row empty as in the layout |
-| `candle.png` | 12x36 | Lit candle on a gold holder. It stands on a table: only rows 3 to 17 are used, and everything below stays empty |
-| `potions.png` | 22x34 | Pink, blue and green potion bottles. They stand on a counter: only rows 5 to 14 are used, and everything below stays empty |
-| `window.png` | 22x22 | Window with red shutters, in a wall: only rows 2 to 18 are used |
-| `banner.png` | 18x23 | Violet wall banner with a golden crescent moon |
+| `bed.png` | 36x60 | Wooden bed with a white pillow and a blue blanket, seen from above, head at the top |
+| `bed-violet.png`, `bed-rose.png`, `bed-green.png`, `bed-grey.png`, `bed-gold.png` | 36x60 | Exactly `bed.png` with only the blanket recolored |
+| `bookcase.png` | 36x63 | Tall bookcase with colorful books |
+| `ware-shelf.png` | 36x63 | The same case, filled with potion bottles |
+| `dresser.png` | 36x48 | Chest of drawers with small things on top |
+| `stove.png` | 36x60 | Iron stove with a pipe, a copper pot and a visible fire |
+| `cupboard.png` | 36x60 | Kitchen cupboard with cups on a shelf |
+| `table.png` | 39x39 | Small wooden table. A candle is placed on it by the game |
+| `fireplace.png` | 57x60 | Stone fireplace with a wooden mantel and a burning fire |
+| `weapon-rack.png` | 36x63 | Wooden rack with a sword, a spear and a red shield |
+| `toys.png` | 36x33 | Red toy box with toys sticking out |
+| `plant.png` | 33x54 | Leafy plant in a clay pot |
+| `toilet.png` | 30x51 | White toilet with a wooden seat |
+| `basin.png` | 33x60 | White washbasin on a stand under a gold-framed mirror |
+| `tub.png` | 69x45 | Wide wooden bathtub with water and foam |
+| `counter.png` | 36x45 | Shop counter. Repeats sideways, so the edges must join without a seam. The front covers the bottom, with the last row empty as in the layout |
+| `candle.png` | 18x54 | Lit candle on a gold holder. It stands on a table: only rows 5 to 26 are used, and everything below stays empty |
+| `potions.png` | 33x51 | Pink, blue and green potion bottles. They stand on a counter: only rows 8 to 21 are used, and everything below stays empty |
+| `window.png` | 33x33 | Window with red shutters, in a wall: only rows 3 to 27 are used |
+| `banner.png` | 27x35 | Violet wall banner with a golden crescent moon |
 
 > A set of separate objects for a top-down role-playing game map, seen straight from the front and slightly from above, in the style of the reference images: [descriptions]. Each object complete, with generous empty space between them, all at the same pixel size. No ground, no shadow, no glow. Flat solid #ff00ff background.
 
@@ -280,6 +328,7 @@ Generate related items together on one image so they match, then cut them out, s
 - [ ] A walking character beside its battle sprite is clearly the same person, with the same proportions
 - [ ] Items that repeat sideways join without a seam
 - [ ] The character has the same hair and clothing colors in the portrait, in battle and on the map
+- [ ] It follows all eight matching rules, and was compared with its reference at game size
 - [ ] All images look as if one artist made them
 - [ ] Pixels are square and even, with no blurry or half-transparent edges
 - [ ] The image is clear at its size in the game, not just when enlarged
@@ -290,13 +339,15 @@ Generate related items together on one image so they match, then cut them out, s
 
 - **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** new walking sheets, starting with Arin's, then groups 2 and 3 of the items and furniture. Chapter 2 images follow once its plan is agreed.
+- **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
+- **Waiting for approval:** Arin's walking sheet.
+- **Planned next:** the other eight walking sheets, once Arin's is approved, then groups 2 and 3 of the items and furniture. Chapter 2 images follow once its plan is agreed.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
 
-1. Read this file and `AGENTS.md`.
-2. Make only the images the user asks for, and save the finished files in the folders above. Do not replace finished images unless asked.
+1. Read this file and `AGENTS.md`. The matching rules come first.
+2. Say which reference images you used. Make only the images the user asks for, and save the finished files in the folders above. Do not replace finished images unless asked.
 3. Do not change game code; adding images to the game is a separate step.
 4. Go through the review checklist, and report anything that does not pass.
 5. Do not commit until the user has approved the images.

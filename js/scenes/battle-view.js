@@ -61,7 +61,10 @@ function drawPlate(h, i) {
   panel(x, y, w, 60);
   if (active || chosen) { ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 3; ctx.strokeRect(x + 4, y + 4, w - 8, 52); }
   ctx.globalAlpha = h.hp > 0 ? 1 : .4;
-  if (portrait) ctx.drawImage(portrait, 26, 8, 50, 50, x + 7, y + 5, 50, 50);
+  if (portrait) {   // the face; portraits are 96x96 or 192x192
+    const k = portrait.width / 96; ctx.imageSmoothingEnabled = k > 1;
+    ctx.drawImage(portrait, 26 * k, 8 * k, 50 * k, 50 * k, x + 7, y + 5, 50, 50); ctx.imageSmoothingEnabled = false;
+  }
   else { const { sheet, w:frame } = personSheet(h.id); ctx.drawImage(sheet, (frame - 24) / 2, 0, 24, 24, x + 8, y + 5, 48, 48); }
   ctx.globalAlpha = 1;
   const statuses = statusesOf(h).map(id => STATUSES[id].label).join(', ');
