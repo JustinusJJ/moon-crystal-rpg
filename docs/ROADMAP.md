@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phase 1 is finished, and so is the code-drawn half of Phase 2: battles, maps, characters and effects. What remains of Phase 2 is optional: generated buildings and trees. Chapter 2 is next.
+Phase 1 is finished, and so is the code-drawn half of Phase 2: battles, maps, characters and effects. The village buildings are generated images too. What remains of Phase 2 is optional: generated trees. Chapter 2 is next.
 
 ## Order of work
 
@@ -41,7 +41,8 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Forest (code-drawn):** the same upgrade, with pines, rocks, a cliff around the cave mouth and drifting leaves
 - [x] **Cave and house interiors (code-drawn):** the same upgrade, with rock walls, glowing crystals, furniture and candlelight
 - [x] **Homes for everyone:** bedrooms and bathrooms in every house, plus Rosa's house and the guard post
-- [ ] **Buildings and trees (generated):** replace the code-drawn ones
+- [x] **Buildings (generated):** all five in the village
+- [ ] **Trees (generated):** three trees, a pine and a bush
 - [x] **Walking characters (generated):** all nine Chapter 1 characters
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six Chapter 1 enemies

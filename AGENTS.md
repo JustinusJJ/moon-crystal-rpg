@@ -1,6 +1,6 @@
 # The Moon Crystal: guide for AI agents
 
-A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and side-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Maps and effects are drawn in code; portraits, walking characters, monsters, heroes in battle, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
+A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and side-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Maps and effects are drawn in code; portraits, walking characters, village buildings, monsters, heroes in battle, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
 
 See `README.md` for the controls and folder overview.
 
@@ -63,7 +63,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 2.
 
-**Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg`, walking sheets (`characters/`) to the sprite, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
+**Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg`, walking sheets (`characters/`) to the sprite, `scenery/` images to the kind in `SCENERY`, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
 
 **Item or skill:** add it to `js/data/`. Goods for sale are listed in `SHOP`. Heroes learn the skills listed in `js/data/heroes.js`, as `[skill, level]`.
 

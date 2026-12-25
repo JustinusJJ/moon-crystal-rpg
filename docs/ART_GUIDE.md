@@ -36,7 +36,8 @@ Tiles must join seamlessly, which image generators do poorly. Code-drawn version
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
 | House | 112x100 | 224x200 | `assets/scenery/` | Transparent |
 | Shop | 136x100 | 272x200 | `assets/scenery/` | Transparent |
-| Tree | 48x56 | 96x112 | `assets/scenery/` | Transparent |
+| Tree, pine | 48x56 | 96x112 | `assets/scenery/` | Transparent |
+| Bush | 32x28 | 64x56 | `assets/scenery/` | Transparent |
 | Walking sheet | 96x144 (3x4 frames of 32x36) | 64x72 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
@@ -156,7 +157,7 @@ Players walk into the doors, so the door must be in the right place:
 | --- | --- |
 | `house-elder.png`, `house-arin.png`, `house-rosa.png` (straw-yellow roof, `#b98a34`), `guard-post.png` (slate-blue roof, `#566680`) | Center at 68 of 112 pixels, about 22 wide and 27 tall |
 | `shop.png` | Center at 68 of 136 pixels, about 22 wide and 27 tall |
-| `tree-1.png`, `tree-2.png`, `tree-3.png` | No door; the trunk is centered |
+| `tree-1.png`, `tree-2.png`, `tree-3.png`, `pine.png`, `bush.png` | No door; the trunk or bush is centered |
 
 **The Elder's house:** `house-elder.png`
 
@@ -180,9 +181,19 @@ The finished `house-elder.png` is the reference image for every other building. 
 
 > The same kind of house and view as the reference image, but wider. Teal roof (#2f7f86), a red and cream striped awning over a wooden door in the exact center, one flower-box window on each side, and a wooden sign with a picture of a pink potion bottle on the roof. No letters. No ground, no shadow, no goods around it. Flat solid #ff00ff background.
 
-**Trees:** `tree-1.png`, `tree-2.png`, `tree-3.png`, with `assets/backgrounds/forest.png` as the reference
+**Trees:** `tree-1.png`, `tree-2.png`, `tree-3.png`, with `assets/backgrounds/forest.png` as the reference for the leaves and `house-elder.png` for the outline and light
+
+Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees are mixed at random: give them the same size and colors, and vary only the leaf clusters. No single tree should stand out when repeated.
 
 > One full round leafy tree for a top-down role-playing game map, seen from the front and slightly above, with a lush green crown in the style of the reference image and a short brown trunk. Upright and symmetrical enough to stand in a tight row. No ground, no shadow. Flat solid #ff00ff background.
+
+**Pine:** `pine.png`, mixed with the trees in the forest
+
+> One full pine tree for a top-down role-playing game map, seen from the front and slightly above, with layered blue-green branches and a short brown trunk, in the style of the reference image. Upright and symmetrical enough to stand in a tight row. No ground, no shadow. Flat solid #ff00ff background.
+
+**Bush:** `bush.png`, which stands in rows along the edges of the maps
+
+> One low, round, dense leafy bush for a top-down role-playing game map, seen from the front and slightly above, with the same leaves and greens as the reference trees. No trunk, flowers or berries. Symmetrical enough to form a hedge when repeated. No ground, no shadow. Flat solid #ff00ff background.
 
 ## Review checklist
 
@@ -196,9 +207,9 @@ The finished `house-elder.png` is the reference image for every other building. 
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, the Elder's house, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, all five village buildings, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** the other buildings, then trees.
+- **Planned next:** trees, the pine and the bush.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
