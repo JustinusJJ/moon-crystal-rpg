@@ -1,6 +1,6 @@
 # The Moon Crystal: guide for AI agents
 
-A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and side-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. Maps and effects are drawn in code; portraits, walking characters, village buildings, monsters, heroes in battle, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
+A short RPG Maker-style browser game: top-down maps, villagers, message windows, random encounters and side-view party battles. Plain JavaScript modules on a canvas, with no framework, dependencies or build step. The ground, rooms, props and effects are drawn in code; portraits, walking characters, village buildings, trees, monsters, heroes in battle, battle backgrounds and the title screen are images. "RPG Maker-style" describes the look and feel; the project does not use RPG Maker.
 
 See `README.md` for the controls and folder overview.
 

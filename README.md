@@ -32,7 +32,7 @@ The menu also has a Quests page that tells you what to do next. Save from the me
 
 ## Project structure
 
-The game is plain JavaScript. Its music, sound effects and most of its art are made in code; the images were generated with Codex.
+The game is plain JavaScript. Its music, sound effects and part of its art are made in code; the images were generated with Codex.
 
 | Path | Contents |
 | --- | --- |
@@ -45,7 +45,7 @@ The game is plain JavaScript. Its music, sound effects and most of its art are m
 | `js/maps/` | One file per area: tiles, exits, characters and story events |
 | `js/scenes/` | Title, map, battle, menu and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters, monsters, backgrounds and image loading |
-| `assets/` | Portraits, walking characters, buildings, monsters, hero battle poses, battle backgrounds and the title screen |
+| `assets/` | Portraits, walking characters, buildings, trees, monsters, hero battle poses, battle backgrounds and the title screen |
 | `tests/` | Map, image, music, save and battle checks, and a bot that plays Chapter 1 |
 
 To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md`, which contains story spoilers.

@@ -207,9 +207,9 @@ Trees and bushes stand 24 pixels apart, so neighbors overlap. The three trees ar
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, all five village buildings, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, the walking sheets of all nine Chapter 1 characters, all five village buildings, the trees, pine and bush, the battle sheets of Arin and Mira, all six Chapter 1 monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of Chapter 1" card shows the same image, darkened.
-- **Planned next:** trees, the pine and the bush.
+- **Planned next:** nothing more for Chapter 1. Chapter 2 images follow once its plan is agreed.
 - **Chapters 2-4:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent
