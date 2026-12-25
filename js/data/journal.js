@@ -39,7 +39,7 @@ export const PLACES = {
 
 // Added when they are first met in battle
 export const MONSTERS = {
-  slime:{ notes:() => list('Soft. Surprisingly rude.', beaten('slime') >= 5 && 'They bounce higher when they are scared.') },
+  slime:{ notes:() => list('I learned to swing a sword on these. Still rude.', beaten('slime') >= 5 && 'They bounce higher when they are scared.') },
   bat:{ notes:() => list('Quicker than me. Gives up quickly, too.') },
   mushroom:{ notes:() => list('Looks angry. Is angry.', game.state.journal.monsters.mushroom?.tried.includes('fire') && mira('Smells delicious when it burns.')) },
   skeleton:{ notes:() => list('Still on duty, whoever it was.') },

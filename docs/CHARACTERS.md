@@ -17,6 +17,8 @@ Everything marked **planned** is a design and is not in the game yet. Numbers in
 | **On the map** | Moves heavy things (planned) | Lights dark places | Finds hidden paths and chests (planned) |
 | **In one line** | "Stay behind me." | "I have an idea." | "Something is wrong here." |
 
+**Starting level:** Arin and Mira start at level 3, because both have trained for years. Arin therefore knows Cover from the first fight. The forest monsters are the ones they practiced on, and stay easy. The cave is the first real danger. The prologue ends around level 6. Skill levels in the tables below are when a skill is learned; anything up to the starting level is known from the beginning.
+
 ## Rules for every hero
 
 1. **One job, one mechanic.** Each hero has a mechanic that nobody else has. A new skill should support it.
@@ -147,4 +149,4 @@ The party, menus and battles fit three heroes, so a fourth would need a way to s
 - Skills can now deal damage, heal one ally, use an element and cause a status. The rules for Cover are in `js/scenes/battle.js` and those for Heat in `js/heat.js`. Counter, Last Stand, Mark and healing the whole party still need new rules.
 - Heat shows as three flames next to Mira's name. Mark needs a sign next to its enemy.
 - Such effects end with the battle, so saves do not change.
-- Raise enemy strength together with new skills, and teach the test bot to use them so that the balance can be measured. The aim for the prologue: careful players almost never lose, and careless ones who skip the shop lose in about one game out of five.
+- Raise enemy strength together with new skills, and teach the test bot to use them so that the balance can be measured. The aim for the prologue: careful players almost never lose, and careless ones who skip the shop lose in about one game out of four or five.

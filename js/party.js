@@ -4,7 +4,7 @@ import { ITEMS } from './data/items.js';
 import { HEROES } from './data/heroes.js';
 
 export function newHero(id) {
-  const h = { id, lv:1, exp:0, weapon:HEROES[id].weapon, armor:HEROES[id].armor };
+  const h = { id, lv:HEROES[id].level, exp:0, weapon:HEROES[id].weapon, armor:HEROES[id].armor };
   h.hp = stat(h, 'hp'); h.mp = stat(h, 'mp'); return h;
 }
 
