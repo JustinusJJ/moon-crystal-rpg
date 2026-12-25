@@ -4,14 +4,15 @@ const MAX_FRAMES = 400000;
 const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
 
-export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, onFrame, tour = ['Quests', 'Save'], goal, until }) {
+// A careless player never guards, and heals late.
+export async function playGame(api, { chapter = 'crystal', buysGear, careless, startFrom, onFrame, tour = ['Quests', 'Save'], goal, until }) {
   const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage, questAt, title } = api;
   const press = key => pressed.add(key);
   const health = h => h.hp / stat(h, 'hp');
   const owns = id => game.state.party.some(h => h.weapon === id || h.armor === id);
-  const result = { fights:0, gameOvers:0, bossLevel:0, frames:0 };
+  const result = { fights:0, gameOvers:0, bossLevel:0, bossHealth:0, knockouts:0, frames:0 };
   const unseen = [...tour];   // menu pages to open once
-  let plan = {}, pickedCaster = false;
+  let plan = {}, pickedCaster = false, noItemFor = null;   // noItemFor: the other hero already took the last one
 
   // Move the cursor to the first matching entry and confirm it, or back out
   function select(menu, match) {
@@ -63,11 +64,17 @@ export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, 
 
   function planTurn() {
     const { party, bag } = game.state, { active:hero, foes } = game.battle, mira = hero.id === 'mira';
-    const hurt = party.find(h => h.hp > 0 && health(h) < .45), fallen = party.find(h => h.hp <= 0);
-    if (fallen && bag.herb) return { command:'Item', use:'Revive Herb', ally:fallen };
-    if (foes.some(f => f.charge)) return { command:'Guard' };
+    const hurt = party.find(h => h.hp > 0 && health(h) < (careless ? .25 : .45)), fallen = party.find(h => h.hp <= 0);
+    if (fallen && bag.herb && noItemFor !== hero) return { command:'Item', use:'Revive Herb', ally:fallen };
+    // Arin covers Mira from big hits and when Mira is weak
+    const ward = party.find(h => h !== hero && h.hp > 0 && h.id === 'mira'), covered = !careless && party.some(h => h.id === 'arin' && h.hp > 0 && h.lv >= 2 && h.mp >= 3);
+    const charge = !careless && foes.some(f => f.charge);
+    if (!mira && covered && ward && (charge || health(ward) < .45)) return { command:'Skill', use:'Cover', ally:ward };
+    if (charge && !(mira && covered)) return { command:'Guard' };
+    const hot = mira && game.battle.heat.get(hero) >= 3;   // time to turn the Heat into a strong Heal
+    if (hot && !careless && hero.mp >= 4 && party.some(h => h.hp > 0 && health(h) < .75)) return { command:'Skill', use:'Heal', ally:party.filter(h => h.hp > 0).sort((a, b) => health(a) - health(b))[0] };
     if (hurt && mira && hero.mp >= 4) return { command:'Skill', use:'Heal', ally:hurt };
-    if (hurt && bag.potion) return { command:'Item', use:'Potion', ally:hurt };
+    if (hurt && bag.potion && noItemFor !== hero) return { command:'Item', use:'Potion', ally:hurt };
     if (hero.mp < (mira ? 9 : 5)) return { command:'Attack' };
     const group = foes.filter(f => f.hp > 0).length > 1 && hero.lv >= 4 && hero.mp > 14;
     return { command:'Skill', use:group ? (mira ? 'Blizzard' : 'Cleave') : (mira ? 'Fire' : 'Power Slash') };
@@ -81,9 +88,11 @@ export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, 
       case 'quest': case 'rest': case 'equipnow': case 'foe': return select(menu, (it, i) => i === (menu.tag === 'foe' ? menu.index : 0));
       case 'shop': { const names = GEAR.filter(id => !owns(id)).map(id => ITEMS[id].name);
         return select(menu, it => !it.off && (names.includes(it.label) || (it.label === 'Potion' && (bag.potion || 0) < 5))); }
-      case 'cmd': plan = planTurn(); if (plan.command === 'Item' && menu.items[3].off) plan = { command:'Attack' };
+      case 'cmd': if (noItemFor !== game.battle.active) noItemFor = null;
+        plan = planTurn(); if (plan.command === 'Item' && menu.items[3].off) plan = { command:'Attack' };
         return select(menu, it => it.label === plan.command);
-      case 'skill': case 'item': return select(menu, it => it.label === plan.use);
+      case 'skill': case 'item': if (menu.tag === 'item' && !menu.items.some(it => it.label === plan.use)) noItemFor = game.battle.active;
+        return select(menu, it => it.label === plan.use);
       case 'menu': if (unseen.length) {
           const page = unseen[0];
           if (menu.items[menu.index].label === page) unseen.shift();
@@ -120,7 +129,7 @@ export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, 
   storage.removeItem('moon-crystal-save');
   if (startFrom) storage.setItem('moon-crystal-save', JSON.stringify(startFrom));   // continue instead of starting a new game
   title();
-  let lastScene = '';
+  let lastScene = '', down = 0;
   // The run ends once the player can walk around again after the last goal
   while (!(game.state && game.scene === 'map' && !game.busy && !ui.length && finished(result))) {
     if (++result.frames > MAX_FRAMES) throw new Error(`Stuck: ${JSON.stringify({ scene:game.scene, busy:game.busy, window:ui[ui.length - 1], state:game.state })}`);
@@ -134,6 +143,10 @@ export async function playGame(api, { chapter = 'crystal', buysGear, startFrom, 
     onFrame?.();
     const { state, scene } = game;
     if (state && (state.gold < 0 || state.party.some(h => h.hp < 0 || h.mp < 0 || h.hp > stat(h, 'hp') || h.mp > stat(h, 'mp')))) throw new Error(`Bad state: ${JSON.stringify(state)}`);
+    if (game.battle) {
+      const fallen = state.party.filter(h => h.hp <= 0).length; result.knockouts += Math.max(0, fallen - down); down = fallen;
+      if (game.battle.foes[0].boss) result.bossHealth = Math.round(100 * state.party.reduce((sum, h) => sum + health(h), 0) / state.party.length);   // how close the boss fight was
+    } else down = 0;
     if (scene !== lastScene) {
       if (scene === 'battle') { result.fights++; if (game.battle.foes[0].boss) result.bossLevel = state.party[0].lv; }
       if (scene === 'over') result.gameOvers++;

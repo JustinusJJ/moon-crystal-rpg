@@ -28,7 +28,7 @@ function drawParty() {
 }
 
 export const bagList = filter => Object.keys(game.state.bag).filter(id => filter(ITEMS[id]));
-export const pickHero = (o = {}) => choose(game.state.party.map(h => ({ label:heroName(h), right:`HP ${h.hp}` })), { x:248, y:300, w:280, tag:'ally', ...o });
+export const pickHero = (o = {}, heroes = game.state.party) => choose(heroes.map(h => ({ label:heroName(h), right:`HP ${h.hp}` })), { x:248, y:300, w:280, tag:'ally', ...o });
 
 export async function openMenu() {
   sfx('ok');

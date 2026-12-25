@@ -4,7 +4,7 @@ import { pressed } from './input.js';
 import { runTasks } from './timing.js';
 import { updateMusic } from './music.js';
 import { ui } from './ui/windows.js';
-import { ctx } from './ui/draw.js';
+import { ctx, canvas } from './ui/draw.js';
 import { title } from './scenes/title.js';
 import { drawCard } from './scenes/cards.js';
 import { updateBattle } from './scenes/battle.js';
@@ -43,5 +43,8 @@ function frame(now) {
   draw(); requestAnimationFrame(frame);
 }
 
-function boot() { requestAnimationFrame(t => { last = t; frame(t); }); run(title); }
+// Hard pixels when the canvas is enlarged; smooth when it is made smaller, because hard pixels would become uneven
+function fitCanvas() { canvas.style.imageRendering = canvas.clientWidth * devicePixelRatio >= canvas.width ? 'pixelated' : 'auto'; }
+
+function boot() { addEventListener('resize', fitCanvas); fitCanvas(); requestAnimationFrame(t => { last = t; frame(t); }); run(title); }
 boot();

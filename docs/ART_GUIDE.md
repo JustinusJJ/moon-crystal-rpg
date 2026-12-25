@@ -50,7 +50,7 @@ Every new image must look like part of the same game as the finished ones. These
 | Lily | About 48 |
 | Adult head, from the top of the hair to the chin | About 18 tall and 21 to 23 wide, so a body is a little over three heads tall |
 
-**3. Same pixels.** Everything except portraits is shown at twice its size. Draw at the final size in the table under "Files". One pixel of the drawing is one pixel of the file: no larger blocks, no half pixels, no smoothing. Only a large generated original is shrunk, once, and then cleaned up by hand. Never enlarge or shrink a finished sprite to make another image; redraw it.
+**3. Same pixels.** Draw at the final size in the table under "Files". One pixel of the drawing is one pixel of the file: no larger blocks, no half pixels, no smoothing. Only a large generated original is shrunk, once, and then cleaned up by hand. Never enlarge or shrink a finished sprite to make another image; redraw it.
 
 **4. Same finish.**
 
@@ -74,17 +74,17 @@ Every new image must look like part of the same game as the finished ones. These
 | Portrait | 192x192 | 192x192 | `assets/portraits/` | Transparent |
 | Monster | 96x96 | 192x192 | `assets/monsters/` | Transparent |
 | Boss | 160x160 | 320x320 | `assets/monsters/` | Transparent |
-| House | 168x150 | 336x300 | `assets/scenery/` | Transparent |
-| Shop | 204x150 | 408x300 | `assets/scenery/` | Transparent |
-| Tree, pine | 72x84 | 144x168 | `assets/scenery/` | Transparent |
-| Bush | 48x42 | 96x84 | `assets/scenery/` | Transparent |
-| Item or furniture | See "Items and furniture" | Twice its size | `assets/scenery/` | Transparent |
-| Walking sheet | 192x256 (3x4 frames of 64x64) | 128x128 per frame | `assets/characters/` | Transparent |
+| House | 168x150 | 252x225 | `assets/scenery/` | Transparent |
+| Shop | 204x150 | 306x225 | `assets/scenery/` | Transparent |
+| Tree, pine | 72x84 | 108x126 | `assets/scenery/` | Transparent |
+| Bush | 48x42 | 72x63 | `assets/scenery/` | Transparent |
+| Item or furniture | See "Items and furniture" | 1.5 times its size | `assets/scenery/` | Transparent |
+| Walking sheet | 192x256 (3x4 frames of 64x64) | 96x96 per frame | `assets/characters/` | Transparent |
 | Hero battle sheet | 288x288 (3x3 poses of 96x96) | 192x192 per pose | `assets/heroes/` | Transparent |
 | Battle background | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 | Title screen | 408x312 | 816x624 | `assets/backgrounds/` | Solid |
 
-Everything except portraits is shown at exactly twice its size, so all art has the same pixel size on screen. On the maps, one tile is 36x36 pixels.
+All art on the maps is shown at 1.5 times its size, and all art in battles at twice its size, so within each scene every pixel is equally large. On the maps, one tile is 36x36 pixels.
 
 Portraits are the only exception. They appear in windows, never beside the sprites, so they have twice the resolution and are shown at their actual size. The first portraits are 96x96; the game accepts both.
 

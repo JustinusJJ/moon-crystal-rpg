@@ -10,11 +10,12 @@ import { ENEMIES } from '../data/enemies.js';
 import { untilOk, msg, choose } from '../ui/windows.js';
 import { title } from './title.js';
 import { bagList, pickHero } from './menu.js';
-import { foeSpots, actorOf, moveBy, jump, approach, goHome, jolt, effect, pop } from './battle-stage.js';
+import { foeSpots, homeOf, actorOf, moveBy, jump, approach, goHome, jolt, effect, pop } from './battle-stage.js';
 import { EFFECT_FRAMES } from './battle-effects.js';
 import { STATUSES } from '../data/statuses.js';
 import { BACKDROPS } from '../art/backdrops.js';
 import { MAPS } from '../maps/index.js';
+import { heatPower, heatUp, coolDown, skillText } from '../heat.js';
 import { hasStatus, tryInflict, countDown } from '../statuses.js';
 
 // Menus open in the upper left corner, and explain the chosen line at the bottom
@@ -35,7 +36,7 @@ export async function battle(ids) {
   sfx('encounter');
   for (let i = 0; i < 2; i++) { await fade(.8, 7); await fade(0, 7); }
   await fade(1, 14);
-  game.battle = { log:'', pops:[], guard:new Set(), active:null, target:-1, ally:-1, shake:0, actors:new Map(), effects:[], statuses:new Map(), foes:lineUp(ids),
+  game.battle = { log:'', pops:[], guard:new Set(), covers:new Map(), heat:new Map(), active:null, target:-1, ally:-1, shake:0, actors:new Map(), effects:[], statuses:new Map(), foes:lineUp(ids),
     backdrop:BACKDROPS[MAPS[game.state.map].backdrop || 'forest'], song:ids.some(id => ENEMIES[id].boss) ? 'boss' : 'battle' };
   game.scene = 'battle';
   const arriving = game.state.party.map((h, i) => { actorOf(h).dx = 300; return moveBy(h, 0, 0, 26 + i * 6, 8); });
@@ -44,19 +45,19 @@ export async function battle(ids) {
   let result = null;
   const outcome = () => game.battle.foes.every(f => f.hp <= 0) ? 'win' : game.state.party.every(h => h.hp <= 0) ? 'lose' : null;
   while (!result) {
-    game.battle.guard.clear(); game.battle.log = '';
+    game.battle.guard.clear(); game.battle.covers.clear(); game.battle.log = '';
     let acts = await inputCommands();
     if (acts === 'escape') {
       if (Math.random() < .7) { await Promise.all([note('The party got away safely!'), ...game.state.party.filter(h => h.hp > 0).map(h => { actorOf(h).flip = true; return moveBy(h, 330, 0, 40, 8); })]); result = 'escape'; break; }
       await note('Could not escape!'); acts = [];
     }
-    acts.forEach(a => { if (a.type === 'guard') game.battle.guard.add(a.by); });
+    acts.forEach(a => { if (isGuarding(a)) game.battle.guard.add(a.by); if (a.type === 'cover') game.battle.covers.set(a.target, a.by); });
     acts.push(...game.battle.foes.filter(f => f.hp > 0).map(f => ({ foe:f })));
-    const speed = a => (a.foe ? a.foe.agi : stat(a.by, 'agi')) * (.8 + Math.random() * .4) * (hasStatus(a.foe || a.by, 'slow') ? STATUSES.slow.speed : 1) + (a.type === 'guard' ? 999 : 0);
+    const speed = a => (a.foe ? a.foe.agi : stat(a.by, 'agi')) * (.8 + Math.random() * .4) * (hasStatus(a.foe || a.by, 'slow') ? STATUSES.slow.speed : 1) + (isGuarding(a) ? 999 : 0);
     acts = acts.map(a => [speed(a), a]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
     for (const a of acts) {
       if ((a.foe || a.by).hp <= 0) continue;
-      if (a.type !== 'guard' && hasStatus(a.foe || a.by, 'slow') && Math.random() < STATUSES.slow.skip) await note(`${a.foe ? a.foe.name : heroName(a.by)} is too slow to act!`);
+      if (!isGuarding(a) && hasStatus(a.foe || a.by, 'slow') && Math.random() < STATUSES.slow.skip) await note(`${a.foe ? a.foe.name : heroName(a.by)} is too slow to act!`);
       else if (a.foe) await foeAct(a.foe); else await heroAct(a);
       result = outcome(); if (result) break;
     }
@@ -71,6 +72,8 @@ export async function battle(ids) {
   game.battle = null; game.scene = 'map'; await fade(0, 20);
   return result;
 }
+
+const isGuarding = a => a.type === 'guard' || a.type === 'cover';
 
 // Battle text; hold the confirm key to speed it up
 async function note(text, frames = 45) { game.battle.log = text; await wait(frames); }
@@ -101,10 +104,12 @@ async function heroCommand(h, acts) {
     if (index === 0) { const target = await pickFoe(); if (target) return { by:h, type:'attack', target }; continue; }
     if (index === 1) {
       const ids = skillsOf(h);
-      const i = await choose(ids.map(id => ({ label:SKILLS[id].name, right:SKILLS[id].mp + ' MP', text:SKILLS[id].text, off:h.mp < SKILLS[id].mp })), { ...MENU, w:340, tag:'skill' });
+      const others = game.state.party.filter(ally => ally !== h && ally.hp > 0);
+      const i = await choose(ids.map(id => ({ label:SKILLS[id].name, right:SKILLS[id].mp + ' MP', text:skillText(SKILLS[id], h), off:h.mp < SKILLS[id].mp || (SKILLS[id].cover && !others.length) })), { ...MENU, w:340, tag:'skill' });
       if (i < 0) continue;
       const skill = SKILLS[ids[i]];
       if (skill.all) return { by:h, type:'skill', skill };
+      if (skill.cover) { const target = others.length > 1 ? await pickAlly(others) : others[0]; if (target) return { by:h, type:'cover', skill, target }; continue; }
       const target = skill.heal ? await pickAlly() : await pickFoe();
       if (target) return { by:h, type:'skill', skill, target }; continue;
     }
@@ -121,10 +126,10 @@ async function pickFoe() {
   game.battle.target = -1; return foes[i];
 }
 
-async function pickAlly() {
+async function pickAlly(allies = game.state.party) {
   game.battle.log = 'Choose an ally';
-  const i = await pickHero({ ...MENU, help:false, w:270, onMove:n => { game.battle.ally = n; } });
-  game.battle.ally = -1; game.battle.log = ''; return game.state.party[i];
+  const i = await pickHero({ ...MENU, help:false, w:270, onMove:n => { game.battle.ally = game.state.party.indexOf(allies[n]); } }, allies);
+  game.battle.ally = -1; game.battle.log = ''; return allies[i];
 }
 
 const vary = n => Math.max(1, Math.round(n * (.88 + Math.random() * .24)));
@@ -157,6 +162,7 @@ async function endRound() {
 async function heroAct(a) {
   const h = a.by, name = heroName(h);
   if (a.type === 'guard') return note(`${name} is guarding.`, 25);
+  if (a.type === 'cover') { h.mp -= a.skill.mp; return note(`${name} covers ${heroName(a.target)}.`, 35); }
   if (a.type === 'item') {
     if (!canUse(a.item, a.target)) return note(`${name} had no need for the ${ITEMS[a.item].name}.`);
     actorOf(h).pose = 'cast'; sfx('heal'); effect('heal', a.target);
@@ -170,7 +176,7 @@ async function heroAct(a) {
   await Promise.all([note(a.skill ? `${name} uses ${skill.name}!` : `${name} attacks!`, 25), magic ? moveBy(h, -36, 0, 12) : approach(h, targets[Math.floor(targets.length / 2)])]);
   if (skill.heal) {
     const works = a.target.hp > 0; if (works) { sfx('heal'); effect('heal', a.target); }
-    await Promise.all([note(works ? `${heroName(a.target)} recovered ${healHero(a.target, healPower(h))} HP.` : 'But it had no effect.'), goHome(h, 24)]); return;
+    await Promise.all([note(works ? `${heroName(a.target)} recovered ${healHero(a.target, healPower(h) * heatPower(h))} HP.` : 'But it had no effect.'), goHome(h, 24)]); if (works) coolDown(h); return;
   }
   if (!magic) actorOf(h).pose = 'attack';
   let elementHit = false;
@@ -178,16 +184,32 @@ async function heroAct(a) {
     const element = elementEffect(skill, f);
     const crit = !skill.magic && Math.random() < .08;
     const base = skill.magic ? stat(h, 'mat') * 2.4 - f.def / 2 : stat(h, 'atk') * 2 - f.def;
-    const dmg = vary(Math.max(1, base) * skill.mult * element.mult * (crit ? 2 : 1));
+    const dmg = vary(Math.max(1, base) * skill.mult * (skill.magic ? heatPower(h) : 1) * element.mult * (crit ? 2 : 1));
     f.hp = Math.max(0, f.hp - dmg); f.flash = 12; jolt(f, -14); effect({ fire:'fire', ice:'ice' }[skill.element] || 'slash', f); pop(dmg, f, crit || element.mult > 1 ? '#ffd86b' : '#fff'); sfx(skill.magic ? 'magic' : 'hit');
     if (crit) game.battle.log = 'Critical hit!';
     if (element.text) { game.battle.log = element.text; elementHit = true; }
   }
   await Promise.all([wait(elementHit ? 50 : 32), goHome(h, 18)]);
+  if (skill.magic) await showHeat(h);
   for (const f of targets) {
     if (f.hp <= 0) { await defeat(f); continue; }
     const status = tryInflict(skill, f); if (status) await note(`${f.name} ${status.text}`, 35);
   }
+}
+
+async function showHeat(h) {
+  const burn = heatUp(h); if (!burn) return;
+  effect('fire', h); pop(burn, h, '#ffb04a'); sfx('hurt'); flinch(h);
+  await note(`${heroName(h)} got burned by too much Heat!`, 45);
+}
+
+// Somebody who covers this hero steps in front of them. Returns who will be hit.
+async function stepIn(h) {
+  const by = game.battle.covers.get(h);
+  if (!by || by.hp <= 0) return h;
+  const [x, y] = homeOf(by), [tx, ty] = homeOf(h);
+  await Promise.all([note(`${heroName(by)} steps in front of ${heroName(h)}!`, 30), moveBy(by, tx - 44 - x, ty + 3 - y, 10, 6)]);
+  return by;
 }
 
 async function foeAct(f) {
@@ -196,6 +218,7 @@ async function foeAct(f) {
   else if (f.boss && Math.random() < .25) { f.charge = true; effect('gather', f); return note(`${f.name} is gathering its power... Guard!`, 60); }
   else if (f.boss && Math.random() < .3) { mult = .75; targets = alive; await Promise.all([note(`${f.name} shakes the earth!`, 30), jump(f, 40)]); game.battle.shake = 24; }
   else { normal = true; await Promise.all([note(`${f.name} attacks!`, 25), approach(f, targets[0])]); }
+  const aimed = targets[0]; if (targets !== alive) targets = [await stepIn(aimed)];
   for (const h of targets) {
     const dmg = Math.ceil(vary(Math.max(4, f.atk * 2 - stat(h, 'def')) * mult) / (game.battle.guard.has(h) ? 2 : 1));
     h.hp = Math.max(0, h.hp - dmg); if (f.boss) game.battle.shake = 12; sfx('hurt');
@@ -205,7 +228,7 @@ async function foeAct(f) {
     if (h.hp <= 0) game.battle.statuses.delete(h);
     const status = normal && tryInflict(f, h); if (status) await note(`${heroName(h)} ${status.text}`, 35);
   }
-  await goHome(f);
+  await Promise.all([goHome(f), targets[0] !== aimed && goHome(targets[0])]);
 }
 
 async function flinch(h) { const a = actorOf(h); a.pose = 'hurt'; await wait(24); a.pose = null; }

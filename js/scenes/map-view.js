@@ -1,7 +1,7 @@
 import { W, H, T, DIRS, clamp } from '../utils.js';
 import { game } from '../state.js';
 import { MAPS } from '../maps/index.js';
-import { ctx, write } from '../ui/draw.js';
+import { ctx, write, DENSITY } from '../ui/draw.js';
 import { ui } from '../ui/windows.js';
 import { questAt, questReached } from '../quests.js';
 import { OBJECT, isPerson, personSheet, objectImage } from '../art/sprites.js';
@@ -13,8 +13,9 @@ import { makeCanvas } from '../art/pixels.js';
 import { player, actors, timeOnMap } from './map.js';
 
 // How close the camera is. Maps are laid out at 48 pixels per tile and enlarged by this; VW and VH are the part that fits on the screen.
-const ZOOM = 1.5, VW = W / ZOOM, VH = H / ZOOM;
-const snap = n => Math.round(n * ZOOM) / ZOOM;   // whole pixels on the screen, so that nothing shimmers
+const ZOOM = 1.125, VW = W / ZOOM, VH = H / ZOOM;
+const ART = T / 36;   // size of one pixel of the art, which has 36 pixels per tile. ART * ZOOM * DENSITY must be a whole number (now 3).
+const snap = n => Math.round(n * ZOOM * DENSITY) / (ZOOM * DENSITY);   // whole pixels on the screen, so that nothing shimmers
 
 export function drawMap() {
   const m = MAPS[game.state.map], mw = m.tiles[0].length * T, mh = m.tiles.length * T;
@@ -32,8 +33,8 @@ export function drawMap() {
     if (a.id === 'golem') return drawGolem(x, y);
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 24, y + 42, 18, 6, 0, 0, 7); ctx.fill();
     if (isPerson(a.id)) {
-      const { sheet, w, h } = personSheet(a.id), size = h === 64 ? 2 / ZOOM : 2, step = a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] : 0;
-      ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w * size / 2, y + 46 - h * size, w * size, h * size);   // sheets with 64x64 frames appear as large as in battle
+      const { sheet, w, h } = personSheet(a.id), size = h === 64 ? ART : 2, step = a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] : 0;
+      ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w * size / 2, y + 46 - h * size, w * size, h * size);   // sheets with 64x64 frames have the same pixel size as the other map art
     } else {
       const image = objectImage(a.id), size = scaleOf(image, OBJECT.w), w = image.width * size, h = image.height * size;
       if (a.id === 'crystal' && questAt('crystal', 'done')) ctx.globalAlpha = .55 + Math.sin(game.ticks / 40) * .1;   // its light is failing
@@ -79,8 +80,8 @@ function drawNight(px, py) {
   ctx.fillRect(0, 0, VW, VH);
 }
 
-// Images drawn at 36 pixels per tile are 1.5 times as wide as their size in the code. They appear at exactly twice their size, like the characters.
-const scaleOf = (image, w) => image.width > w ? 2 / ZOOM : 2;
+// Images drawn at 36 pixels per tile are 1.5 times as wide as their size in the code. They have the same pixel size as the characters.
+const scaleOf = (image, w) => image.width > w ? ART : 2;
 
 function drawScenery({ kind, x, y }, cx, cy) {
   if (kind === 'window' && !questReached('crystal', 'done')) kind = 'window-night';

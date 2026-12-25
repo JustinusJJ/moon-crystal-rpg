@@ -14,5 +14,4 @@ body {
 canvas {
   display: block;
   width: min(100vw, calc((100vh - 40px) * 816 / 624));
-  image-rendering: pixelated;
 }

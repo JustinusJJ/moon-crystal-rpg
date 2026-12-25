@@ -11,7 +11,7 @@ Everything marked **planned** is a design and is not in the game yet. Numbers in
 | **Joins** | Start of the game | Prologue | Chapter 1 (planned) |
 | **Archetype** | The protector | The firebrand | The hunter |
 | **Job in battle** | Keeps the others standing | Big magic, and healing | Weakens enemies and sets up the others |
-| **Own mechanic** | **Cover:** takes hits for an ally (planned) | **Heat:** each spell makes the next one stronger, and riskier (planned) | **Mark:** the whole party hits a marked enemy harder (planned) |
+| **Own mechanic** | **Cover:** takes hits for an ally | **Heat:** each spell makes the next one stronger, and riskier | **Mark:** the whole party hits a marked enemy harder (planned) |
 | **Strong** | HP, defense | Magic, MP | Speed |
 | **Weak** | Magic; can only hit up close | HP, defense | Low damage alone |
 | **On the map** | Moves heavy things (planned) | Lights dark places | Finds hidden paths and chests (planned) |
@@ -46,7 +46,7 @@ Everything marked **planned** is a design and is not in the game yet. Numbers in
 | Skill | Level | MP | Effect | State |
 | --- | --- | --- | --- | --- |
 | Power Slash | 1 | 5 | Strong attack on one enemy | In the game |
-| Cover | 2 | 3 | Guards, and takes every single-target hit aimed at one chosen ally this round | Planned |
+| Cover | 2 | 3 | Guards, and takes every single-target hit aimed at one chosen ally this round | In the game |
 | Cleave | 4 | 8 | Attacks all enemies | In the game |
 | Counter | 7 | 6 | Guards, and strikes back at each enemy that hits him this round | Planned |
 | Last Stand | 11 | 12 | For one round, no ally can fall below 1 HP | Planned |
@@ -71,7 +71,7 @@ Everything marked **planned** is a design and is not in the game yet. Numbers in
 
 **In battle:** Mira chooses between damage now and safety later.
 
-**Heat (planned):** each attack spell adds 1 Heat, up to 3. Each point makes Mira's attack spells 15% stronger. An attack spell cast at 3 Heat also burns Mira for 10% of max HP, and resets Heat to 0. Heal uses up all Heat and heals 15% more for each point. Going all out hurts, and healing at the right moment is rewarded.
+**Heat:** each attack spell adds 1 Heat, up to 3. Each point makes Mira's attack spells 15% stronger. An attack spell cast at 3 Heat also burns Mira for 10% of max HP, and resets Heat to 0. Heal uses up all Heat and heals 15% more for each point. Going all out hurts, and healing at the right moment is rewarded.
 
 | Skill | Level | MP | Effect | State |
 | --- | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ The party, menus and battles fit three heroes, so a fourth would need a way to s
 
 ## Building the planned mechanics
 
-- Skills can now deal damage, heal one ally, use an element and cause a status. Cover, Counter, Last Stand, Heat, Mark and healing the whole party need new rules in `js/scenes/battle.js`.
-- Heat and Mark must be visible on the battle screen, next to the hero or enemy they belong to.
-- Both end with the battle, so saves do not change.
-- The game is already on the easy side. Raise enemy strength together with new skills, and teach the test bot to use them so that the balance can be measured.
+- Skills can now deal damage, heal one ally, use an element and cause a status. The rules for Cover are in `js/scenes/battle.js` and those for Heat in `js/heat.js`. Counter, Last Stand, Mark and healing the whole party still need new rules.
+- Heat shows as three flames next to Mira's name. Mark needs a sign next to its enemy.
+- Such effects end with the battle, so saves do not change.
+- Raise enemy strength together with new skills, and teach the test bot to use them so that the balance can be measured. The aim for the prologue: careful players almost never lose, and careless ones who skip the shop lose in about one game out of five.

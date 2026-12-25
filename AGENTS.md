@@ -13,7 +13,7 @@ See `README.md` for the controls and folder overview.
 | Task | Command | Notes |
 | --- | --- | --- |
 | Play | `python3 -m http.server`, then open http://localhost:8000 | Opening `index.html` directly does not work: browsers block modules on `file://` |
-| Test | `node tests/run.js [games]` | Node 18+. Checks the maps, data, images, music, old saves and battle rules, then a bot plays the prologue (default 10 games) |
+| Test | `node tests/run.js [games] [first game]` | Node 18+. Checks the maps, data, images, music, old saves and battle rules, then a bot plays the prologue (default 10 games), both carefully and carelessly. To compare balance, run several processes with different first games at once |
 
 Run the tests after every change to `js/`. They use a fake canvas and no sound, so also look at visual changes in a browser.
 
@@ -32,7 +32,7 @@ Run the tests after every change to `js/`. They use a fake canvas and no sound, 
 - **Events are async functions:** story code reads top to bottom, for example `await msg('Elder', 'Hello')`, then `await choose([...], { tag })`, `await fade(1, 14)` or `await battle(['slime'])`. `msg` with an empty name shows no name box. `choose` returns the index, or -1 if cancelled. `battle` returns `'win'`, `'escape'` or `'lose'`; after `'lose'` the player is already back at the title screen, so stop the event.
 - **Windows:** `ui` in `js/ui/windows.js` is a stack. The top window gets the input, and the map does not accept input while a window is open or `game.busy` is true. Start events with `run(fn)`, which sets `busy`.
 - **Staging:** `js/scenes/staging.js` moves people during a scene: `appear`, `leave`, `walkTo`, `faceArin` and `personOnMap`. `talk(name, lines)` in `js/maps/talk.js` gives a villager several lines that change with the story.
-- **Screen:** 816x624. Maps are laid out in tiles of 48, which the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges to 72. All art except portraits is shown at twice its size, so a tile is 36 pixels of art. Sizes in `SCENERY` and the code-drawn scenery still use 24 pixels per tile; images may have that size or 1.5 times as much, which is the new standard.
+- **Screen:** 816x624, on a canvas with two real pixels for each of those (`DENSITY` in `js/ui/draw.js`), so all code keeps using 816x624. Maps are laid out in tiles of 48, which the camera (`ZOOM` in `js/scenes/map-view.js`) enlarges to 54. Map art has 36 pixels per tile, so each of its pixels covers exactly 3 real pixels; keep that a whole number when changing the zoom. Battle art is shown at twice its size. Sizes in `SCENERY` and the code-drawn scenery still use 24 pixels per tile; images may have that size or 1.5 times as much, which is the new standard.
 - **Circular imports:** modules import each other in circles (maps, battle, title). This is safe only while top-level code avoids using imported `const` values across a circle. Event handlers used in map objects must therefore be `function` declarations, not `const` arrow functions.
 
 ## Story state
@@ -67,7 +67,7 @@ Route: home -> elder -> (shop) -> forest -> cave -> golem -> crystal -> elder ->
 
 **Battle scene:** `js/scenes/battle.js` holds the rules, `battle-stage.js` the positions, poses and movement, `battle-effects.js` the slashes and magic, and `battle-view.js` draws it all. Enemies stand on the left, heroes on the right. A hero with a quarter of their HP or less kneels. Every hero in `HEROES` needs a look in `js/art/battlers.js`; an image listed as `heroes/<id>` replaces it.
 
-**Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. No released skill or enemy causes a status yet: poison and slow are meant for Chapter 1.
+**Battle rules:** skills can have an `element` (`fire` or `ice`), and enemies can list elements under `weak` (1.5 times damage) and `resist` (half damage). Skills and enemies can cause a status with `status: { id, chance }`; the effects are in `js/data/statuses.js`. A skill with `cover: true` makes the hero guard and take the hits aimed at one ally. Heroes with `heat: true` build up Heat with attack spells and use it by healing (`js/heat.js`). No released skill or enemy causes a status yet: poison and slow are meant for Chapter 1.
 
 **Image:** follow `docs/ART_GUIDE.md`, save it in `assets/` and list it in `js/art/images.js`. Portraits are matched to the speaker's name in `msg`, walking sheets (`characters/`) to the sprite, `scenery/` images to the kind in `SCENERY`, and monsters to the enemy id; backgrounds are set in `js/art/backdrops.js`. Code-drawn art is used when an image is missing, so every enemy still needs an entry in `MON`, and every person one in `PEOPLE` in `js/art/sprites.js`.
 
@@ -83,4 +83,3 @@ These are hardcoded and need changing before the game can grow past them:
 
 - The menu and battle screens fit up to three heroes. Battles fit up to four enemies.
 - There is one save slot, and no touch or gamepad controls.
-- Balance is on the easy side: the test bot rarely loses.

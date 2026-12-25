@@ -1,6 +1,10 @@
 import { W, H } from '../utils.js';
 
 export const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+
+// The canvas has two real pixels for every pixel of the 816x624 screen, so text is sharp and maps can be shown at in-between sizes
+export const DENSITY = 2;
+ctx.scale(DENSITY, DENSITY);
 export const font = size => `${size}px "Trebuchet MS", "Segoe UI", sans-serif`;
 
 export function write(text, x, y, { color = '#fff', size = 22, align = 'left' } = {}) {

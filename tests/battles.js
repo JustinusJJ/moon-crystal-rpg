@@ -6,8 +6,8 @@ export async function checkBattles(api) {
   const random = Math.random, arinSkills = HEROES.arin.skills;
   const [arin, mira] = [{ id:'arin', weapon:'sword1', armor:'vest1', hp:110, mp:20 }, { id:'mira', weapon:'staff1', armor:'robe1', hp:80, mp:40 }].map(h => ({ lv:1, exp:0, ...h }));
 
-  // Fights to the end, always using the same command. Returns every message and damage number shown.
-  async function fight(foes, party, command, luck = .5) {
+  // Fights to the end, always using the same command, or one for each hero: { arin:'Cover', mira:'Fire' }. Returns every message and damage number shown.
+  async function fight(foes, party, commands, luck = .5) {
     Math.random = () => luck;
     game.state = { ...structuredClone(map), quests:{ crystal:'find' }, party:structuredClone(party) }; game.scene = 'map'; ui.length = 0; held.clear();
     const logs = [], numbers = []; let result, start = null;
@@ -16,6 +16,7 @@ export async function checkBattles(api) {
       assert.ok(frame < 20000, `battle never ended: ${foes}`);
       const top = ui[ui.length - 1];
       if (top?.kind === 'choose') {
+        const command = commands[game.battle.active?.id] || commands;
         const wanted = { cmd:command === 'Attack' ? 'Attack' : 'Skill', skill:command }[top.tag];
         pressed.add(!wanted || top.items[top.index].label === wanted ? 'ok' : 'down');
       } else if (top) pressed.add('ok');
@@ -59,6 +60,13 @@ export async function checkBattles(api) {
     assert.ok(f.result === 'win' && f.logs.includes('Arin is hurt by poison.'), 'poison on a hero');
     assert.equal(f.party[0].hp, 1);
     assert.ok(!/poison|status/.test(JSON.stringify(f.party)), 'statuses are not saved');
+
+    // Arin takes the hits aimed at Mira. Heat makes each Fire 15% stronger, and the fourth one burns Mira for 10% of 80 HP.
+    f = await fight(['testDummy'], [{ ...arin, lv:2 }, mira], { arin:'Cover', mira:'Fire' });
+    assert.ok(f.result === 'win' && f.logs.includes('Arin steps in front of Mira!') && f.logs.includes('Mira got burned by too much Heat!'), 'cover and heat');
+    assert.deepEqual(f.numbers.filter(n => n > 50), [57, 66, 74, 83]);
+    assert.ok(f.party[1].hp === 72 && f.party[0].hp < 110, 'only the burn hurts Mira');
+    assert.ok(!/heat|cover/i.test(JSON.stringify(f.party)), 'heat and cover are not saved');
 
     f = await fight(['testDummy'], [arin], 'Test Slow', .2);
     assert.ok(f.logs.includes('Dummy was slowed!') && f.logs.includes('Dummy is too slow to act!'), 'slow');

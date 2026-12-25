@@ -3,6 +3,7 @@ import { game } from '../state.js';
 import { stat, heroName } from '../party.js';
 import { STATUSES } from '../data/statuses.js';
 import { statusesOf } from '../statuses.js';
+import { hasHeat, heatOf, MAX_HEAT } from '../heat.js';
 import { ctx, write, panel, gauge, caption } from '../ui/draw.js';
 import { MON } from '../art/monsters.js';
 import { BATTLERS, POSES, CELL } from '../art/battlers.js';
@@ -69,8 +70,18 @@ function drawPlate(h, i) {
   ctx.globalAlpha = 1;
   const statuses = statusesOf(h).map(id => STATUSES[id].label).join(', ');
   write(heroName(h), x + 66, y + 24, { size:19, color:active ? '#ffd86b' : '#fff' });
-  write(h.hp <= 0 ? 'Knocked out' : game.battle.guard.has(h) ? 'Guarding' : statuses || `Lv ${h.lv}`, x + w - 14, y + 23, { size:15, align:'right', color:h.hp > 0 && statuses ? '#c79bff' : '#a9c8ff' });
+  write(h.hp <= 0 ? 'Knocked out' : [...game.battle.covers.values()].includes(h) ? 'Covering' : game.battle.guard.has(h) ? 'Guarding' : game.battle.covers.has(h) ? 'Covered' : statuses || `Lv ${h.lv}`, x + w - 14, y + 23, { size:15, align:'right', color:h.hp > 0 && statuses ? '#c79bff' : '#a9c8ff' });
   gauge('HP', h.hp, stat(h, 'hp'), x + 66, y + 49, 124, ['#e0702f', '#f5c542']); gauge('MP', h.mp, stat(h, 'mp'), x + 202, y + 49, 100, ['#3f7fe0', '#62d0f5']);
+  if (hasHeat(h)) drawHeat(x + 122, y + 9, h.hp > 0 ? heatOf(h) : 0);
+}
+
+// One small flame for each point of Heat. All of them flicker when the next spell will burn.
+const FLAME = ['..#...', '..##..', '.###..', '.####.', '##o##.', '#ooo##', '#ooo##', '.#oo#.'];
+function drawHeat(x, y, heat) {
+  for (let i = 0; i < MAX_HEAT; i++) {
+    const lit = i < heat, hot = heat === MAX_HEAT && game.ticks % 20 < 10;
+    FLAME.forEach((row, r) => [...row].forEach((c, n) => { if (c === '.') return; ctx.fillStyle = !lit ? '#39406e' : c === 'o' ? '#ffe9a8' : hot ? '#ff5a3a' : '#ff9a3c'; ctx.fillRect(x + i * 17 + n * 2, y + r * 2, 2, 2); }));
+  }
 }
 
 const drawArrow = who => { const [x, y] = spotOf(who); write('▼', x, y - heightOf(who) - 8 + Math.sin(game.ticks / 6) * 5, { size:30, align:'center', color:'#ffd86b' }); };

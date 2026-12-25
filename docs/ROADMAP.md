@@ -46,7 +46,7 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Walking characters (generated):** first version of all nine prologue characters
 - [ ] **Walking characters, second version:** 60 pixels tall, the same size and look as the battle sprites
 - [ ] **One pixel size:** scenery images at 36 pixels per tile, to match the characters (the ground is done)
-- [x] **Closer camera:** maps are shown 1.5 times larger, so that characters can have their battle size
+- [x] **Camera:** maps show about 15 by 11 tiles, with every person drawn at three quarters of their battle size
 - [x] **Village and forest items (generated)**
 - [ ] **Cave items and furniture (generated)**
 - [x] **Map golem:** uses the battle image
@@ -63,7 +63,7 @@ The game must stay playable from start to finish after every step, and `node tes
 Each chapter needs its maps, enemies, boss, equipment, one or two side quests, music and a full test playthrough.
 
 - [x] Prologue changes (see below)
-- [ ] Give Arin and Mira their own battle mechanics, Cover and Heat (see `docs/CHARACTERS.md`), and rebalance the prologue
+- [x] Give Arin and Mira their own battle mechanics, Cover and Heat (see `docs/CHARACTERS.md`), and rebalance the prologue
 - [ ] Chapter 1: The Broken Tide
 - [ ] Chapter title cards: "Chapter 1: The Broken Tide" appears when Arin first leaves for the coast, and later chapters open the same way
 - [ ] Chapter 2: The Silent Mountain

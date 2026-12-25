@@ -1,4 +1,4 @@
-// Checks the maps, data, music, old saves and battle rules, then plays the prologue several times. Usage: node tests/run.js [games]
+// Checks the maps, data, music, old saves and battle rules, then plays the prologue several times. Usage: node tests/run.js [games] [first game]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
@@ -7,7 +7,7 @@ import { checkSaves, oldSaves } from './saves.js';
 import { checkBattles } from './battles.js';
 import { FakeAudio, checkMusic } from './music.js';
 
-const games = Number(process.argv[2]) || 10;
+const games = Number(process.argv[2]) || 10, first = Number(process.argv[3]) || 1;
 Object.assign(globalThis, browserStubs(), { AudioContext:FakeAudio });
 Math.random = seededRandom(1);
 process.on('unhandledRejection', error => { console.error('FAILED:', error); process.exit(1); });
@@ -103,9 +103,9 @@ console.log('Free play after the prologue OK');
 const mira = oldSaves.find.party[1];
 await playGame(api, { startFrom:{ ...oldSaves.find, party:[...oldSaves.find.party, { ...mira }] } });
 console.log('Three-hero party played to the end');
-for (let n = 1; n <= games; n++) {
+for (let n = first; n < first + games; n++) {
   Math.random = seededRandom(n);
-  const buysGear = n % 2 === 1, r = await playGame(api, { buysGear });
-  console.log(`Game ${n} finished (${buysGear ? 'buys gear' : 'no shopping'}): ${r.fights} fights, boss at level ${r.bossLevel}, ${r.gameOvers} game overs`);
+  const buysGear = n % 2 === 1, careless = n % 4 > 1, r = await playGame(api, { buysGear, careless });
+  console.log(`Game ${n} finished (${careless ? 'careless' : 'careful'}, ${buysGear ? 'buys gear' : 'no shopping'}): ${r.fights} fights, boss at level ${r.bossLevel}, ${r.bossHealth}% HP left, ${r.knockouts} knockouts, ${r.gameOvers} game overs`);
 }
 console.log('All tests passed');
