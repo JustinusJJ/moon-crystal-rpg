@@ -23,8 +23,8 @@ The game must stay playable from start to finish after every step, and `node tes
 
 ## Phase 1: Foundations
 
-- [ ] **Quests:** replace the single `quest` number with named quests and steps, so side quests are possible
-- [ ] **Saves:** add a version number and convert Chapter 1 saves
+- [x] **Quests:** replace the single `quest` number with named quests and steps, so side quests are possible
+- [x] **Saves:** add a version number and convert Chapter 1 saves
 - [ ] **Party:** fit three heroes in the menu and battle screens
 - [ ] **Battles:** support up to four enemies, status effects and elemental weaknesses
 - [ ] **Areas:** let each map choose its battle background and music, removing the special cases for `cave`

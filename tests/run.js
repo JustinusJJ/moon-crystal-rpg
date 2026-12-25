@@ -1,6 +1,7 @@
-// Checks the maps, then plays the game to the end several times. Usage: node tests/run.js [games]
+// Checks the maps and old saves, then plays the game to the end several times. Usage: node tests/run.js [games]
 import { browserStubs, seededRandom } from './stubs.js';
 import { playGame } from './bot.js';
+import { checkSaves, oldSaves } from './saves.js';
 
 const games = Number(process.argv[2]) || 10;
 Object.assign(globalThis, browserStubs());
@@ -10,12 +11,15 @@ process.on('unhandledRejection', error => { console.error('FAILED:', error); pro
 const { game } = await import('../js/state.js');
 const { tick, draw } = await import('../js/main.js');
 const { ui } = await import('../js/ui/windows.js');
-const { player, canWalk } = await import('../js/scenes/map.js');
+const { player, canWalk, run } = await import('../js/scenes/map.js');
 const { held, pressed } = await import('../js/input.js');
 const { MAPS, WALKABLE } = await import('../js/maps/index.js');
 const { DIRS } = await import('../js/utils.js');
 const { ITEMS } = await import('../js/data/items.js');
 const { stat } = await import('../js/party.js');
+const { questAt } = await import('../js/quests.js');
+const { save, loadSave } = await import('../js/saves.js');
+const { title } = await import('../js/scenes/title.js');
 const { TILE } = await import('../js/art/tiles.js');
 const { TROOPS } = await import('../js/data/enemies.js');
 
@@ -33,7 +37,14 @@ for (const [id, map] of Object.entries(MAPS)) {
 if (problems.length) { console.error('FAILED: map problems\n  ' + problems.join('\n  ')); process.exit(1); }
 console.log(`Maps OK (${Object.keys(MAPS).length})`);
 
-const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage };
+checkSaves({ game, save, loadSave, storage:localStorage });
+console.log('Saves OK');
+
+const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };
+for (const [step, startFrom] of Object.entries(oldSaves)) {
+  await playGame(api, { startFrom });
+  console.log(`Old save at "${step}" played to the end`);
+}
 for (let n = 1; n <= games; n++) {
   Math.random = seededRandom(n);
   const buysGear = n % 2 === 1, r = await playGame(api, { buysGear });

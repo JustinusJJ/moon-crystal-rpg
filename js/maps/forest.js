@@ -1,6 +1,7 @@
+import { questReached } from '../quests.js';
 import { chest } from './chest.js';
 
-export const forestMap = { name:'Whisper Forest', out:'#', troop:'forest', tiles:[
+export const forestMap = { name:'Whisper Forest', out:'#', troop:'forest', safe:() => questReached('crystal', 'return'), tiles:[
   '##########################',
   '#######....####^^^^C^^^^##',
   '####.......####....=.....#',

@@ -4,8 +4,8 @@ const MAX_FRAMES = 400000;
 const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
 
-export async function playGame(api, { buysGear, onFrame }) {
-  const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage } = api;
+export async function playGame(api, { buysGear, startFrom, onFrame }) {
+  const { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage, questAt, title } = api;
   const press = key => pressed.add(key);
   const health = h => h.hp / stat(h, 'hp');
   const owns = id => game.state.party.some(h => h.weapon === id || h.armor === id);
@@ -46,8 +46,8 @@ export async function playGame(api, { buysGear, onFrame }) {
 
   // Where to go next: [map, x, y]
   function goal() {
-    const { party, quest, bag, gold, flags, map } = game.state;
-    if (quest !== 1) return ['elder', 4, 2];
+    const { party, bag, gold, flags, map } = game.state;
+    if (!questAt('crystal', 'find')) return ['elder', 4, 2];
     const weak = party.some(h => health(h) < .5) || party[1].mp < 15;
     if (weak && map === 'cave') return ['cave', 12, 13];
     if (weak && !(bag.potion > 1)) return ['home', 7, 1];
@@ -75,7 +75,7 @@ export async function playGame(api, { buysGear, onFrame }) {
     const { party, bag } = game.state || {};
     const healable = () => party.find(h => health(h) < .7), canHeal = () => healable() && party[1]?.mp >= 4;
     switch (menu.tag) {
-      case 'title': return select(menu, it => it.label === (result.gameOvers && !menu.items[1].off ? 'Continue' : 'New Game'));
+      case 'title': return select(menu, it => it.label === ((startFrom || result.gameOvers) && !menu.items[1].off ? 'Continue' : 'New Game'));
       case 'quest': case 'rest': case 'equipnow': case 'foe': return select(menu, (it, i) => i === (menu.tag === 'foe' ? menu.index : 0));
       case 'shop': { const names = GEAR.filter(id => !owns(id)).map(id => ITEMS[id].name);
         return select(menu, it => !it.off && (names.includes(it.label) || (it.label === 'Potion' && (bag.potion || 0) < 5))); }
@@ -97,7 +97,7 @@ export async function playGame(api, { buysGear, onFrame }) {
   function walk() {
     pickedCaster = false;
     const { state } = game;
-    if (state.quest === 1 && state.party.some(h => health(h) < .6) && state.party[1].mp >= 8) return press('cancel');
+    if (questAt('crystal', 'find') && state.party.some(h => health(h) < .6) && state.party[1].mp >= 8) return press('cancel');
     held.add('dash');
     const [map, x, y] = goal();
     if (map !== state.map) {
@@ -112,6 +112,8 @@ export async function playGame(api, { buysGear, onFrame }) {
 
   const settle = async () => { for (let i = 0; i < 8; i++) await 0; };
   storage.removeItem('moon-crystal-save');
+  // Continue from an existing save instead of starting a new game
+  if (startFrom) { storage.setItem('moon-crystal-save', JSON.stringify(startFrom)); title(); }
   let lastScene = '';
   while (game.scene !== 'end') {
     if (++result.frames > MAX_FRAMES) throw new Error(`Stuck: ${JSON.stringify({ scene:game.scene, busy:game.busy, window:ui[ui.length - 1], state:game.state })}`);

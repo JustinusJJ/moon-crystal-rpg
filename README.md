@@ -35,12 +35,13 @@ The game is plain JavaScript, with all of its art and sound effects made in code
 | Path | Contents |
 | --- | --- |
 | `js/main.js` | Startup and game loop |
-| `js/state.js`, `js/party.js` | Saved progress; hero stats, healing and equipment |
-| `js/data/` | Items, heroes, skills and enemies |
+| `js/state.js`, `js/saves.js` | Current progress; saving and loading |
+| `js/party.js`, `js/quests.js` | Hero stats, healing and equipment; quest progress |
+| `js/data/` | Items, heroes, skills, enemies and quests |
 | `js/maps/` | One file per area: tiles, exits, characters and story events |
 | `js/scenes/` | Title, map, battle, menu and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters and monsters |
-| `tests/` | Map checks and a bot that plays the game to the end |
+| `tests/` | Map and save checks, and a bot that plays the game to the end |
 
 To add an area, create a file in `js/maps/`, list it in `js/maps/index.js`, and add an exit to it from an existing map.
 

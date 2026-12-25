@@ -1,4 +1,4 @@
-import { game } from '../state.js';
+import { questAt, questReached } from '../quests.js';
 import { msg } from '../ui/windows.js';
 
 export const villageMap = { name:'Hearthwick Village', out:'#', tiles:[
@@ -19,8 +19,8 @@ export const villageMap = { name:'Hearthwick Village', out:'#', tiles:[
   '########################'],
   exits:[ [5,4,'elder',4,4,'up'], [17,4,'shop',4,4,'up'], [5,11,'home',4,4,'up'], [23,6,'forest',1,8,'right'] ],
   events:[
-    { x:22, y:6, sprite:'guard', dir:'left', when:() => game.state.quest === 0, act:() => msg('Guard', 'The forest is crawling with monsters. Nobody leaves without the Elder\'s word. The Elder lives in the house to the northwest.') },
-    { x:22, y:5, sprite:'guard', dir:'down', when:() => game.state.quest > 0, act:() => msg('Guard', game.state.quest === 2 ? 'The monsters just turned and fled! Hurry, tell the Elder!' : 'The Elder sent word. The cave lies past the forest, to the northeast. Stock up at the shop first!') },
+    { x:22, y:6, sprite:'guard', dir:'left', when:() => questAt('crystal', 'start'), act:() => msg('Guard', 'The forest is crawling with monsters. Nobody leaves without the Elder\'s word. The Elder lives in the house to the northwest.') },
+    { x:22, y:5, sprite:'guard', dir:'down', when:() => questReached('crystal', 'find'), act:() => msg('Guard', questAt('crystal', 'return') ? 'The monsters just turned and fled! Hurry, tell the Elder!' : 'The Elder sent word. The cave lies past the forest, to the northeast. Stock up at the shop first!') },
     { x:9, y:7, sprite:'girl', dir:'down', wander:true, act:() => msg('Lily', 'Hold Shift to dash! I always win races that way.') },
     { x:14, y:9, sprite:'man', dir:'right', wander:true, act:() => msg('Fisherman', 'When a big foe gathers its power, choose Guard. That halves the damage you take.') },
     { x:19, y:12, sprite:'woman', dir:'left', wander:true, act:() => msg('Rosa', 'There is a healing spring inside the old cave. My grandmother swore by it.') },

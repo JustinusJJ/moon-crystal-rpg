@@ -1,5 +1,6 @@
 import { W, H } from '../utils.js';
-import { game, save } from '../state.js';
+import { game } from '../state.js';
+import { save } from '../saves.js';
 import { stat, heroName, skillsOf, expNeed, healHero, healPower, canUse, useItem, equip } from '../party.js';
 import { sfx } from '../audio.js';
 import { ITEMS } from '../data/items.js';

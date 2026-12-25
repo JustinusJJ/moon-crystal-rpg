@@ -1,5 +1,6 @@
 import { DIRS, rnd, clamp } from '../utils.js';
-import { game, save } from '../state.js';
+import { game } from '../state.js';
+import { save } from '../saves.js';
 import { held, pressed } from '../input.js';
 import { sfx } from '../audio.js';
 import { fade } from '../timing.js';
@@ -59,8 +60,8 @@ function arrive() {
     run(async () => { sfx('door'); await fade(1, 14); enterMap(...exit.slice(2)); save(); await fade(0, 14); });
     return true;
   }
-  const troops = TROOPS[MAPS[game.state.map].troop];
-  if (troops && game.state.quest === 1 && --encounter <= 0) {
+  const map = MAPS[game.state.map], troops = TROOPS[map.troop];
+  if (troops && !map.safe?.() && --encounter <= 0) {
     encounter = 9 + rnd(12); run(() => battle(troops[rnd(troops.length)])); return true;
   }
 }

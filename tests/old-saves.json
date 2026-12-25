@@ -1,0 +1,5 @@
+{
+  "start": {"party":[{"id":"arin","lv":1,"exp":0,"weapon":"sword1","armor":"vest1","hp":110,"mp":20}],"bag":{"potion":1},"gold":50,"quest":0,"flags":{},"map":"village","x":5,"y":12,"dir":"down"},
+  "find": {"party":[{"id":"arin","lv":3,"exp":10,"weapon":"sword2","armor":"vest1","hp":139,"mp":8},{"id":"mira","lv":3,"exp":10,"weapon":"staff2","armor":"robe1","hp":97,"mp":41}],"bag":{"potion":8,"sword1":1,"ether":1,"staff1":1,"herb":1},"gold":60,"quest":1,"flags":{"f2":true,"f1":true,"f3":true},"map":"cave","x":10,"y":15,"dir":"up"},
+  "return": {"party":[{"id":"arin","lv":5,"exp":114,"weapon":"sword3","armor":"vest1","hp":148,"mp":6},{"id":"mira","lv":5,"exp":114,"weapon":"staff2","armor":"robe1","hp":144,"mp":30}],"bag":{"potion":10,"sword1":1,"ether":1,"staff1":1,"herb":1,"sword2":1},"gold":306,"quest":2,"flags":{"f2":true,"f1":true,"f3":true,"c1":true,"c2":true,"boss":true},"map":"forest","x":19,"y":2,"dir":"down"}
+}

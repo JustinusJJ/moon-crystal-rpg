@@ -21,7 +21,7 @@ export function drawMap() {
     else if (SPR[a.id].width === 48) ctx.drawImage(SPR[a.id], a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] * 16 : 0, Object.keys(DIRS).indexOf(a.dir) * 20, 16, 20, x, y - 14, 48, 60);
     else ctx.drawImage(SPR[a.id], x, y - 14 + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), 48, 60);
   });
-  if (m.dark && game.state.quest < 2) {
+  if (m.dark && !m.safe?.()) {
     const px = player.rx * T - cx + 24, py = player.ry * T - cy + 24, g = ctx.createRadialGradient(px, py, 90, px, py, 400);
     g.addColorStop(0, 'rgba(5,3,20,0)'); g.addColorStop(1, 'rgba(5,3,20,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
