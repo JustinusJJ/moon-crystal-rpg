@@ -4,6 +4,9 @@ A short RPG Maker-style browser game: top-down maps, villagers, message windows,
 
 See `README.md` for the controls and folder overview.
 
+- `docs/ROADMAP.md`: planned work and the full story. Read it before adding features, areas or dialogue, and tick off finished items.
+- `docs/ART_GUIDE.md`: style, image sizes and prompts. Read it before making or changing art.
+
 ## Commands
 
 | Task | Command | Notes |

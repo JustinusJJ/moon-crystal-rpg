@@ -1,0 +1,117 @@
+# Roadmap
+
+Plan for growing The Moon Crystal from one short chapter into a four-chapter game, about four times its current length. **Contains story spoilers.**
+
+Tick items off as they are finished. Names marked (working name) can still change. Image work follows `docs/ART_GUIDE.md`.
+
+## Order of work
+
+1. Art trial: five generated images, to settle the style
+2. Phase 1: foundations
+3. Phase 2: art upgrade for Chapter 1
+4. Phase 3: Chapters 2, 3 and 4, finished and released one at a time
+5. Phase 4: more portraits and expressions, alongside the chapters
+
+The game must stay playable from start to finish after every step, and `node tests/run.js` must pass.
+
+## Art trial
+
+- [ ] Generate the five trial images in `docs/ART_GUIDE.md`
+- [ ] Load images from `assets/`, falling back to the code-drawn art when one is missing
+- [ ] Show portraits in message windows; characters without one keep today's window
+- [ ] Compare with the current art and agree on the style before making more
+
+## Phase 1: Foundations
+
+- [ ] **Quests:** replace the single `quest` number with named quests and steps, so side quests are possible
+- [ ] **Saves:** add a version number and convert Chapter 1 saves
+- [ ] **Party:** fit three heroes in the menu and battle screens
+- [ ] **Battles:** support up to four enemies, status effects and elemental weaknesses
+- [ ] **Areas:** let each map choose its battle background and music, removing the special cases for `cave`
+- [ ] **Chapters:** continue the story after Chapter 1 instead of returning to the title
+- [ ] **Tests:** teach the bot to follow quests, and test each chapter separately so runs stay short
+
+## Phase 2: Art upgrade
+
+- [ ] **Maps (code-drawn):** smooth edges for paths and water, more tree and house variety, props such as fences and lamps
+- [ ] **Characters (code-drawn):** more detailed sprites and smoother walking
+- [ ] **Monsters (generated):** all six Chapter 1 enemies
+- [ ] **Backgrounds (generated):** forest and cave battles, title screen
+- [ ] **Effects (code-drawn):** slashes, fire, ice, healing, falling leaves, cave mist
+
+## Phase 3: New chapters
+
+Each chapter needs its maps, enemies, boss, equipment, one or two side quests, music and a full test playthrough.
+
+- [ ] Chapter 1 changes (see below)
+- [ ] Chapter 2: The Broken Tide
+- [ ] Chapter 3: The Silent Mountain
+- [ ] Chapter 4: The Moon Temple
+- [ ] Difficulty setting; the current game is on the easy side
+
+## Phase 4: Portraits
+
+- [ ] Arin, Mira and the Elder (part of the art trial)
+- [ ] The ranger, the Keeper and other main characters
+- [ ] Expressions for the heroes: happy, worried, angry
+
+---
+
+# Story
+
+## The secret behind the game
+
+Long ago, monsters came out of the dark, and the villages begged for protection. The Keepers of the Moon Temple drew light out of the moon and sealed it in the **Moon Crystal**, then split it into three shards so that three villages would be safe. Each village came to believe that its shard was the only Moon Crystal.
+
+The shards protect the villages, but the moon has been fading ever since. The darker the nights become, the more monsters appear. The crystals are slowly causing the danger they protect against.
+
+What this explains from Chapter 1:
+
+- **"A strange, moonless morning":** the moon is failing.
+- **Monsters flee the crystal:** its moonlight drives them off, but only nearby.
+- **The golem's "LIGHT... IS... MINE...":** it was a temple guardian sent to bring the light home, and it had been corrupted.
+
+## Characters
+
+| Character | Role |
+| --- | --- |
+| **Arin** | Swordsman of Hearthwick. Wants to protect home, and must accept that doing so means giving up the crystal. |
+| **Mira** | Mage of Hearthwick, raised on the Elder's stories. Hurt most by learning that the Elder hid the truth. |
+| **The Elder** | Knows that the crystal harms the moon. Kept quiet out of fear for the village. |
+| **Kestrel** (working name) | Ranger from the harbor who joins in Chapter 2. Fast, with poison and slowing arrows. Distrusts crystals after what happened to the tide. |
+| **Veyra** (working name) | The last Keeper, and the final boss. Began by wanting to heal the moon, but now wants to hold all its light. |
+
+## Chapter 1: The Stolen Light
+
+The current game, with these changes:
+
+- After the crystal is returned, it flickers and dims. The Elder is frightened but avoids Mira's questions.
+- "The End" becomes "End of Chapter 1". The closing text must no longer say that the monsters are gone for good.
+- A messenger arrives from the harbor: the sea has stopped moving.
+
+## Chapter 2: The Broken Tide
+
+- **Places:** coast road, Tidefall harbor (working name), stranded ships, sea cave.
+- **Story:** without a strong moon there are no tides, so the harbor's boats are stuck and food is running out. Kestrel guides the party through the sea cave to the harbor's own "Moon Crystal", which should not exist if Hearthwick has the only one.
+- **Boss:** a second corrupted guardian. Its last words are a plea: "Bring... it... home."
+- **Ends with:** two shards that glow when brought together, and point toward the mountain.
+
+## Chapter 3: The Silent Mountain
+
+- **Places:** snowy pass, Frosthollow village (working name), frozen archive.
+- **Story:** the villagers never leave their shard's light, and the night outside has become deadly. The archive reveals what the Keepers did, and holds a letter from the Elder proving that he knew.
+- **Boss:** the Archive Warden, which guards the truth.
+- **Ends with:** Mira's quarrel with the Elder, the third shard, and Veyra's arrival. Veyra takes all three shards.
+
+## Chapter 4: The Moon Temple
+
+- **Places:** darkened Hearthwick, temple road, Moon Temple.
+- **Story:** with every shard gone, the villages must defend themselves. People helped in earlier chapters and side quests come to their aid. The Elder admits the truth.
+- **Boss:** Veyra, first as a Keeper, then transformed by the joined Moon Crystal.
+- **Ending:** the party returns the light to the moon. The crystal turns to clear glass, the tide comes in, and the full moon rises over Hearthwick.
+
+## Story rules
+
+- Give clues before the reveal, and never let a character explain something they could not know.
+- Every chapter changes what the player believes about the Moon Crystal.
+- Keep messages short: one or two sentences per window.
