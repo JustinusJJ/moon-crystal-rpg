@@ -111,7 +111,7 @@ function drawGateDoor(R) {
 }
 
 const small = (w, h, draw) => ({ w, h, draw:(R, g) => { draw(R, g); outline(g, w, h); } });
-// Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles. Flat things have no shadow, and a glow is a light.
+// Size in pixels, and width in tiles if it is more than one. The bottom center stands on the middle of its tiles. Flat things have no shadow, a glow is a light, and lower moves the picture down by a part of a tile.
 export const SCENERY = {
   'tree-1':small(48, 56, tree(1)), 'tree-2':small(48, 56, tree(2)), 'tree-3':small(48, 56, tree(3)), bush:small(32, 28, bush), pine:small(48, 56, pine),
   'cave-cliff':{ w:216, h:66, tiles:9, draw:caveCliff },
@@ -162,7 +162,7 @@ Object.assign(SCENERY, {
   'gate-post':{ ...small(18, 51, drawGatepost) },
   'gate-door':{ ...small(27, 35, drawGateDoor) },
   banner:{ ...small(18, 23, R => { R(1, 2, 16, 2, '#e0b64a'); for (let y = 4; y < 22; y++) { const cut = Math.max(0, y - 17); R(2, y, 14, 1, '#6d4a9c'); R(2, y, 2, 1, '#8a63bb'); if (cut) R(9 - cut, y, cut * 2, 1, '#ead9b5'); } disc(R, 9, 10, 4, 4, '#ffd86b'); disc(R, 11, 9, 3, 3, '#6d4a9c'); }), flat:true },
-  fireplace:{ ...small(38, 40, R => { for (let y = 2; y < 39; y++) for (let x = 2; x < 36; x++) { const row = Math.floor(y / 5), k = (x + row % 2 * 5) % 10; R(x, y, 1, 1, y % 5 === 4 || k === 9 ? '#5f5c6c' : y % 5 === 0 ? '#aeabb8' : '#8a8794'); } R(0, 13, 38, 4, '#7a4a2a'); R(0, 13, 38, 1, '#a8683a'); R(8, 19, 22, 20, INK); for (let i = 0; i < 9; i++) { const h = 6 + Math.floor(hash(i, 1, 64) * 9); R(10 + i * 2, 36 - h, 2, h, '#f0702f'); R(10 + i * 2, 36 - Math.floor(h * .6), 2, Math.floor(h * .6), '#ffc04a'); } R(15, 31, 8, 5, '#fff2a8'); R(10, 35, 18, 3, '#54301f'); }), flat:true, glow:'#ff9a3a' },
+  fireplace:{ ...small(38, 40, R => { for (let y = 2; y < 39; y++) for (let x = 2; x < 36; x++) { const row = Math.floor(y / 5), k = (x + row % 2 * 5) % 10; R(x, y, 1, 1, y % 5 === 4 || k === 9 ? '#5f5c6c' : y % 5 === 0 ? '#aeabb8' : '#8a8794'); } R(0, 13, 38, 4, '#7a4a2a'); R(0, 13, 38, 1, '#a8683a'); R(8, 19, 22, 20, INK); for (let i = 0; i < 9; i++) { const h = 6 + Math.floor(hash(i, 1, 64) * 9); R(10 + i * 2, 36 - h, 2, h, '#f0702f'); R(10 + i * 2, 36 - Math.floor(h * .6), 2, Math.floor(h * .6), '#ffc04a'); } R(15, 31, 8, 5, '#fff2a8'); R(10, 35, 18, 3, '#54301f'); }), flat:true, lower:.6, glow:'#ff9a3a' },
   plant:small(22, 36, R => { R(6, 24, 11, 10, '#b0613c'); R(6, 24, 11, 2, '#d98a5c'); R(14, 26, 3, 8, '#84431e'); for (const [x, y, r] of [[6, 16, 5], [16, 15, 5], [11, 9, 7], [11, 19, 5]]) leaves(R, x, y, r, x + 70); }),
 });
 
@@ -176,6 +176,6 @@ export function sceneryOf(id, map) {
   const trees = map.trees || ['tree-1', 'tree-2', 'tree-3'];
   return placed[id] ||= [
     ...map.tiles.flatMap((row, y) => [...row].flatMap((c, x) => FURNITURE[c] ? [{ x, y, kind:map.furniture?.[c] || FURNITURE[c] }] : c !== '#' ? [] : [{ x, y, kind:map.tiles[y - 1]?.[x] !== '#' ? 'bush' : trees[Math.floor(hash(x, y) * trees.length)] }])),
-    ...map.scenery.map(([kind, x, y]) => ({ kind, x, y })),
+    ...map.scenery.map(([kind, x, y]) => ({ kind, x, y:y + (SCENERY[kind].lower || 0) })),
   ];
 }
