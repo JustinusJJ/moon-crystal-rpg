@@ -17,9 +17,11 @@ export function checkSaves({ game, save, loadSave, latestSlot, storage }) {
   }
   assert.equal(load('not json'), null);
   assert.equal(load({ ...oldSaves.start, version:999 }), null, 'saves from a newer release must not load');
-  // A version 2 save, from after the prologue
+  // A version 2 save from the end of the old story, which stopped at a cliffhanger: the player can now see the real ending
   const { quest, ...two } = oldSaves.return, after = load({ ...two, version:2, quests:{ crystal:'done', tide:'start' } });
-  assert.ok(after.journal.people.includes('messenger') && after.journal.monsters.golem.beaten === 1 && after.quests.tide === 'start');
+  assert.ok(!after.journal.people.includes('messenger') && after.journal.people.includes('elder') && after.journal.monsters.golem.beaten === 1);
+
+  assert.deepEqual(after.quests, { crystal:'return' });
 
   // Slots do not touch each other, and Continue uses the newest
   const now = Date.now; let time = 1000; Date.now = () => time++;

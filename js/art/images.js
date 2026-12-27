@@ -3,7 +3,7 @@ export const IMAGES = [
   'portraits/arin', 'portraits/mira', 'portraits/elder',
   'heroes/arin', 'heroes/mira',
   'characters/arin', 'characters/mira', 'characters/elder', 'characters/guard', 'characters/merchant',
-  'characters/girl', 'characters/man', 'characters/woman', 'characters/messenger',
+  'characters/girl', 'characters/man', 'characters/woman',
   'scenery/house-elder', 'scenery/house-arin', 'scenery/house-rosa', 'scenery/guard-post', 'scenery/shop',
   'scenery/lamp', 'scenery/well', 'scenery/barrels', 'scenery/crates', 'scenery/logs', 'scenery/crops', 'scenery/fence', 'scenery/sign', 'scenery/gate-post', 'scenery/gate-door',
   'scenery/rock', 'scenery/stump', 'scenery/log', 'scenery/toadstools', 'scenery/cave-cliff',

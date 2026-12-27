@@ -3,7 +3,7 @@ import { settings } from './settings.js';
 
 // Slot 0 is the autosave. It keeps the key of the days when there was only one save.
 const SAVE_KEY = 'moon-crystal-save';
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 export const SLOTS = [0, 1, 2, 3];
 export const slotName = slot => slot ? `Slot ${slot}` : 'Autosave';
 const keyOf = slot => slot ? `${SAVE_KEY}-${slot}` : SAVE_KEY;
@@ -17,6 +17,11 @@ const UPGRADES = {
     const step = ['start', 'find', 'return', 'done'].indexOf(save.quests.crystal), { flags } = save;
     const places = { village:true, home:true, elder:step > 0, forest:step > 1 || flags.light || flags.f1 || flags.f2 || flags.f3, cave:step > 1 || flags.boss || flags.caveSeen || flags.c1 || flags.c2, [save.map]:true };
     return { ...save, journal:{ people:['mira', ...(step > 0 ? ['elder'] : []), ...(step > 2 ? ['messenger'] : [])], places:Object.keys(places).filter(id => places[id]), monsters:flags.boss ? { golem:{ beaten:1, tried:[] } } : {}, read:{} } };
+  },
+  // The story now ends in Hearthwick. Whoever had finished the old version, which stopped at a cliffhanger, is about to talk to the Elder and can see the ending
+  3:save => {
+    const { tide, ...quests } = save.quests, { journal } = save;
+    return { ...save, quests:{ ...quests, crystal:quests.crystal === 'done' ? 'return' : quests.crystal }, journal:{ ...journal, people:journal.people.filter(id => id !== 'messenger') } };
   },
 };
 

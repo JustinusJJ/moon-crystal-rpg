@@ -13,12 +13,12 @@ export async function checkJournal({ game, ui, pressed, tick, draw, run, title, 
   const start = quests => { game.state = { ...structuredClone(old), quests }; delete game.state.quest; delete game.state.journal; game.scene = 'map'; ui.length = 0; enterMap('village', 5, 12, 'down'); };
 
   // Two quest tabs, and pages stop being new once they have been read
-  start({ crystal:'done', tide:'start' }); assert.ok(hasNews('Quests'));
+  start({ crystal:'release' }); assert.ok(hasNews('Quests'));
   run(openMenu); await settle(3); await pick('Journal'); await pick('Quests');
-  assert.deepEqual(top().items.map(q => q.name), ['The Broken Tide']);
-  await press('right'); assert.deepEqual(top().items.map(q => q.name), ['The Stolen Light']);
+  assert.deepEqual(top().items.map(q => q.name), ['The Stolen Light']);
   await press('cancel'); assert.ok(!hasNews('Quests'));
-  game.state.quests.tide = 'done'; assert.ok(hasNews('Quests'), 'a changed page is new again'); game.state.quests.tide = 'start';
+  game.state.quests.crystal = 'done'; assert.ok(hasNews('Quests'), 'a changed page is new again');
+  await pick('Quests'); await press('right'); assert.deepEqual(top().items.map(q => q.name), ['The Stolen Light']); await press('cancel');
 
   // Save in slot 2, play on, and load it again
   game.state.gold = 77; await pick('Save'); await pick('Slot 2'); await reach(() => top()?.kind === 'msg'); await reach(() => { pressed.add('ok'); return top()?.tag === 'journal'; });
@@ -42,9 +42,9 @@ export async function checkJournal({ game, ui, pressed, tick, draw, run, title, 
   await pick('Continue'); await reach(() => !game.busy); assert.equal(game.state.gold, 77);
 
   // Every page can be drawn at every step of the story
-  for (const crystal of ['start', 'find', 'return', 'done']) {
-    start(crystal === 'done' ? { crystal, tide:'start' } : { crystal });
-    game.state.journal = { people:['mira', 'elder', 'guard', 'lily', 'rosa', 'fisherman', 'merchant', 'messenger'], places:Object.keys(MAPS), monsters:Object.fromEntries(['slime', 'bat', 'mushroom', 'skeleton', 'ghost', 'golem'].map(id => [id, { beaten:9, tried:['fire', 'ice'] }])), read:{} };
+  for (const crystal of ['start', 'find', 'return', 'release', 'done']) {
+    start({ crystal });
+    game.state.journal = { people:['mira', 'elder', 'guard', 'lily', 'rosa', 'fisherman', 'merchant'], places:Object.keys(MAPS), monsters:Object.fromEntries(['slime', 'bat', 'mushroom', 'skeleton', 'ghost', 'golem'].map(id => [id, { beaten:9, tried:['fire', 'ice'] }])), read:{} };
     assert.equal(SECTIONS.Places().length, Object.keys(MAPS).length, 'every map has a page');
     for (const section of Object.keys(SECTIONS)) for (const page of SECTIONS[section]()) assert.ok(page.notes.length && page.notes.every(n => (n.text || n).length > 0), `${section}: ${page.id} is empty`);
     run(openMenu); await settle(3); await pick('Journal');

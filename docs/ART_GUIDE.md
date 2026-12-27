@@ -162,7 +162,7 @@ Two earlier versions have been replaced: 96x144 (two heads tall, with large blac
 
 **Start from the battle sheet.** For a hero, take the size, build, face, hair, outfit and colors from the idle battle pose (top left of the battle sheet), without the weapon. In battle the hero is turned slightly towards the viewer; on the map, the left and right rows are a full side view, in all three frames. Never resize a finished sprite to make a sheet.
 
-**All nine prologue sheets are approved.** Those of Arin, Mira and the Elder are the references for new characters. Characters without a battle sheet should look like they belong beside these three, but each needs their own face, build and posture.
+**All eight sheets are approved.** Those of Arin, Mira and the Elder are the references for new characters. Characters without a battle sheet should look like they belong beside these three, but each needs their own face, build and posture.
 
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
@@ -202,7 +202,6 @@ How to make one:
 | `girl.png` | Lily, a lively child, shorter than the others. Long golden hair (#f0c24a), coral dress (#e87a5a) with white trim |
 | `man.png` | Wade, a fisherman. Calm and in no hurry: relaxed shoulders, slow, easy steps. Wide straw hat (#dcbc6a), dark hair, tan shirt (#b8864a), blue trousers (#3f5a7a) |
 | `woman.png` | Rosa, a kind villager of about sixty-five who has lived here for sixty years. Long brown hair (#6a3a2a) with a lot of gray (#a79c9c), a warm face with a few soft lines, upright and active. Teal dress (#4aa0a0), cream apron |
-| `messenger.png` | Tired traveler from a harbor town. Tousled copper hair (#b5622e), teal coat (#2f7f86) with cream trim, grey trousers |
 
 ## Buildings and trees
 
@@ -258,7 +257,7 @@ Trees and bushes stand 36 pixels apart, so neighbors overlap. The three trees ar
 
 These replace the last code-drawn objects. Use `house-elder.png` and `tree-1.png` as references: same pixel size, dark purple-black outline, light from the upper left, warm wood and purple-grey stone.
 
-`assets/raw/layouts/` holds today's version of every item, enlarged to the new size. It looks rough because it is only a guide for size and position. (The folder is local only.) Improve the drawing, but keep:
+`assets/raw/layouts/` holds the code-drawn version of every item, enlarged to the size of the images. It looks rough because it is only a guide for size and position. (The folder is local only.) Improve the drawing, but keep:
 
 - The image size, and roughly the space the item fills in it. The bottom of the item stays on the same row, because that is where it touches the floor.
 - The view: straight from the front and slightly above, so tops are visible.
@@ -370,12 +369,12 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, all items and furniture, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
-- **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, all items and furniture, the battle sheets of Arin and Mira, all eight walking sheets, all six monsters, the forest and cave backgrounds, and the title screen.
+- **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The end card shows the same image.
 - **Finer versions finished:** all five buildings, the three trees, the pine and the bush, and all three groups of the items and furniture, including the two parts of the east gate. `house-elder.png` and `tree-1.png` are the references for the rest.
-- **Planned next:** the Chapter 1 images, once its plan is agreed.
+- **Planned next:** nothing. The game is finished, with all its images.
 - **Maybe later:** the animations of indoor fires and building doors (see "Animated items").
-- **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
+- **New characters:** write the description here before generating anything, so every image of them matches.
 
 ## Instructions for the image agent
 

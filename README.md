@@ -2,7 +2,7 @@
 
 A short RPG Maker-style adventure that runs in your browser. Explore the village, forest and cave, team up with Mira the mage, and win back the stolen Moon Crystal in turn-based battles.
 
-The prologue is complete, and you can keep exploring after it ends. More chapters are planned.
+The story is complete, and you can keep exploring after it ends.
 
 ![Arin in Hearthwick Village](screenshot.png)
 
@@ -46,9 +46,9 @@ The game is plain JavaScript. Its music, sound effects and part of its art are m
 | `js/scenes/` | Title, map, battle, menu, Journal, settings and shop |
 | `js/ui/`, `js/art/` | Windows and text; tiles, characters, monsters, backgrounds and image loading |
 | `assets/` | Portraits, walking characters, buildings, trees, monsters, hero battle poses, battle backgrounds and the title screen |
-| `tests/` | Map, image, music, save and battle checks, and a bot that plays the prologue |
+| `tests/` | Map, image, music, save and battle checks, and a bot that plays the game |
 
-To add areas, enemies, quests or art, see `AGENTS.md`. Planned work is in `docs/ROADMAP.md` and the heroes are described in `docs/CHARACTERS.md`; both contain story spoilers.
+To add areas, enemies, quests or art, see `AGENTS.md`. The story is in `docs/STORY.md` and the heroes are described in `docs/CHARACTERS.md`; both contain spoilers.
 
 It is not made with RPG Maker and does not open in its editor.
 
@@ -60,4 +60,4 @@ With Node.js 18 or newer:
 node tests/run.js
 ```
 
-The bot follows the story chapter by chapter. If you change the main quest, update `GOALS` in `tests/bot.js` to match.
+The bot follows the story from start to finish. If you change the main quest, update `GOALS` in `tests/bot.js` to match.

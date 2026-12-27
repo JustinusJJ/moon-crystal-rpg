@@ -1,12 +1,12 @@
 import { game, gain } from '../state.js';
-import { questAt, questReached, setQuest } from '../quests.js';
-import { newHero, healAll } from '../party.js';
+import { questAt, setQuest } from '../quests.js';
+import { newHero } from '../party.js';
 import { autosave } from '../saves.js';
 import { sfx } from '../audio.js';
-import { fade, wait } from '../timing.js';
+import { wait } from '../timing.js';
 import { bathroomScenery, bathroomEvents } from './bathroom.js';
 import { personOnMap, appear, leave, walkTo, faceArin } from '../scenes/staging.js';
-import { untilOk, msg, choose } from '../ui/windows.js';
+import { msg, choose } from '../ui/windows.js';
 
 export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles:[
   'WWWWWWWWWWWWWWWW',
@@ -23,12 +23,10 @@ export const elderMap = { name:'Elder\'s House', music:'village', out:' ', tiles
            { x:11, y:1, act:readMiraBed },
            { x:1, y:1, act:() => msg('', 'Old stories about the moon. Somebody very young has drawn stars in all the margins.') },
            { x:2, y:1, act:() => msg('', 'The village records. The first page says: "We came for the light, and we stayed."') },
-           { x:6, y:1, act:() => msg('', 'One book has been pushed in backwards. Its title is scratched out.') },
-           { x:2.3, y:2.5, sprite:'crystal', when:() => questAt('crystal', 'done'), act() {} },   // only seen; the table's own event has the text
+           { x:6, y:1, act:() => msg('', questAt('crystal', 'done') ? 'There is a gap between the books. Mira is reading that one.' : 'One book has been pushed in backwards. Its title is scratched out.') },
            { x:2, y:3, act:lookAtTable },
            { x:4, y:2, sprite:'elder', dir:'down', act:talkElder },
-           { x:6, y:2, sprite:'mira', dir:'down', when:() => questAt('crystal', 'start'), act:() => msg('Mira', 'I have made tea twice. Both times it went cold. Please, go and talk to him.') },
-           { x:5, y:4, sprite:'messenger', dir:'up', when:() => questReached('tide', 'start'), act:() => msg('Messenger', 'My feet are finished, but I will show you the road to Tidefall as soon as you are ready.') } ] };
+           { x:6, y:2, sprite:'mira', dir:'down', when:() => questAt('crystal', 'start'), act:() => msg('Mira', 'I have made tea twice. Both times it went cold. Please, go and talk to him.') } ] };
 
 async function talkElder() {
   if (questAt('crystal', 'start')) {
@@ -53,34 +51,42 @@ async function talkElder() {
   } else if (questAt('crystal', 'find')) {
     await msg('Elder Oswin', 'The Moonless Cave lies beyond the forest, to the northeast. Rest in your own bed whenever you need to.');
   } else if (questAt('crystal', 'return')) {
-    await endPrologue();
+    await tellTheTruth();
+  } else if (questAt('crystal', 'release')) {
+    await msg('Elder Oswin', 'Go on. I will come after you. I only need a moment.');
   } else {
-    await msg('Elder Oswin', 'The crystal only needs rest. Please, think of the people of Tidefall instead. They need you now.');
+    await msg('Elder Oswin', 'Mira has questions. They are written down, and they are numbered.');
   }
 }
 
-async function endPrologue() {
-  const elder = personOnMap('elder');
+// The crystal shows that it wants to leave, and the Elder runs out of excuses
+async function tellTheTruth() {
+  const elder = personOnMap('elder'), { x, y } = game.state;
   await msg('Elder Oswin', 'You are back. Both of you.');
   await wait(30);
   await msg('Elder Oswin', 'And the crystal. Yes. Put it there, by the candle.');
-  const crystal = appear('crystal', 2.3, 2.5, 'down'); sfx('level'); await wait(70);
-  await fade(.75, 12); await fade(.2, 8); await fade(.85, 20); setQuest('crystal', 'done'); leave(crystal);   // the one that stays on the table is weaker
-  await wait(30); await fade(0, 40);
-  await msg('', 'The Moon Crystal flickers. Its light comes back, but weaker than before.');
-  await msg('Mira', 'Elder, it dimmed. Is it supposed to do that?');
-  elder.dir = game.state.dir; await wait(60);   // turns away from the question
-  await msg('Elder Oswin', 'It... it is only tired, child. Let it rest, and ask no more about it tonight.');
-  sfx('door'); setQuest('tide', 'start');
-  const messenger = personOnMap('messenger'); Object.assign(messenger, { x:4, y:5, rx:4, ry:5 });
-  await walkTo(messenger, 5, 4, 1 / 24); faceArin(messenger); faceArin(elder); game.state.dir = 'down'; await wait(20);
-  await msg('Messenger', 'Is this Hearthwick? I have walked two days from Tidefall, the harbor town. We need help!');
-  await msg('Messenger', 'The sea has stopped moving. There is no tide, our boats are stuck in the mud, and food is running out.');
-  await msg('Mira', 'First the moon disappears, and now the tide. Arin, this cannot be chance.');
-  await msg('Arin', 'Then we go to Tidefall. But first, we rest.');
-  healAll(); autosave();
-  await fade(1, 50); game.scene = 'end'; await fade(0, 50);
-  await untilOk(); await fade(1, 30); game.scene = 'map'; await fade(0, 30);
+  const crystal = appear('crystal', 2.3, 2.5, 'down'), mira = appear('mira', x, y, 'left'); crystal.floats = true; sfx('level');
+  await walkTo(mira, 3, 3); mira.dir = 'up'; game.state.dir = 'left'; await wait(40);
+  Object.assign(crystal, { x:3, y:.9, speed:1 / 60 }); await wait(130);   // towards the window
+  await msg('Mira', 'It is trying to get out. Elder, why is it trying to get out?');
+  elder.dir = 'right'; await wait(70);   // looks away
+  await msg('Mira', 'If you say that it is bedtime, I will scream.');
+  await wait(60);
+  await msg('Arin', 'The golem kept saying that the light was its own.');
+  await wait(50); elder.dir = 'down'; await wait(30);
+  await msg('Elder Oswin', 'It was not stealing, Arin. It was sent to bring back what we stole.');
+  await msg('Elder Oswin', 'Our people were afraid of the dark. So one night, when the moon lay in the pond, they took some of it home.');
+  await msg('Elder Oswin', 'And every year there is a little less moon, and a little more in the forest.');
+  await wait(50); mira.dir = 'right'; await wait(20);
+  await msg('Mira', 'You told me every story about the moon. Every single one.');
+  await msg('Elder Oswin', 'All but one.');
+  await wait(70);
+  await msg('Arin', 'Then we take it back to the pond.');
+  await msg('Elder Oswin', 'It will be dark here. Not for one night. Every night.');
+  await msg('Arin', 'We have lamps. Nobody has ever used them.');
+  await walkTo(mira, 3, 2); mira.dir = 'up'; await wait(20); leave(crystal); sfx('item'); setQuest('crystal', 'release');
+  await msg('', 'Mira takes the Moon Crystal from the window, and puts it in Arin\'s hands without a word.');
+  await walkTo(mira, x, y); leave(mira); autosave();
 }
 
 async function readMiraBed() {
@@ -89,6 +95,5 @@ async function readMiraBed() {
 }
 
 async function lookAtTable() {
-  if (!questAt('crystal', 'done')) return msg('', 'A candle, burned almost to the end. Next to it is a cushion with a round hollow in the middle.');
-  await msg('', 'The Moon Crystal. The light inside keeps drifting to one side, towards the window.');
+  await msg('', questAt('crystal', 'done') ? 'A new candle. The cushion is back on a chair, where cushions belong.' : 'A candle, burned almost to the end. Next to it is a cushion with a round hollow in the middle.');
 }

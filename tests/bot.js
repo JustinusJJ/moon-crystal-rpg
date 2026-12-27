@@ -1,5 +1,5 @@
 // A bot that plays the whole game by pressing keys, like a player would.
-// Each chapter of the story has its own entry in GOALS, below, which must follow any change to the route.
+// GOALS, below, must follow any change to the route.
 const MAX_FRAMES = 400000;
 const GEAR = ['sword2', 'staff2', 'vest2', 'robe2'];
 const CHESTS = [['f2', 'forest', 11, 3], ['f1', 'forest', 8, 1], ['f3', 'forest', 24, 2], ['c1', 'cave', 3, 5], ['c2', 'cave', 19, 5]];
@@ -50,6 +50,7 @@ export async function playGame(api, { chapter = 'crystal', buysGear, careless, s
   // Where to go next in each chapter: [map, x, y]. A chapter is named after its main quest.
   const GOALS = { crystal() {
     const { party, bag, gold, flags, map } = game.state;
+    if (questAt('crystal', 'release')) return ['village', 16, 9];
     if (!questAt('crystal', 'find')) return ['elder', 4, 2];
     const weak = party.some(h => health(h) < .5) || party[1].mp < 15;
     if (weak && map === 'cave') return ['cave', 12, 13];
@@ -86,7 +87,7 @@ export async function playGame(api, { chapter = 'crystal', buysGear, careless, s
     const healable = () => party.find(h => health(h) < .7), canHeal = () => healable() && party[1]?.mp >= 4;
     switch (menu.tag) {
       case 'title': return select(menu, it => it.label === ((startFrom || result.gameOvers) && !menu.items[1].off ? 'Continue' : 'New Game'));
-      case 'quest': case 'rest': case 'equipnow': case 'foe': return select(menu, (it, i) => i === (menu.tag === 'foe' ? menu.index : 0));
+      case 'quest': case 'release': case 'rest': case 'equipnow': case 'foe': return select(menu, (it, i) => i === (menu.tag === 'foe' ? menu.index : 0));
       case 'shop': { const names = GEAR.filter(id => !owns(id)).map(id => ITEMS[id].name);
         return select(menu, it => !it.off && (names.includes(it.label) || (it.label === 'Potion' && (bag.potion || 0) < 5))); }
       case 'cmd': if (noItemFor !== game.battle.active) noItemFor = null;

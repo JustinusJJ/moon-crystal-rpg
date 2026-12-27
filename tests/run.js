@@ -1,4 +1,4 @@
-// Checks the maps, data, music, old saves and battle rules, then plays the prologue several times. Usage: node tests/run.js [games] [first game]
+// Checks the maps, data, music, old saves and battle rules, then plays the game several times. Usage: node tests/run.js [games] [first game]
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { browserStubs, seededRandom } from './stubs.js';
@@ -103,14 +103,14 @@ console.log('Journal, save slots and settings OK');
 const api = { game, ui, player, held, pressed, MAPS, DIRS, ITEMS, canWalk, stat, tick, draw, storage:localStorage, questAt, title:() => run(title) };
 for (const [step, startFrom] of Object.entries(oldSaves)) {
   await playGame(api, { startFrom });
-  console.log(`Old save at "${step}" played to the end of the prologue`);
+  console.log(`Old save at "${step}" played to the end`);
 }
-// After the prologue the game goes on: the save loads, and monsters are back in the forest
-const afterPrologue = JSON.parse(localStorage.getItem('moon-crystal-save'));
-assert.deepEqual(afterPrologue.quests, { crystal:'done', tide:'start' });
-const roaming = await playGame(api, { startFrom:afterPrologue, goal:() => ['cave', 12, 13], until:r => r.fights > 0 });
-assert.ok(roaming.fights > 0 && game.state.quests.tide === 'start');
-console.log('Free play after the prologue OK');
+// After the ending the player can keep exploring: the save loads, the forest is calm, and only the cave has monsters
+const afterEnding = JSON.parse(localStorage.getItem('moon-crystal-save'));
+assert.deepEqual(afterEnding.quests, { crystal:'done' }); assert.ok(afterEnding.flags.moon && afterEnding.flags.lamps === 4 && MAPS.forest.safe());
+const roaming = await playGame(api, { startFrom:afterEnding, goal:() => ['cave', 19, 5], until:r => r.fights > 0 });
+assert.ok(roaming.fights > 0 && game.state.map === 'cave');
+console.log('Free play after the ending OK');
 // A copy of Mira stands in as a third hero, to test the screens with a full party
 const mira = oldSaves.find.party[1];
 await playGame(api, { startFrom:{ ...oldSaves.find, party:[...oldSaves.find.party, { ...mira }] } });

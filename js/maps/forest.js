@@ -6,7 +6,7 @@ import { msg } from '../ui/windows.js';
 import { appear, leave, walkTo, faceArin } from '../scenes/staging.js';
 import { chest } from './chest.js';
 
-export const forestMap = { name:'Whisper Forest', out:'#', troop:'forest', music:'forest', backdrop:'forest', night:() => !questReached('crystal', 'done'), onArrive:miraMakesLight, safe:() => questAt('crystal', 'return'), tiles:[
+export const forestMap = { name:'Whisper Forest', out:'#', troop:'forest', music:'forest', backdrop:'forest', night:() => true, onArrive:miraMakesLight, safe:() => questReached('crystal', 'return'), tiles:[
   '##########################',
   '#######....####^^^^C^^^^##',
   '###p.......####....=.....#',

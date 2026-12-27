@@ -60,7 +60,6 @@ const PEOPLE = {
   merchant:{ hair:['#281b14', '#3c2a20', '#5a4030'], shirt:['#2a6b42', '#3f8f5a', '#64b27c'], trim:'#f0e0b0', pants:'#5a4030', beard:'#3c2a20', apron:'#f0e0b0' },
   girl:{ hair:['#c08a28', '#f0c24a', '#ffe28a'], shirt:['#b8543a', '#e87a5a', '#ffa184'], trim:'#ffffff', pants:'#f2c49b', long:true, robe:true },
   man:{ hair:['#1d2530', '#2f3a4a', '#4a586c'], shirt:['#8a6030', '#b8864a', '#d6a868'], trim:'#5a4030', pants:'#3f5a7a', hat:['#a8843c', '#dcbc6a', '#f5dc94'] },
-  messenger:{ hair:['#84431e', '#b5622e', '#d98a4c'], shirt:['#1f5a60', '#2f7f86', '#50a3a8'], trim:'#e8dcc0', pants:'#4a4a5a', spiky:true },
   woman:{ hair:['#47261c', '#6a3a2a', '#8c5440'], shirt:['#317676', '#4aa0a0', '#74c2c0'], trim:'#f0e0b0', pants:'#2f6a6a', long:true, robe:true, apron:'#f5ecd8' },
 };
 

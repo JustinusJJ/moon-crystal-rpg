@@ -6,7 +6,7 @@ import { chest } from './chest.js';
 import { msg } from '../ui/windows.js';
 import { battle } from '../scenes/battle.js';
 
-export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', floor:'cave', mist:true, dark:true, onArrive:enterCave, safe:() => questAt('crystal', 'return'), tiles:[
+export const caveMap = { name:'Moonless Cave', out:'^', troop:'cave', music:'cave', backdrop:'cave', floor:'cave', mist:true, dark:true, onArrive:enterCave, safe:() => questAt('crystal', 'return') || questAt('crystal', 'release'), tiles:[
   '^^^^^^^^^^^^^^^^^^^^^^',
   '^^^^^^^^^_____^^^^^^^^',
   '^^^^^^^^_______^^^^^^^',

@@ -5,8 +5,6 @@ export const QUESTS = {
     start:'The Elder has asked to see you. His house is in the northwest of Hearthwick.',
     find:'A Shadow Golem has taken the Moon Crystal. Find it in the Moonless Cave, beyond Whisper Forest to the northeast.',
     return:'You have the Moon Crystal. Bring it back to the Elder in Hearthwick.',
-  }, after:'The Moon Crystal is home, and the village is bright again. But its light is weaker than before.' },
-  tide: { name:'The Broken Tide', main:true, steps:{
-    start:'The sea has stopped moving at Tidefall harbor. Rest and prepare for the journey. (Chapter 1 is still being made.)',
-  }, after:'The tide is back at Tidefall.' },
+    release:'The light belongs to the moon. Carry the Moon Crystal to the pond, in the east of Hearthwick.',
+  }, after:'The light is home. Hearthwick has lamps, soup and a very large moon.' },
 };

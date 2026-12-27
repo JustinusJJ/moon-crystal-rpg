@@ -20,8 +20,9 @@ const tileAt = (x, y) => MAPS[game.state.map].tiles[y]?.[x] ?? MAPS[game.state.m
 const actorAt = (x, y) => actors.find(a => a.x === x && a.y === y && (!a.ev.when || a.ev.when()));
 export const canWalk = (x, y) => WALKABLE.includes(tileAt(x, y)) && !actorAt(x, y);
 
-export function enterMap(id, x, y, dir) {
-  Object.assign(game.state, { map:id, x, y, dir }); player.rx = x; player.ry = y; player.moving = false; entered = game.ticks;
+// quiet: do not show the name of the place, for scenes
+export function enterMap(id, x, y, dir, quiet) {
+  Object.assign(game.state, { map:id, x, y, dir }); player.rx = x; player.ry = y; player.moving = false; entered = quiet ? -Infinity : game.ticks;
   visit(id);
   actors = MAPS[id].events.map(ev => ({ ev, x:ev.x, y:ev.y, rx:ev.x, ry:ev.y, dir:ev.dir || 'down', t:60 + rnd(120) }));
 }

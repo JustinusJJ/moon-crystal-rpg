@@ -24,21 +24,20 @@ export function drawMap() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.scale(ZOOM, ZOOM);
   ctx.drawImage(ground(game.state.map)[Math.floor(game.ticks / 30) % FRAMES], -cx, -cy, mw, mh);
-  const list = actors.filter(a => a.ev.sprite && (!a.ev.when || a.ev.when())).map(a => ({ id:typeof a.ev.sprite === 'function' ? a.ev.sprite() : a.ev.sprite, x:a.rx, y:a.ry, dir:a.dir, walk:a.rx !== a.x || a.ry !== a.y }));
+  const list = actors.filter(a => a.ev.sprite && (!a.ev.when || a.ev.when())).map(a => ({ id:typeof a.ev.sprite === 'function' ? a.ev.sprite() : a.ev.sprite, x:a.rx, y:a.ry, dir:a.dir, walk:a.rx !== a.x || a.ry !== a.y, floats:a.floats }));
   list.push({ id:'arin', x:player.rx, y:player.ry, dir:game.state.dir, walk:player.moving });
   list.unshift(...sceneryOf(game.state.map, m));   // first, so that people are drawn in front of things in the same row
   list.sort((a, b) => a.y - b.y).forEach(a => {
     if (a.kind) return drawScenery(a, cx, cy);
     const x = snap(a.x * T - cx), y = snap(a.y * T - cy);
     if (a.id === 'golem') return drawGolem(x, y);
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 24, y + 42, 18, 6, 0, 0, 7); ctx.fill();
+    if (!a.floats) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 24, y + 42, 18, 6, 0, 0, 7); ctx.fill(); }
     if (isPerson(a.id)) {
       const { sheet, w, h } = personSheet(a.id), size = h === 64 ? ART : 2, step = a.walk ? [0, 1, 0, 2][Math.floor(game.ticks / 8) % 4] : 0;
       ctx.drawImage(sheet, step * w, Object.keys(DIRS).indexOf(a.dir) * h, w, h, x + 24 - w * size / 2, y + 46 - h * size, w * size, h * size);   // sheets with 64x64 frames have the same pixel size as the other map art
     } else {
       const image = objectImage(a.id), size = scaleOf(image, OBJECT.w), w = image.width * size, h = image.height * size;
-      if (a.id === 'crystal' && questAt('crystal', 'done')) ctx.globalAlpha = .55 + Math.sin(game.ticks / 40) * .1;   // its light is failing
-      ctx.drawImage(image, x + 24 - w / 2, y + 46 - h + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), w, h); ctx.globalAlpha = 1;
+      ctx.drawImage(image, x + 24 - w / 2, y + 46 - h + (a.id === 'crystal' ? Math.sin(game.ticks / 20) * 4 - 6 : 0), w, h);
     }
   });
   if (m.leaves) drawLeaves(cx, cy);
@@ -47,9 +46,10 @@ export function drawMap() {
     g.addColorStop(0, 'rgba(5,3,20,0)'); g.addColorStop(1, 'rgba(5,3,20,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   }
   if (m.night?.()) drawNight(player.rx * T - cx + 24, player.ry * T - cy + 24);
+  if (m.moon) drawMoonOnWater(m.moon[0] * T - cx, m.moon[1] * T - cy);
   if (m.mist) drawMist(cx, cy);
   ctx.save(); ctx.beginPath(); ctx.rect(-cx, -cy, mw, mh); ctx.clip();   // no light outside the map
-  for (const a of list) if (LIGHTS[a.id] || SCENERY[a.kind]?.glow) drawGlow(a, cx, cy);
+  for (const a of list) if (LIGHTS[a.id] || SCENERY[a.kind]?.glow || (a.kind === 'lamp' && m.lit?.(a.x, a.y))) drawGlow(a, cx, cy);
   ctx.restore();
   ctx.restore();
   if (ui.every(w => w.kind === 'msg')) drawMapName(m.name);
@@ -67,28 +67,46 @@ function drawMapName(name) {
   ctx.restore();
 }
 
-// Darkness while Hearthwick is without its crystal. Mira's small light keeps some of it away, and the crystal much more.
-let light = 0, lightTick = 0, asideX = 0, asideY = 0;   // aside: distance from Arin to the light, in tiles
+// The night. Mira's small light keeps some of it away, and the crystal much more. At the end the full moon makes all of it brighter.
+let light = 0, lightTick = 0, asideX = 0, asideY = 0, moon = 0;   // aside: distance from Arin to the light, in tiles; moon: 0 is thin, 1 is full
 function drawNight(px, py) {
-  const goal = questAt('crystal', 'return') ? 300 : game.state.flags.light ? 150 : 0;
+  const goal = questAt('crystal', 'done') ? 0 : questReached('crystal', 'return') ? 300 : game.state.flags.light ? 150 : 0, full = game.state.flags.moon ? 1 : 0;
   // The light is around Arin, unless somebody in a scene holds it. It glides over when it changes hands.
   const holder = actors.find(a => a.holdsLight), x = holder ? holder.rx - player.rx : 0, y = holder ? holder.ry - player.ry : 0;
   const passed = game.ticks - lightTick, glide = light < 2 ? 0 : .88 ** passed;
   asideX = x + (asideX - x) * glide; asideY = y + (asideY - y) * glide; px += asideX * T; py += asideY * T;
-  light = goal + (light - goal) * .96 ** passed; lightTick = game.ticks;
-  if (light < 2) ctx.fillStyle = 'rgba(8,10,48,.58)';
+  light = goal + (light - goal) * .96 ** passed; moon = passed > 60 ? full : full + (moon - full) * .985 ** passed; lightTick = game.ticks;
+  const dark = .58 - .18 * moon;
+  if (light < 2) ctx.fillStyle = `rgba(8,10,48,${dark})`;
   else {
     const g = ctx.createRadialGradient(px, py, light * .25, px, py, light);
-    g.addColorStop(0, 'rgba(8,10,48,0)'); g.addColorStop(1, 'rgba(8,10,48,.58)'); ctx.fillStyle = g;
+    g.addColorStop(0, 'rgba(8,10,48,0)'); g.addColorStop(1, `rgba(8,10,48,${dark})`); ctx.fillStyle = g;
   }
   ctx.fillRect(0, 0, VW, VH);
+}
+
+// The moon and a few stars, mirrored in the pond. x and y are the middle of the water.
+const STARS = [[-54, -22], [-38, 20], [44, -30], [58, 12], [-20, -36], [30, 34]];
+function drawMoonOnWater(x, y) {
+  if (x < -200 || x > VW + 200 || y < -200 || y > VH + 200) return;
+  const dot = (dx, dy, w, color) => { ctx.fillStyle = color; ctx.fillRect(snap(x + dx * ART), snap(y + dy * ART), w * ART, ART); };
+  STARS.forEach(([sx, sy], i) => { if (Math.sin(game.ticks / 40 + i * 2) > -.6) dot(sx, sy, 1, '#cfd6ff'); });
+  if (moon > .02) {
+    const g = ctx.createRadialGradient(x, y, 10, x, y, 190); g.addColorStop(0, `rgba(253,243,207,${.34 * moon})`); g.addColorStop(1, 'rgba(253,243,207,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 190, y - 190, 380, 380); ctx.restore();
+  }
+  const r = Math.round(9 + 11 * moon);
+  for (let dy = -r; dy <= r; dy++) {
+    const half = Math.sqrt(r * r - dy * dy) - ((dy + Math.floor(game.ticks / 24)) % 7 ? 0 : 2 * moon), width = Math.round(half * 2 * (.3 + .7 * moon));   // every seventh row is a ripple
+    if (width > 0) dot(Math.round(half + Math.sin(game.ticks / 26 + dy * .8) * .9) - width, dy, width, dy > r * .55 ? '#e6d8a6' : '#fdf3cf');
+  }
 }
 
 // Images drawn at 36 pixels per tile are 1.5 times as wide as their size in the code. They have the same pixel size as the characters.
 const scaleOf = (image, w) => image.width > w ? ART : 2;
 
 function drawScenery({ kind, x, y }, cx, cy) {
-  if (kind === 'window' && !questReached('crystal', 'done')) kind = 'window-night';
+  if (kind === 'window' && !questAt('crystal', 'done')) kind = 'window-night';   // moonlight in the glass at the end
   const { w, h, tiles = 1, flat } = SCENERY[kind], left = (x + tiles / 2) * T - w - cx, top = (y + 1) * T - h * 2 - cy, image = sceneryImage(kind), size = scaleOf(image, w);
   if (left > VW || left + w * 2 < 0 || top > VH || top + h * 2 < 0) return;
   if (tiles === 1 && !flat) { ctx.fillStyle = 'rgba(20,20,30,.28)'; ctx.beginPath(); ctx.ellipse(left + w, top + h * 2 - 4, w * .8, 7, 0, 0, 7); ctx.fill(); }
@@ -116,9 +134,9 @@ function drawGolem(x, y) {
 
 const LIGHTS = { crystal:'#bff0ff', spring:'#6fe3ff' };
 function drawGlow({ id, kind, x, y }, cx, cy) {
-  const color = LIGHTS[id] || SCENERY[kind].glow, px = x * T - cx + 24, py = y * T - cy + 12, flicker = 1 + Math.sin(game.ticks / 24 + x * 2) * .08, radius = 110 * flicker;
+  const lamp = kind === 'lamp', color = LIGHTS[id] || SCENERY[kind].glow || '#ffb84a', px = x * T - cx + 24, py = y * T - cy + (lamp ? -20 : 12), flicker = 1 + Math.sin(game.ticks / 24 + x * 2) * .08, radius = (lamp ? 150 : 110) * flicker;
   if (px < -radius || px > VW + radius || py < -radius || py > VH + radius) return;
-  const g = ctx.createRadialGradient(px, py, 4, px, py, radius); const weak = id === 'crystal' && questAt('crystal', 'done'); g.addColorStop(0, color + (weak ? '10' : '66')); g.addColorStop(.5, color + (weak ? '06' : '22')); g.addColorStop(1, color + '00');
+  const g = ctx.createRadialGradient(px, py, 4, px, py, radius); g.addColorStop(0, color + '66'); g.addColorStop(.5, color + '22'); g.addColorStop(1, color + '00');
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2); ctx.restore();
 }
 
