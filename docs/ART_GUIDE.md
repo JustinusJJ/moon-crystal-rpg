@@ -156,13 +156,13 @@ Each hero has one image with nine poses. The code-drawn sheets in `js/art/battle
 
 Each character has one image for the maps, with twelve frames of 64x64 pixels. On the map they must look like the same people as in battle: same size, build, face, hair, colors and outfit.
 
-Two earlier versions are being replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game accepts all three sizes until the six remaining sheets are done. Do not use the old sheets as references.
+Two earlier versions have been replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game still accepts those sizes, but do not make new sheets in them.
 
 `assets/raw/walk-layout.png` shows the twelve frames, enlarged 4 times, with Arin's battle sprite at its original size in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and build only: draw real walking steps, and leave out the sword. (The file is local only.)
 
-**Start from the battle sheet.** For a hero, the standing frame facing left is the idle battle pose (top left of the battle sheet) at the same size, pixel for pixel where possible, with the weapon removed, the hands relaxed and the feet closer together. Draw the other eleven frames to match it. Never resize a finished sprite to make a sheet.
+**Start from the battle sheet.** For a hero, take the size, build, face, hair, outfit and colors from the idle battle pose (top left of the battle sheet), without the weapon. In battle the hero is turned slightly towards the viewer; on the map, the left and right rows are a full side view, in all three frames. Never resize a finished sprite to make a sheet.
 
-**Approved: Arin, Mira and the Elder.** Their sheets in `assets/characters/` are the references for all others. The other six are still the old version. Those characters have no battle sheet: they should look like they belong beside these three, but each needs their own face, build and posture.
+**All nine prologue sheets are approved.** Those of Arin, Mira and the Elder are the references for new characters. Characters without a battle sheet should look like they belong beside these three, but each needs their own face, build and posture.
 
 | Row | Standing | Step 1 | Step 2 |
 | --- | --- | --- | --- |
@@ -176,7 +176,8 @@ Two earlier versions are being replaced: 96x144 (two heads tall, with large blac
 - Take the colors from the battle sheet, or from the portrait if there is no battle sheet. Characters with neither follow the table below, in the same muted, shaded style as Arin and Mira.
 - Arin and Mira are 60 pixels tall, exactly as in battle. Other adults are 57 to 62 tall, and Lily about 48. The feet leave exactly 1 empty row at the bottom of the frame. The body, not the clothes or hair, is centered, and stays in the same place in all three frames of a row.
 - Keep the sturdy build of the battle sprites: broad shoulders, a full torso and solid boots. From the side, the body is still about as wide as in battle. Long hair and loose clothes may reach out, but stay inside the frame.
-- In the steps, the arms swing against the legs, and the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
+- In the steps, the arms swing against the legs. In the side views, check the front arm in step 2: it needs a shoulder, a bent elbow and a hand as large as in step 1, not a straight tube across the body. Nothing may stick out behind the back except the other hand.
+- In the steps, the body moves up or down by 1 pixel at most. The game plays: standing, step 1, standing, step 2.
 - Keep the same hairstyle, outfit, colors and size across all twelve frames. Keep asymmetric details on the same side of the character's body as they turn.
 - Hands are empty and weapons are not shown. Nothing crosses into another frame.
 - Same level of detail, shading and dark outline as the battle sprites, with at most 32 colors.
@@ -193,14 +194,14 @@ How to make one:
 
 | File | Description |
 | --- | --- |
-| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, short-sleeved deep blue tunic with gold trim, no cape, brown belt, bracers and boots, pale trousers. Approved. References: battle sheet first, then portrait |
-| `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with a short shoulder cape and violet trim, brown belt and boots. Approved. References: battle sheet first, then portrait |
-| `elder.png` | Elder Oswin, the elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Approved. Reference: portrait |
+| `arin.png` | Young adult swordsman. Tousled chestnut-brown hair, short-sleeved deep blue tunic with gold trim, no cape, brown belt, bracers and boots, pale trousers. References: battle sheet first, then portrait |
+| `mira.png` | Young adult mage. Long wavy rose-pink hair, pale lavender-white robe with a short shoulder cape and violet trim, brown belt and boots. References: battle sheet first, then portrait |
+| `elder.png` | Elder Oswin, the elderly village leader. White hair and full white beard (#e3e3e8), long deep purple robe (#7a4fa0) with gold trim. Reference: portrait |
 | `guard.png` | Bram, the village guard, a young man. Dutiful and serious: upright posture, chest out, face visible under the helmet. Steel helmet (#aab6c8) with a red crest, steel breastplate (#8e9bb0) with red trim (#a33d3d), grey trousers |
 | `merchant.png` | Tuck, a stout, cheerful shopkeeper: round belly, open smile. Dark brown hair and beard (#3c2a20), green shirt (#3f8f5a), cream apron (#f0e0b0) |
 | `girl.png` | Lily, a lively child, shorter than the others. Long golden hair (#f0c24a), coral dress (#e87a5a) with white trim |
 | `man.png` | Wade, a fisherman. Calm and in no hurry: relaxed shoulders, slow, easy steps. Wide straw hat (#dcbc6a), dark hair, tan shirt (#b8864a), blue trousers (#3f5a7a) |
-| `woman.png` | Rosa, a kind villager who has lived here for sixty years. Long dark brown hair (#6a3a2a), teal dress (#4aa0a0), cream apron |
+| `woman.png` | Rosa, a kind villager of about sixty-five who has lived here for sixty years. Long brown hair (#6a3a2a) with a lot of gray (#a79c9c), a warm face with a few soft lines, upright and active. Teal dress (#4aa0a0), cream apron |
 | `messenger.png` | Tired traveler from a harbor town. Tousled copper hair (#b5622e), teal coat (#2f7f86) with cream trim, grey trousers |
 
 ## Buildings and trees
@@ -369,10 +370,10 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, the walking sheets of Arin, Mira and the Elder, all six prologue monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
 - **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
-- **Planned next:** the other six walking sheets, then groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
+- **Planned next:** groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
 - **Planned after that:** the animations of indoor fires and building doors (see "Animated items").
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
