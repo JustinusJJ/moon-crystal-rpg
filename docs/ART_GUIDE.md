@@ -91,7 +91,7 @@ Portraits are 96x96 and shown at twice their size, like the art in battles. A fi
 The first images in `assets/scenery/` were made for 24 pixels per tile (a house was 112x100) and look coarser than the characters. They have all been replaced. The game still accepts both sizes. Always use the sizes in this guide, not the size of an older file.
 
 - PNG files with lowercase names that match the game's ids, such as `golem.png`. Expressions add a suffix: `mira-happy.png`.
-- Generators usually produce large images. Save the originals in `assets/raw/` and do not commit them.
+- Generators usually produce large images. Save the originals in `assets/raw/`. Git ignores that folder, but `assets/raw.zip` holds a copy of it: unpack it inside `assets/` to get the folder back, and make a new zip after adding originals.
 - To finish an image: crop it, remove the background, shrink it to the final size with nearest-neighbor scaling, and reduce it to at most 32 colors (64 for backgrounds and portraits). Edges must be fully solid or fully transparent.
 - If the tool cannot make transparent images, ask for a flat `#ff00ff` background and remove it afterwards. The prompts below assume this.
 
@@ -158,7 +158,7 @@ Each character has one image for the maps, with twelve frames of 64x64 pixels. O
 
 Two earlier versions have been replaced: 96x144 (two heads tall, with large black eyes) and 120x176 (too thin and narrow). The game still accepts those sizes, but do not make new sheets in them.
 
-`assets/raw/walk-layout.png` shows the twelve frames, enlarged 4 times, with Arin's battle sprite at its original size in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and build only: draw real walking steps, and leave out the sword. (The file is local only.)
+`assets/raw/walk-layout.png` shows the twelve frames, enlarged 4 times, with Arin's battle sprite at its original size in the left-facing row. The white line is the top of the head, the red line is the ground and the yellow line is the center. It shows size and build only: draw real walking steps, and leave out the sword. (The file is in `assets/raw.zip`.)
 
 **Start from the battle sheet.** For a hero, take the size, build, face, hair, outfit and colors from the idle battle pose (top left of the battle sheet), without the weapon. In battle the hero is turned slightly towards the viewer; on the map, the left and right rows are a full side view, in all three frames. Never resize a finished sprite to make a sheet.
 
@@ -257,7 +257,7 @@ Trees and bushes stand 36 pixels apart, so neighbors overlap. The three trees ar
 
 These replace the last code-drawn objects. Use `house-elder.png` and `tree-1.png` as references: same pixel size, dark purple-black outline, light from the upper left, warm wood and purple-grey stone.
 
-`assets/raw/layouts/` holds the code-drawn version of every item, enlarged to the size of the images. It looks rough because it is only a guide for size and position. (The folder is local only.) Improve the drawing, but keep:
+`assets/raw/layouts/` holds the code-drawn version of every item, enlarged to the size of the images. It looks rough because it is only a guide for size and position. (The folder is in `assets/raw.zip`.) Improve the drawing, but keep:
 
 - The image size, and roughly the space the item fills in it. The bottom of the item stays on the same row, because that is where it touches the floor.
 - The view: straight from the front and slightly above, so tops are visible.
