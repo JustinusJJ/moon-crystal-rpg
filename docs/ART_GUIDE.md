@@ -40,7 +40,7 @@ Every new image must look like part of the same game as the finished ones. These
 | Battle sheet | The hero's portrait, and `heroes/arin.png` |
 | Portrait | `portraits/arin.png` and `portraits/mira.png` |
 | Monster | `monsters/slime.png`, or `monsters/golem.png` for a boss |
-| Building, item, furniture, plant | The approved design in `assets/scenery/`, and `heroes/arin.png` for pixel size, outline and amount of detail |
+| Building, item, furniture, plant | The approved design in `assets/scenery/`, and `scenery/house-elder.png` or `scenery/tree-1.png` for pixel size, outline and amount of detail |
 
 **2. One size for people.** The same person has the same size and build everywhere they appear at full length:
 
@@ -88,7 +88,7 @@ All art on the maps is shown at 1.5 times its size, and all art in battles at tw
 
 Portraits are 96x96 and shown at twice their size, like the art in battles. A finer 192x192 version is possible later, and the game already accepts it, but do not make one unless the user asks.
 
-The first images in `assets/scenery/` were made for 24 pixels per tile (a house was 112x100) and look coarser than the characters. They are being replaced, and the game accepts both sizes until then. Always use the sizes in this guide, not the size of an older file.
+The first images in `assets/scenery/` were made for 24 pixels per tile (a house was 112x100) and look coarser than the characters. They are being replaced, starting with `house-elder.png` and `tree-1.png`, and the game accepts both sizes until then. Always use the sizes in this guide, not the size of an older file.
 
 - PNG files with lowercase names that match the game's ids, such as `golem.png`. Expressions add a suffix: `mira-happy.png`.
 - Generators usually produce large images. Save the originals in `assets/raw/` and do not commit them.
@@ -372,7 +372,8 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 
 - **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
-- **Finished designs, waiting for a finer version:** everything in `assets/scenery/`. The Elder's house and `tree-1.png` come first, as a test.
+- **Finer versions finished:** `house-elder.png` and `tree-1.png`. They are the references for the others.
+- **Finished designs, waiting for approval of a finer version:** everything else in `assets/scenery/`, buildings and plants first.
 - **Planned next:** groups 2 and 3 of the items and furniture. Chapter 1 images follow once its plan is agreed.
 - **Planned after that:** the animations of indoor fires and building doors (see "Animated items").
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
