@@ -326,9 +326,9 @@ Generate related items together on one image so they match, then cut them out, s
 
 > A set of separate objects for a top-down role-playing game map, seen straight from the front and slightly from above, in the style of the reference images: [descriptions]. Each object complete, with generous empty space between them, all at the same pixel size. No ground, no shadow, no glow. Flat solid #ff00ff background.
 
-## Animated items (planned)
+## Animated items (maybe later)
 
-Fire inside the houses flickers, and the doors of the buildings open when Arin goes in or comes out. The game cannot play these yet: finish the still images first, and add the animations in a separate step.
+On hold: do not make these unless the user asks. The idea is that fire inside the houses flickers, and the doors of the buildings open when Arin goes in or comes out. The game cannot play these yet.
 
 Each animation is one PNG with its frames side by side, all the same size and without gaps. Only the moving part changes. Every other pixel is identical in all frames and in the still image, or the object will seem to shake.
 
@@ -373,7 +373,8 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 - **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, all items and furniture, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
 - **Finer versions finished:** all five buildings, the three trees, the pine and the bush, and all three groups of the items and furniture, including the two parts of the east gate. `house-elder.png` and `tree-1.png` are the references for the rest.
-- **Planned next:** the animations of indoor fires and building doors (see "Animated items"). Chapter 1 images follow once its plan is agreed.
+- **Planned next:** the Chapter 1 images, once its plan is agreed.
+- **Maybe later:** the animations of indoor fires and building doors (see "Animated items").
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

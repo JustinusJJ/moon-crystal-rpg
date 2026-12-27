@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: animations for the indoor fires and building doors. Chapter 1 is next.
+Phases 1 and 2 are finished: the prologue is complete, with all its art. Chapter 1 is next.
 
 ## Order of work
 
@@ -51,7 +51,6 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **Cave items (generated)**
 - [x] **Beds, shelves, kitchen and fireplace (generated)**
 - [x] **Bathroom, shop counter, windows and small furniture (generated)**
-- [ ] **Animations:** flickering fire in fireplaces, stoves and candles, and building doors that open and close (generated images, then playing them in the game)
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six prologue enemies
 - [x] **Battle backgrounds (generated):** forest and cave
@@ -83,6 +82,12 @@ Each chapter needs its maps, enemies, boss, equipment, one or two side quests, m
 ---
 
 # Story
+
+## Maybe later
+
+Do not start on these unless the user asks.
+
+- **Animations:** flickering fire in fireplaces, stoves and candles, and building doors that open and close (generated images, then playing them in the game). The rules are in `docs/ART_GUIDE.md`.
 
 ## The secret behind the game
 
