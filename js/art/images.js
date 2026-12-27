@@ -7,6 +7,7 @@ export const IMAGES = [
   'scenery/house-elder', 'scenery/house-arin', 'scenery/house-rosa', 'scenery/guard-post', 'scenery/shop',
   'scenery/lamp', 'scenery/well', 'scenery/barrels', 'scenery/crates', 'scenery/logs', 'scenery/crops', 'scenery/fence', 'scenery/sign', 'scenery/gate-post', 'scenery/gate-door',
   'scenery/rock', 'scenery/stump', 'scenery/log', 'scenery/toadstools', 'scenery/cave-cliff',
+  'scenery/chest', 'scenery/chest-open', 'scenery/spring', 'scenery/crystal', 'scenery/crystals', 'scenery/stalagmites',
   'scenery/tree-1', 'scenery/tree-2', 'scenery/tree-3', 'scenery/pine', 'scenery/bush',
   'monsters/slime', 'monsters/bat', 'monsters/mushroom', 'monsters/skeleton', 'monsters/ghost', 'monsters/golem',
   'backgrounds/forest', 'backgrounds/cave', 'backgrounds/title',

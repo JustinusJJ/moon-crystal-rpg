@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: images for the cave items and furniture. Chapter 1 is next.
+Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: images for the furniture. Chapter 1 is next.
 
 ## Order of work
 
@@ -48,7 +48,8 @@ The game must stay playable from start to finish after every step, and `node tes
 - [x] **One pixel size:** the ground and all scenery images at 36 pixels per tile, to match the characters
 - [x] **Camera:** maps show about 15 by 11 tiles, with every person drawn at three quarters of their battle size
 - [x] **Village and forest items (generated)**
-- [ ] **Cave items and furniture (generated)**
+- [x] **Cave items (generated)**
+- [ ] **Furniture (generated)**
 - [ ] **Animations:** flickering fire in fireplaces, stoves and candles, and building doors that open and close (generated images, then playing them in the game)
 - [x] **Map golem:** uses the battle image
 - [x] **Monsters (generated):** all six prologue enemies
