@@ -6,7 +6,7 @@ Tick items off as they are finished. Names marked (working name) can still chang
 
 ## Where things stand
 
-Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: images for items and furniture, and finer versions of the buildings and trees. Chapter 1 is next.
+Phase 1 is finished and the prologue is complete. The last part of Phase 2 is in progress: images for items and furniture, and finer versions of the village and forest items. Chapter 1 is next.
 
 ## Order of work
 
