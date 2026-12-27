@@ -370,11 +370,10 @@ Test one of each kind first: the fireplace, then the door of Arin's house.
 
 ## Finished and planned images
 
-- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, the village and forest items, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
+- **Finished:** the portraits of Arin, Mira and the Elder, all five village buildings, the trees, pine and bush, all items and furniture, the battle sheets of Arin and Mira, all nine walking sheets of the prologue, all six prologue monsters, the forest and cave backgrounds, and the title screen.
 - **Title screen rule:** its middle and lower center stay calm, because the game's title and menu go there. The "End of the Prologue" card shows the same image, darkened.
-- **Finer versions finished:** all five buildings, the three trees, the pine and the bush, groups 1 and 2 of the items, including the two parts of the east gate, and the first 14 images of group 3 (beds, shelves, kitchen, table, fireplace and weapon rack). `house-elder.png` and `tree-1.png` are the references for the rest.
-- **Planned next:** the rest of group 3: `toys`, `plant`, `toilet`, `basin`, `tub`, `counter`, `candle`, `potions`, `window`, `window-night` and `banner`. Chapter 1 images follow once its plan is agreed.
-- **Planned after that:** the animations of indoor fires and building doors (see "Animated items").
+- **Finer versions finished:** all five buildings, the three trees, the pine and the bush, and all three groups of the items and furniture, including the two parts of the east gate. `house-elder.png` and `tree-1.png` are the references for the rest.
+- **Planned next:** the animations of indoor fires and building doors (see "Animated items"). Chapter 1 images follow once its plan is agreed.
 - **Chapters 1-3:** see the characters and places in `docs/ROADMAP.md`. Write each new character's description here before generating it, so every image of them matches.
 
 ## Instructions for the image agent

@@ -10,6 +10,7 @@ export const IMAGES = [
   'scenery/chest', 'scenery/chest-open', 'scenery/spring', 'scenery/crystal', 'scenery/crystals', 'scenery/stalagmites',
   'scenery/bed', 'scenery/bed-violet', 'scenery/bed-rose', 'scenery/bed-green', 'scenery/bed-grey', 'scenery/bed-gold', 'scenery/bookcase', 'scenery/ware-shelf',
   'scenery/dresser', 'scenery/stove', 'scenery/cupboard', 'scenery/table', 'scenery/fireplace', 'scenery/weapon-rack',
+  'scenery/toys', 'scenery/plant', 'scenery/toilet', 'scenery/basin', 'scenery/tub', 'scenery/counter', 'scenery/candle', 'scenery/potions', 'scenery/window', 'scenery/window-night', 'scenery/banner',
   'scenery/tree-1', 'scenery/tree-2', 'scenery/tree-3', 'scenery/pine', 'scenery/bush',
   'monsters/slime', 'monsters/bat', 'monsters/mushroom', 'monsters/skeleton', 'monsters/ghost', 'monsters/golem',
   'backgrounds/forest', 'backgrounds/cave', 'backgrounds/title',
